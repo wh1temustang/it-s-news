@@ -98,7 +98,7 @@ a shortcut, not a replacement.
 
 When several distinct causes or drivers explain a key fact, list each on
 its own line instead of compressing them into one clause — with the
-mechanism, one short line each (see step 2).
+mechanism, one short line each (see step 2). Write the rows topic-first, like point form: the label names the cause, the value is its number, the note says what happened to it.
 
 ## Games
 
