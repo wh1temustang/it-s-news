@@ -164,7 +164,35 @@ def breakdown(data: dict) -> dict:
 
 def map_view(data: dict) -> dict:
     places = [(p["lat"], p["lng"]) for p in data["places"]]
-    return {**data, **geo.draw(places, data.get("scope"))}
+    # The frame holds the route too, so a path that runs past the places
+    # stays on the map instead of being clipped at the edge.
+    frame = places + [(w["lat"], w["lng"]) for w in data.get("route") or []]
+    drawn = geo.draw(frame, data.get("scope"))
+    pins = drawn["pins"][:len(places)]
+    for pin, place in zip(pins, data["places"]):
+        pin["pulse"] = bool(place.get("pulse"))
+    out = {**data, **drawn, "pins": pins}
+    if data.get("route"):
+        waypoints = drawn["pins"][len(places):]
+        xs = [round(p["left"] / 100 * drawn["width"], 1) for p in waypoints]
+        ys = [round(p["top"] / 100 * drawn["height"], 1) for p in waypoints]
+        out["route"] = {
+            "d": "M" + " L".join(f"{x} {y}" for x, y in zip(xs, ys)),
+            "dur": 6 + len(waypoints),
+        }
+    return out
+
+
+def hero(data: dict) -> dict:
+    """The cover number, with its display form and decimal places.
+
+    The count-up animates from 0 to the value, so the script needs the
+    decimals the article's number carries (2.2 counts to one place,
+    1,200 to none) — taken from the value itself, never recomputed.
+    """
+    value = data["value"]
+    decimals = 0 if float(value).is_integer() else len(str(value).split(".")[1])
+    return {**data, "value_display": format_number(value), "decimals": decimals}
 
 
 def quote(data: dict) -> dict:
@@ -179,6 +207,7 @@ PREPARE: dict[str, Callable[[dict], dict]] = {
     "quote": quote,
     "scale": scale,
     "breakdown": breakdown,
+    "hero": hero,
 }
 
 
