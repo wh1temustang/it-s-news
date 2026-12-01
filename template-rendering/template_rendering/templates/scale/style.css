@@ -97,3 +97,24 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* The reading as a big gradient number; the pointer glows. */
+.scl-value {
+  font-size: clamp(44px, 8vw, 64px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  background: linear-gradient(120deg, var(--ink), color-mix(in srgb, var(--accent) 75%, var(--ink)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.scl-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--accent) 35%, var(--line)), var(--line));
+}
+
+.scl-pointer {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent);
+}

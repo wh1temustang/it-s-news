@@ -32,6 +32,14 @@
   --radius: 18px;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  /* The show: an aurora behind the page, cards that float on it. */
+  --aurora-a: #ffb37a;
+  --aurora-b: #9bb8ff;
+  --aurora-c: #f5a3d0;
+  --shadow: 0 1px 2px rgb(20 18 10 / 0.04), 0 8px 24px -8px rgb(20 18 10 / 0.12), 0 24px 48px -24px rgb(20 18 10 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(20 18 10 / 0.05), 0 18px 40px -12px rgb(20 18 10 / 0.22);
+  --glass: 78%;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 [data-topic="world"]    { --accent: #2563eb; }
@@ -64,6 +72,12 @@
     --land: #262a32;
     --coast: #414856;
     --border: #4a5160;
+    --aurora-a: #5b2a8a;
+    --aurora-b: #0f4c81;
+    --aurora-c: #7a1f4b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -10px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 24px 48px -12px rgb(0 0 0 / 0.7);
+    --glass: 72%;
     color-scheme: dark;
   }
   :root:not([data-theme="light"]) [data-topic="world"]    { --accent: #7aa2ff; }
@@ -94,6 +108,12 @@
   --land: #262a32;
   --coast: #414856;
   --border: #4a5160;
+  --aurora-a: #5b2a8a;
+  --aurora-b: #0f4c81;
+  --aurora-c: #7a1f4b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -10px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.5), 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --glass: 72%;
   color-scheme: dark;
 }
 :root[data-theme="dark"] [data-topic="world"]    { --accent: #7aa2ff; }
@@ -111,125 +131,299 @@
 
 * { box-sizing: border-box; }
 
+html { scroll-behavior: smooth; }
+
 body {
+  position: relative;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 17px/1.5 var(--sans);
+  font: 17px/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  isolation: isolate;
 }
 
-a { color: var(--accent); }
+/* The aurora: soft blooms of the story's colour drifting behind the page,
+   over a faint dot grid. Pure CSS, so it costs the agent nothing. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 10%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%),
+    radial-gradient(34vmax 28vmax at 86% 8%, color-mix(in srgb, var(--aurora-b) 42%, transparent), transparent 70%),
+    radial-gradient(40vmax 30vmax at 78% 78%, color-mix(in srgb, var(--aurora-c) 30%, transparent), transparent 72%),
+    radial-gradient(36vmax 26vmax at 12% 88%, color-mix(in srgb, var(--aurora-a) 30%, transparent), transparent 72%);
+  filter: blur(20px) saturate(1.1);
+  animation: aurora 28s ease-in-out infinite alternate;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 70%);
+  mask-image: linear-gradient(to bottom, black, transparent 70%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
 
 .banner {
+  position: relative;
+  z-index: 20;
   margin: 0;
-  padding: 8px 16px;
-  background: var(--ink);
+  padding: 9px 16px;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 14px, color-mix(in srgb, var(--bg) 8%, transparent) 14px 28px),
+    var(--ink);
   color: var(--bg);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-align: center;
 }
 
 .story {
-  max-width: 760px;
+  position: relative;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 40px 16px 64px;
+  padding: 56px 16px 72px;
+  counter-reset: scene;
 }
 
 /* --- headline --- */
 
-.hero { margin-bottom: 28px; }
+.hero {
+  position: relative;
+  margin-bottom: 40px;
+  animation: hero-in 0.9s var(--ease) both;
+}
 
 .kicker {
-  display: inline-block;
-  margin: 0 0 14px;
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 6px 14px 6px 12px;
   border-radius: 999px;
   background: var(--accent);
+  background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 78%, var(--ink)));
   color: var(--on-accent);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  box-shadow: 0 6px 22px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* A live dot, the newsroom's heartbeat. */
+.kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: pulse 2.2s ease-out infinite;
 }
 
 .hero :is(h1, h3) {
   margin: 0;
-  font-size: clamp(30px, 6vw, 48px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 800;
+  font-size: clamp(36px, 7.4vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 900;
   text-wrap: balance;
+  background: linear-gradient(170deg, var(--ink) 35%, color-mix(in srgb, var(--accent) 55%, var(--ink)) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .dek {
-  margin: 14px 0 0;
+  margin: 18px 0 0;
+  max-width: 36em;
   color: var(--muted);
-  font-size: clamp(18px, 2.6vw, 21px);
-  line-height: 1.4;
+  font-size: clamp(19px, 2.7vw, 23px);
+  line-height: 1.42;
   text-wrap: pretty;
 }
 
 .byline {
-  margin: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* A drawn accent rule under the headline block. */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -20px;
+  width: 72px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--alt)));
+  transform-origin: left;
+  animation: draw 1s var(--ease) 0.4s both;
 }
 
 /* --- scenes --- */
 
 .scene,
 .bottom-line {
-  margin-top: 18px;
-  padding: 22px 22px 24px;
-  border: 1px solid var(--line);
+  position: relative;
+  margin-top: 22px;
+  padding: 26px 26px 28px;
+  border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
   border-radius: var(--radius);
   background: var(--surface);
-  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+  background: color-mix(in srgb, var(--surface) var(--glass), transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--shadow);
+  animation: rise 0.7s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s;
+}
+
+.scene { counter-increment: scene; overflow: hidden; }
+
+.scene:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+/* A coloured edge along the top of each card. */
+.scene::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, var(--alt)), transparent);
+}
+
+/* The chapter number, outlined, in the card's corner. */
+.scene::after {
+  content: counter(scene, decimal-leading-zero);
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+  font: 900 56px/1 var(--sans);
+  letter-spacing: -0.04em;
+  pointer-events: none;
 }
 
 .scene-kind {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: color-mix(in srgb, var(--accent) 75%, var(--ink));
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .scene :is(h2, h4),
 .bottom-line :is(h2, h4) {
-  margin: 0 0 18px;
-  font-size: clamp(21px, 3.4vw, 26px);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  margin: 0 0 20px;
+  padding-right: 64px;
+  font-size: clamp(22px, 3.6vw, 29px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
+/* The bottom line: the page's closing chord, in full colour. */
 .bottom-line {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  margin-top: 34px;
+  padding: 30px 30px 32px;
+  overflow: hidden;
+  border: none;
+  background: var(--accent);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--alt) 55%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--ink)));
+  color: var(--on-accent);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.bottom-line::before {
+  content: "\201D";
+  position: absolute;
+  right: 18px;
+  bottom: -64px;
+  color: var(--on-accent);
+  opacity: 0.14;
+  font: 900 240px/1 var(--serif);
+  pointer-events: none;
 }
 
 .bottom-line :is(h2, h4) {
-  margin-bottom: 6px;
-  color: var(--accent);
-  font-size: 15px;
-  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  padding-right: 0;
+  color: inherit;
+  opacity: 0.85;
+  font-size: 12px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .bottom-line p {
+  position: relative;
   margin: 0;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 750;
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
+.bottom-line a { color: inherit; }
+
 .note {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   color: var(--muted);
   font-size: 13px;
 }
@@ -251,7 +445,7 @@ a { color: var(--accent); }
 }
 
 .colophon {
-  margin-top: 36px;
+  margin-top: 48px;
   color: var(--muted);
   font-size: 13px;
   text-align: center;
@@ -259,17 +453,95 @@ a { color: var(--accent); }
 
 .colophon p { margin: 4px 0; }
 
+/* A small seal above the credit line: every figure here was checked. */
+.colophon::before {
+  content: "\2713";
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--alt)), var(--accent));
+  color: var(--on-accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* --- motion --- */
+
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
   to   { opacity: 1; transform: none; }
 }
 
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 70%, transparent); }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes aurora {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(-3vmax, 2vmax, 0) rotate(8deg); }
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Where the browser can tie motion to scrolling: cards rise as they come
+   into view, and a thin bar along the top shows how far the reader is. */
+@supports (animation-timeline: view()) {
+  .scene,
+  .bottom-line {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+    animation-delay: 0s;
+  }
+
+  .story::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--alt)));
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
 @media (max-width: 520px) {
-  .story { padding-top: 28px; }
-  .scene, .bottom-line { padding: 18px 16px 20px; }
+  .story { padding-top: 36px; }
+  .scene, .bottom-line { padding: 22px 18px 22px; }
+  .scene::after { font-size: 44px; right: 12px; }
+  .scene :is(h2, h4) { padding-right: 48px; }
+}
+
+@media print {
+  body::before, body::after, .story::before { display: none; }
+  .scene, .bottom-line { box-shadow: none; backdrop-filter: none; break-inside: avoid; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .story::before { display: none; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
@@ -323,6 +595,18 @@ a { color: var(--accent); }
   font-size: 14px;
   line-height: 1.35;
 }
+
+/* The values are the news: set them large, tinted with the story's colour. */
+.lst-row { padding: 14px 0; }
+
+.lst-value {
+  font-size: clamp(21px, 3.4vw, 26px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}
+
+.lst-row { border-bottom-style: dashed; }
 
 /* --- voices --- */
 
