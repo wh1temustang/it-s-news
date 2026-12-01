@@ -101,6 +101,15 @@ before or after it. Its shape:
      list. The axis shows where the number stands; give `min`/`max`
      only when the article's range needs framing, otherwise the axis
      fits the value and the marks.
+   - One headline number the story turns on — the figure the whole
+     story is about → `hero`, as the first scene of the edition's
+     showpiece story. The number counts up from 0 to the article's
+     figure on load; the end value is the article's number, never a
+     computed one. Only the showpiece story opens with a hero, and
+     only one story per edition is the showpiece — the manifest marks
+     it. Never for grave news, and never when the number is a game
+     answer on the same page: the game is where the answer is first
+     revealed.
    - Ordered stages of a process with no dates — how something works,
      how it unfolds, what happens next → `flow`. Use `timeline` when
      the stages have dates, `cause-effect` when the article states each
@@ -299,6 +308,8 @@ so do not ask it to.
   in the article, and no voices scene on grave news. A custom figure
   carries a drawing only when no fixed archetype fits, and the drawing
   is shapes only — no words, no numbers as content, no scripts, no links.
+- A `hero`, when the story has one, is the first scene and the only hero
+  on the page, and its number is not a game answer on the same page.
 - Every required field is present, no field is over its limit, and there are
   no fields the schema doesn't define.
 - The answer is the JSON object and nothing else.

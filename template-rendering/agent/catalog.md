@@ -16,6 +16,7 @@ Each template's schema (fields, limits, field descriptions) follows this catalog
 | What does it feel like to touch? | `reactive` | one number or turn the reader should feel: a figure worth uncovering, a before and after to compare, or a value to fill up by holding | the number is small enough to just read, or the turn needs a chart's precision |
 | What is the answer — can I guess it first? | `game` | a number or fact worth guessing: a total, a price, a count | the news is grave, or the story has no number or fact worth guessing |
 | Where does this number stand? | `scale` | one headline number plus 1–4 reference points from the article: a previous value, a threshold, a target | the article gives no reference point (the number goes in the `list` as one row) |
+| What's the one number this story turns on? | `hero` | one headline number the article states, for the edition's showpiece story | the story is not the showpiece, or the number is a game answer |
 | How does it work, step by step? | `flow` | 3–5 ordered stages of a process, with no dates | the stages have dates (use `timeline`) or the article states each step causing the next (use `cause-effect`) |
 | What's in it? Where does it go? | `breakdown` | one total plus 2–6 named parts, all in the same unit | the parts aren't shares of one total (use `bar-chart`) |
 | What are the essentials, in order? | `list` | 2+ short facts: cost, date, size, status… | the rows would only restate the headline |
@@ -55,6 +56,11 @@ only if they play a part (stops on a route, other affected towns). Set
 `scope` when a single place needs surroundings to be recognisable: `city`
 for a neighbourhood story, `region` or `country` for a town most readers
 won't know. Coordinates come from your own knowledge, to two decimals.
+A `route` draws the path the story follows — a dashed line through its
+waypoints, with a dot travelling it — for a journey, a shipment, a
+storm's track. Waypoints are geography, like coordinates. `pulse`
+rings a pin where the action is: the places the reader should look at
+first.
 
 **`bar-chart`**: same unit, same moment. Order the bars so the order means
 something: largest first, or from most negative to most positive. Never
@@ -211,6 +217,27 @@ first, all in the same unit; the bars are sized against the total, not
 against each other. When the values are peers being compared rather
 than shares of a whole, that is a `bar-chart`. Articles round figures,
 so the parts need not sum exactly to the total.
+
+**`hero`**: the cover number — one headline figure on a dark block, counted
+up from 0 when the page loads. Only the showpiece story opens with one
+(see "The showpiece" below), as its first scene. The value is the
+article's number; the count-up is presentation, the end value is the
+fact, and the checker validates it like any other number. Never for
+grave news: a cover number on a toll is the wrong tone. And never when
+the number is a game answer on the same page — the game is where the
+answer is first revealed.
+
+## The showpiece
+
+One story per edition may be the showpiece: the story the edition leads
+with, given the cover treatment. Mark it in the manifest with
+`"showpiece": true` on its story entry, and open it with a `hero` scene
+— the hero is the first scene, and no other story in the edition opens
+with one. Its scenes fade in as the reader scrolls, and its bar fills
+grow when they come into view, instead of all at once on load. At most
+one showpiece per edition, and never for grave news: a cover treatment
+on deaths, disasters, war or suffering is the wrong register, whatever
+its length.
 
 ## The closing line
 
