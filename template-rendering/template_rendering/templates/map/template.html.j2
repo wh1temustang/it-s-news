@@ -4,8 +4,14 @@
       <path class="map-land" d="{{ data.land }}"/>
       <path class="map-borders" d="{{ data.borders }}"/>
     </svg>
+    {% if data.route is defined %}
+    <svg class="map-route-svg" viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
+      <path class="map-route" d="{{ data.route.d }}"/>
+      <circle class="map-route-dot" r="7"><animateMotion dur="{{ data.route.dur }}s" repeatCount="indefinite" path="{{ data.route.d }}"/></circle>
+    </svg>
+    {% endif %}
     {% for pin in data.pins %}
-    <span class="map-pin{% if pin.main %} map-pin--main{% endif %}" style="left: {{ pin.left }}%; top: {{ pin.top }}%; --j: {{ loop.index0 }}" aria-hidden="true">{{ pin.n }}</span>
+    <span class="map-pin{% if pin.main %} map-pin--main{% endif %}{% if pin.pulse %} map-pin--pulse{% endif %}" style="left: {{ pin.left }}%; top: {{ pin.top }}%; --j: {{ loop.index0 }}" aria-hidden="true">{{ pin.n }}</span>
     {% endfor %}
     {% if data.scale %}
     <span class="map-scale" style="width: {{ data.scale.pct }}%" aria-hidden="true">{{ data.scale.label }}</span>
