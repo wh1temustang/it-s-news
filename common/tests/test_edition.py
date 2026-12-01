@@ -114,5 +114,42 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(ed.stories[0].animated, "")
 
 
+class ShowpieceTests(unittest.TestCase):
+    def write_edition(self, tmp: str, stories: list[dict]) -> Path:
+        root = Path(tmp)
+        (root / "ferry.md").write_text(ARTICLE, encoding="utf-8")
+        (root / "ferry.storyboard.json").write_text(json.dumps(STORYBOARD), encoding="utf-8")
+        manifest = {"title": "T", "sections": [{"id": "local", "title": "Local",
+                                                 "stories": stories}]}
+        path = root / "edition.json"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        return path
+
+    def test_a_showpiece_story_loads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, [{"article": "ferry.md",
+                                             "storyboard": "ferry.storyboard.json",
+                                             "showpiece": True}])
+            ed = edition.load(path)
+            self.assertTrue(ed.stories[0].showpiece)
+            self.assertEqual(edition.check(ed, no_story_problems), [])
+
+    def test_a_story_without_showpiece_is_not_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, [{"article": "ferry.md",
+                                             "storyboard": "ferry.storyboard.json"}])
+            ed = edition.load(path)
+            self.assertFalse(ed.stories[0].showpiece)
+
+    def test_two_showpieces_fail_the_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            story = {"article": "ferry.md", "storyboard": "ferry.storyboard.json",
+                     "showpiece": True}
+            path = self.write_edition(tmp, [story, dict(story)])
+            ed = edition.load(path)
+            errors = edition.check(ed, no_story_problems)
+            self.assertTrue(any("at most one" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
