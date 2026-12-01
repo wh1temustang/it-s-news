@@ -216,13 +216,15 @@ class Kit:
                                        anchor=f"{anchor}-", first_index=index)
                 index += len(view["scenes"])
                 stories.append({**view, "anchor": anchor, "fictional": story.article.fictional,
-                                "extra": Markup(story.extra), "animated": story.animated})
+                                "extra": Markup(story.extra), "animated": story.animated,
+                                "showpiece": story.showpiece})
             sections.append({"id": section.id, "title": section.title, "icon": section.icon,
                              "stories": stories})
 
         return env.get_template("edition.html.j2").render(
             edition=edition,
             sections=sections,
+            showpiece=any(s.showpiece for s in edition.stories),
             css=self.stylesheet(templates, [s.storyboard for s in edition.stories], "edition.css"),
             head=Markup(head),
             foot=Markup(foot),

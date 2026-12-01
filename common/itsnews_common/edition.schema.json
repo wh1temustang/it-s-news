@@ -66,6 +66,10 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "Optional: a self-contained animated explainer page built for the same article. Its script is checked against the article, and the page is embedded after the story's template scenes."
+                },
+                "showpiece": {
+                  "type": "boolean",
+                  "description": "Optional: this story is the edition's showpiece — its first scene is a hero and its sections reveal as the reader scrolls. At most one showpiece per edition."
                 }
               }
             }
