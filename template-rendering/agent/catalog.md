@@ -35,10 +35,13 @@ of, is a thin page — and no template fixes that.
 ## Notes per template
 
 **`list`**: the fallback for loose essentials — the same facts a board
-used to tile, shown as full-width rows in reading order, most important
-first. The value is the punch — a number, a word, a few words — and the
-label carries the topic, holding the fuller phrase when the value
-shortens it. Extra context goes in `note`. Rows read top to bottom, so
+used to tile, shown as bullet points in reading order, most important
+first. Each row is one bullet: the label is the highlighted keyword
+(bold, tinted with the story's colour), the value follows it in normal
+weight on the same line, and the note is the statement line below.
+The value is short — a number, a word, a few words — and the label
+carries the topic, holding the fuller phrase when the value shortens
+it. Extra context goes in `note`. Rows read top to bottom, so
 the order means something: lead with the fact the story turns on.
 With the list carrying the facts, the headline can stay simple: it
 names the topic in plain words, no numbers — the numbers live in the

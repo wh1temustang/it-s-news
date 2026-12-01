@@ -95,7 +95,7 @@ a shortcut, not a replacement.
 | What's the one number this story turns on? | `hero` | one headline number the article states, for the showpiece story; first scene only | the story is not the showpiece, or the number is a game answer; never grave news |
 | How does it work, step by step? | `flow` | 3–5 ordered stages, no dates; each step one short phrase from the article | stages have dates (use `timeline`); each step causes the next (use `cause-effect`) |
 | What's in it? Where does it go? | `breakdown` | one total + 2–6 named parts, all the same unit, largest first; parts are shares of the one total (need not sum exactly) | the values are peers being compared (use `bar-chart`) |
-| What are the essentials, in order? | `list` | 2+ short facts, most important first; the value is the punch (a number, a word, a few words); the label carries the topic; a `note` must add a fact the value does not carry, else drop it; a lone number with no reference point is one row here | the rows would only restate the headline |
+| What are the essentials, in order? | `list` | 2+ short facts, most important first; each row is a bullet — the label is the highlighted keyword, the value follows it in normal weight on the same line, the note is the statement line below; a `note` must add a fact the value does not carry, else drop it; a lone number with no reference point is one row here | the rows would only restate the headline |
 
 When several distinct causes or drivers explain a key fact, list each on
 its own line instead of compressing them into one clause — with the
