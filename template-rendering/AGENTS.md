@@ -57,6 +57,16 @@ route by these rules unless the user says otherwise:
   ship the edition templates-only and say so. Never hold the edition for
   the animation.
 
+### The showpiece
+
+One story per edition may be the showpiece: the story the edition leads
+with, given the cover treatment. Mark it in the manifest with
+`"showpiece": true` on its story entry, and open it with a `hero` scene
+— the cover number, counted up from 0 on load. Its scenes fade in as
+the reader scrolls, and its bar fills grow when they come into view.
+At most one showpiece per edition, never for grave news, and no other
+story in the edition opens with a hero.
+
 To build one: follow [../animated-explainer/AGENTS.md](../animated-explainer/AGENTS.md)
 to make the story's animated page from the example's engine (content goes
 in the script, facts follow the same rules as a storyboard), save it beside
