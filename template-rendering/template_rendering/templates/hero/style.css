@@ -1,0 +1,43 @@
+
+/* --- hero --- */
+
+/* A dark cover block inside the scene card: the number is the story's
+   ink on the page's paper in light mode, and the same tokens flip it
+   in dark mode, so the block keeps its contrast either way. */
+.hero-num {
+  margin: 0;
+  padding: 28px 22px 26px;
+  border-top: 4px solid var(--alt);
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.hero-value {
+  margin: 0;
+  color: var(--bg);
+  font-size: clamp(56px, 14vw, 96px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-unit {
+  font-size: 0.45em;
+  font-weight: 700;
+}
+
+.hero-label {
+  margin: 12px 0 0;
+  color: var(--bg);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hero-note {
+  margin: 4px 0 0;
+  color: color-mix(in srgb, var(--bg) 70%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+}

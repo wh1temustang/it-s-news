@@ -9,6 +9,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
+from itsnews_common.article import Article
 from template_rendering import article, cli, edition, storyboard
 from template_rendering.kit import KIT, PACKAGE_DIR
 from template_rendering.labels import Labels, LabelsError
@@ -119,6 +120,65 @@ class CheckTests(unittest.TestCase):
             errors = " | ".join(caught.exception.errors)
             self.assertIn("needs at least 1", errors)
             self.assertIn("unknown field 'colour'", errors)
+
+
+class ShowpieceTests(unittest.TestCase):
+    """The showpiece: one story per edition opens with a hero, and only it."""
+
+    ARTICLE = Article(
+        body="The economy grew 2.2 percent in the third quarter, above the "
+             "1.5 percent forecast. September fell 0.3 percent. "
+             "The bank decides on December 9.")
+
+    def _storyboard(self, first="hero"):
+        hero = {"template": "hero", "question": "How big was the growth?",
+                "why": "W", "data": {"value": 2.2, "unit": "%",
+                                     "label": "Third-quarter GDP, annualised",
+                                     "note": "Market expected 1.5%"}}
+        rest = {"template": "list", "question": "What else?",
+                "why": "W", "data": {"rows": [{"label": "Forecast", "value": "1.5%"},
+                                              {"label": "September", "value": "-0.3%"}]}}
+        scenes = [hero, rest] if first == "hero" else [rest, hero]
+        return {"headline": {"title": "Growth beats forecasts",
+                             "dek": "The economy grew faster than expected.",
+                             "topic": "business"},
+                "scenes": scenes,
+                "bottom_line": "Will the bank raise rates on December 9?"}
+
+    def _edition(self, **story):
+        return edition.Edition(
+            "T", [edition.Section("business", "Business",
+                                  [edition.Story(self.ARTICLE, self._storyboard(), **story)])])
+
+    def test_a_showpiece_that_opens_with_a_hero_passes(self):
+        self.assertEqual(edition.check(self._edition(showpiece=True)), [])
+
+    def test_a_showpiece_without_a_hero_fails(self):
+        ed = edition.Edition(
+            "T", [edition.Section("business", "Business",
+                                  [edition.Story(self.ARTICLE,
+                                                 self._storyboard(first="list"),
+                                                 showpiece=True)])])
+        errors = edition.check(ed)
+        self.assertTrue(any("must open with a hero" in e for e in errors), errors)
+
+    def test_a_hero_on_a_plain_story_fails(self):
+        errors = edition.check(self._edition())
+        self.assertTrue(any("not the showpiece" in e for e in errors), errors)
+
+    def test_a_showpiece_renders_the_cover_treatment(self):
+        html = edition.render(self._edition(showpiece=True))
+        self.assertIn('class="story-card story-card--showpiece"', html)
+        self.assertIn("IntersectionObserver", html)
+        self.assertIn('data-hero', html)
+        self.assertIn("requestAnimationFrame", html)
+
+    def test_a_plain_story_renders_without_it(self):
+        a, sb = NIGHT_TRAIN
+        html = edition.render(edition.Edition(
+            "T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])]))
+        self.assertNotIn('class="story-card story-card--showpiece"', html)
+        self.assertNotIn("IntersectionObserver", html)
 
 
 class HostMarkupTests(unittest.TestCase):

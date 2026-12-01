@@ -1,0 +1,38 @@
+{# Hero: the story's one headline number, counted up from 0 on a dark
+   cover block. The number in the markup is the final value, so the page
+   reads right with scripts off; the script only animates the count.
+   Scoped to its own block through document.currentScript. No network
+   calls. #}
+<div class="hero-num" data-hero data-value="{{ data.value }}" data-decimals="{{ data.decimals }}">
+  <p class="hero-value"><span id="heroCount">{{ data.value_display }}</span>{% if data.unit is defined %} <span class="hero-unit">{{ data.unit }}</span>{% endif %}</p>
+  {% if data.label is defined %}<p class="hero-label">{{ data.label }}</p>{% endif %}
+  {% if data.note is defined %}<p class="hero-note">{{ data.note }}</p>{% endif %}
+<script>
+(function () {
+  var root = document.currentScript.closest('[data-hero]');
+  if (!root || root.dataset.heroWired) return;
+  root.dataset.heroWired = '1';
+  var count = root.querySelector('#heroCount');
+  var target = parseFloat(root.dataset.value);
+  var dec = parseInt(root.dataset.decimals || '0', 10);
+  /* A reader who asked for less motion gets the final number at once. */
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function fmt(v) {
+    /* Thousands separators, like the big number shows: 1,087, not 1087. */
+    var parts = v.toFixed(dec).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
+  var start = null;
+  function tick(t) {
+    if (start === null) start = t;
+    var p = Math.min((t - start) / 1200, 1);
+    var e = 1 - Math.pow(1 - p, 3);
+    count.textContent = fmt(target * e);
+    if (p < 1) requestAnimationFrame(tick);
+    else count.textContent = fmt(target);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</div>

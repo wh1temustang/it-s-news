@@ -319,5 +319,111 @@ class VoicesRules(unittest.TestCase):
         self.assertIn(".vc-tube", css)
 
 
+class HeroRules(unittest.TestCase):
+    """rules.py: the cover number opens the page — one hero, first, and
+    never the game's answer."""
+
+    def _storyboard(self, scenes):
+        return {"headline": {"title": "T", "dek": "D", "topic": "world"},
+                "scenes": scenes}
+
+    def _hero(self, value=2.2):
+        return {"template": "hero", "question": "How big was it?",
+                "why": "W", "data": {"value": value, "unit": "%",
+                                     "label": "Growth, annualised"}}
+
+    def _list(self):
+        return {"template": "list", "question": "What else?",
+                "why": "W", "data": {"rows": [{"label": "Forecast", "value": "1.5%"}]}}
+
+    def test_hero_must_be_the_first_scene(self):
+        sb = self._storyboard([self._list(), self._hero()])
+        errors = rules.check(sb, Article(body=""), TEMPLATES)
+        self.assertTrue(any("not the first scene" in e for e in errors), errors)
+
+    def test_a_second_hero_is_rejected(self):
+        sb = self._storyboard([self._hero(), self._hero()])
+        errors = rules.check(sb, Article(body=""), TEMPLATES)
+        self.assertTrue(any("second hero" in e for e in errors), errors)
+
+    def test_hero_value_must_not_be_a_game_answer(self):
+        game = {"template": "game", "question": "Guess the price?",
+                "why": "W", "data": {"kind": "guess-number", "label": "Price",
+                                     "answer": 2.2, "min": 0, "max": 30,
+                                     "unit": "%", "unit_after": True}}
+        sb = self._storyboard([self._hero(), game])
+        errors = rules.check(sb, Article(body=""), TEMPLATES)
+        self.assertTrue(any("states the game's answer" in e for e in errors), errors)
+
+    def test_hero_with_a_different_game_answer_passes(self):
+        game = {"template": "game", "question": "Guess the price?",
+                "why": "W", "data": {"kind": "guess-number", "label": "Price",
+                                     "answer": 20, "min": 0, "max": 30,
+                                     "unit": "%", "unit_after": True}}
+        sb = self._storyboard([self._hero(), game])
+        self.assertEqual(rules.check(sb, Article(body=""), TEMPLATES), [])
+
+    def test_hero_renders_the_final_value_and_counts_up(self):
+        sb = self._storyboard([self._hero()])
+        env = KIT.environment()
+        view = KIT.story_view(env, TEMPLATES, sb, Article(body=""), KIT.labels())
+        html = view["scenes"][0]["html"]
+        self.assertIn('data-hero', html)
+        self.assertIn('id="heroCount"', html)
+        self.assertIn("2.2", html)
+        self.assertIn("requestAnimationFrame", html)
+        self.assertNotIn("{{", html)
+
+    def test_every_hero_class_the_template_emits_has_a_css_rule(self):
+        hero = TEMPLATES["hero"]
+        template_text = (hero.dir / "template.html.j2").read_text(encoding="utf-8")
+        css = (hero.dir / "style.css").read_text(encoding="utf-8")
+        emitted = set(re.findall(r"hero-[a-z-]+", template_text))
+        self.assertTrue(emitted)
+        for name in sorted(emitted):
+            self.assertIn(f".{name}", css, name)
+
+
+class MapRouteTests(unittest.TestCase):
+    """The map's route and pulsing pins: geography, not facts."""
+
+    def _storyboard(self, data):
+        return {"headline": {"title": "T", "dek": "D", "topic": "world"},
+                "scenes": [{"template": "map", "question": "Where?",
+                            "why": "W", "data": data}]}
+
+    def _data(self):
+        return {"places": [
+                    {"name": "Strait of Hormuz", "lat": 26.57, "lng": 56.25,
+                     "note": "Tankers pass here", "pulse": True},
+                    {"name": "Muscat", "lat": 23.59, "lng": 58.41}],
+                "route": [{"lat": 25.2, "lng": 57.8},
+                          {"lat": 26.6, "lng": 56.3},
+                          {"lat": 26.8, "lng": 54.8}]}
+
+    def test_route_and_pulse_render(self):
+        env = KIT.environment()
+        view = KIT.story_view(env, TEMPLATES, self._storyboard(self._data()),
+                              Article(body=""), KIT.labels())
+        html = view["scenes"][0]["html"]
+        self.assertIn("map-route", html)
+        self.assertIn("animateMotion", html)
+        self.assertIn("map-pin--pulse", html)
+        self.assertNotIn("{{", html)
+
+    def test_route_waypoints_are_not_grounded(self):
+        # The waypoints (25.2, 57.8, ...) are not in the article — they
+        # are geography, not facts. The schema marks them x-ungrounded,
+        # so the shared walker skips them.
+        article = Article(body="Tankers pass through the strait.")
+        self.assertEqual(KIT.check(self._storyboard(self._data()), article,
+                                   TEMPLATES), [])
+
+    def test_route_schema_rejects_one_waypoint(self):
+        data = self._data()
+        data["route"] = [{"lat": 25.2, "lng": 57.8}]
+        self.assertTrue(validate(data, TEMPLATES["map"].schema))
+
+
 if __name__ == "__main__":
     unittest.main()

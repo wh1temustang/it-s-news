@@ -40,6 +40,37 @@
             "type": "string",
             "maxLength": 70,
             "description": "Optional: what happens here, in the story's terms."
+          },
+          "pulse": {
+            "type": "boolean",
+            "description": "Optional: ring this pin with a pulsing marker — for the places where the action is."
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "description": "Optional: a route the story follows — a dashed path through these waypoints, with a dot travelling along it. Waypoints are geography, not facts.",
+      "items": {
+        "type": "object",
+        "required": ["lat", "lng"],
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -85,
+            "maximum": 85,
+            "x-ungrounded": true,
+            "description": "Latitude in decimal degrees, from your own geographic knowledge."
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "x-ungrounded": true,
+            "description": "Longitude in decimal degrees, from your own geographic knowledge."
           }
         }
       }

@@ -92,6 +92,7 @@ a shortcut, not a replacement.
 | What does it feel like to touch? | `reactive` | one number/turn worth feeling: a figure worth uncovering (`scratch`), a before/after (`wipe`, both values article numbers), a magnitude worth holding (`hold`, `fill_seconds` default 3; fast numbers 1.5–2s, slow ~4s; `from_value`/`to_value` both article numbers when counting a change) | the number is small enough to just read, or the turn needs a chart's precision; never grave news; at most 1 per page; no helper sentences |
 | Can I guess the answer first? | `game` | a number/fact worth guessing (see below) | no guessable number/fact, or grave news; at most 1 per page; no helper sentences |
 | Where does this number stand? | `scale` | one headline number + 1–4 reference points from the article (previous value, threshold, target); axis fits value + marks unless `min`/`max` needed; the `unit` prints after every number | no reference point (the number is one row in `list`, never a scale of its own) |
+| What's the one number this story turns on? | `hero` | one headline number the article states, for the showpiece story; first scene only | the story is not the showpiece, or the number is a game answer; never grave news |
 | How does it work, step by step? | `flow` | 3–5 ordered stages, no dates; each step one short phrase from the article | stages have dates (use `timeline`); each step causes the next (use `cause-effect`) |
 | What's in it? Where does it go? | `breakdown` | one total + 2–6 named parts, all the same unit, largest first; parts are shares of the one total (need not sum exactly) | the values are peers being compared (use `bar-chart`) |
 | What are the essentials, in order? | `list` | 2+ short facts, most important first; the value is the punch (a number, a word, a few words); the label carries the topic; a `note` must add a fact the value does not carry, else drop it; a lone number with no reference point is one row here | the rows would only restate the headline |
@@ -170,6 +171,11 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   it per `animated-explainer/AGENTS.md`, save it as
   `<article-stem>.animated.html` beside the article, and name it in the
   story's manifest entry as `"animated": "<article-stem>.animated.html"`.
+- At most one showpiece story per edition, never grave news: mark it in
+  the manifest with `"showpiece": true` and open it with a `hero` scene
+  (the cover number, counted up from 0; the end value is the article's
+  number). Its scenes reveal as the reader scrolls. No other story in
+  the edition opens with a hero.
 - Ordering: lead with the scene answering the main question; then where
   (`map`) and when (`timeline`); then reaction (`voices`, `quote`,
   `cause-effect`). Ties: `game`, `scale`, `flow`, `breakdown`, `list`,

@@ -45,7 +45,7 @@
 <section class="edition-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
   <h2 class="section-title" id="{{ section.id }}-title">{% if section.icon %}<span aria-hidden="true">{{ section.icon }}</span> {% endif %}{{ section.title }}</h2>
   {% for story in section.stories %}
-<article class="story-card" id="{{ story.anchor }}" data-topic="{{ story.headline.topic }}">
+<article class="story-card{% if story.showpiece %} story-card--showpiece{% endif %}" id="{{ story.anchor }}" data-topic="{{ story.headline.topic }}">
   {% if story.fictional %}
   <p class="banner" role="note">{{ t("fictional") }}</p>
   {% endif %}
@@ -74,6 +74,38 @@
 </div>
 {% if foot %}
 {{ foot }}
+{% endif %}
+{% if showpiece %}
+{# The showpiece story reveals as the reader scrolls: its scenes start
+   hidden (see edition.css, gated on .showpiece-js so a reader without
+   JavaScript still sees everything) and this script shows each one as
+   it enters view. No network calls. Only in the full document — a host
+   embedding a fragment brings its own behaviour. #}
+<script>
+(function () {
+  var page = document.querySelector('.edition-page');
+  if (!page) return;
+  page.classList.add('showpiece-js');
+  var targets = page.querySelectorAll('.story-card--showpiece .scene, .story-card--showpiece .bottom-line');
+  function revealAll() {
+    Array.prototype.forEach.call(targets, function (el) { el.classList.add('in'); });
+  }
+  if (!('IntersectionObserver' in window) ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    revealAll();
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
+})();
+</script>
 {% endif %}
 {% if document %}
 </body>

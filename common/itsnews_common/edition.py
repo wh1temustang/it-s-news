@@ -68,6 +68,10 @@ class Story:
     # whole self-contained HTML file, embedded after the template scenes by
     # kits whose edition template draws it. "" means templates only.
     animated: str = ""
+    # True when the manifest marks this story the edition's showpiece: its
+    # first scene is a hero and its sections reveal as the reader scrolls.
+    # At most one showpiece per edition; see check().
+    showpiece: bool = False
 
 
 @dataclass(frozen=True)
@@ -132,7 +136,8 @@ def load(path: str | Path) -> Edition:
                 except OSError as err:
                     errors.append(f"{where}: can't read {err.filename}")
                     continue
-            stories.append(Story(article, storyboard, animated=animated))
+            stories.append(Story(article, storyboard, animated=animated,
+                               showpiece=bool(files.get("showpiece", False))))
         sections.append(Section(entry["id"], entry["title"], stories, entry.get("icon", "")))
     if errors:
         raise EditionError(errors)
@@ -160,6 +165,11 @@ def check(edition: Edition,
             errors += [f"{where}: {e}" for e in check_story(story.storyboard, story.article)]
             if story.animated:
                 errors += [f"{where}: {e}" for e in check_animated(story.animated, story.article)]
+    showpieces = sum(1 for section in edition.sections for story in section.stories
+                     if story.showpiece)
+    if showpieces > 1:
+        errors.append("the edition has two showpiece stories: at most one "
+                      "story per edition may be the showpiece")
     return errors
 
 

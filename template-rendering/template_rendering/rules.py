@@ -30,6 +30,10 @@ text renders:
   module rejects text, scripts, links and any paint but the drawing
   classes, and the shared checker skips the drawing's coordinates
   (x-ungrounded) so they are never mistaken for article numbers.
+- Hero. The cover number opens the showpiece story: at most one hero
+  per page, and only as the first scene. A hero that states a game's
+  answer spoils it, so the hero's number must not be any game answer
+  on the same page.
 
 The kind-conditional requirements also live here — the shared schema
 validator has no if/then, so "answer is required for guess-number" and
@@ -421,6 +425,50 @@ def _drawing_errors(drawing: str, path: str) -> list[str]:
     return errors
 
 
+def _hero_errors(storyboard: dict, games: list[tuple[int, dict]]) -> list[str]:
+    """The cover number opens the page — one hero, first, and never the game's answer."""
+    errors: list[str] = []
+    scenes = storyboard.get("scenes")
+    if not isinstance(scenes, list):
+        return errors
+    heroes = [(i, s) for i, s in enumerate(scenes)
+              if isinstance(s, dict) and s.get("template") == "hero"
+              and isinstance(s.get("data"), dict)]
+    if len(heroes) > 1:
+        errors.append(
+            f"$.scenes[{heroes[1][0]}].template: a second hero on the same "
+            "page. At most one hero per page — the cover number opens the "
+            "story, then the story goes back to showing."
+        )
+    if heroes and heroes[0][0] != 0:
+        errors.append(
+            f"$.scenes[{heroes[0][0]}].template: a hero that is not the "
+            "first scene. The hero is the cover — put it first, so the "
+            "reader meets the big figure before anything else."
+        )
+    if not heroes or not games:
+        return errors
+    value = heroes[0][1]["data"].get("value")
+    if not _is_number(value):
+        return errors
+    for i, scene in games:
+        data = scene["data"]
+        answers: set[float] = set()
+        if _is_number(data.get("answer")):
+            answers.add(_value(data["answer"]))
+        correct = data.get("correct")
+        if isinstance(correct, list):
+            answers |= {_value(c) for c in correct if _is_number(c)}
+        if _value(value) in answers:
+            errors.append(
+                f"$.scenes[{heroes[0][0]}].data.value: it states the game's "
+                f"answer ({_value(value):g}) before the reader gets to play. "
+                "A game is where the answer is first revealed — the hero "
+                "and the game must not share a number."
+            )
+    return errors
+
+
 def check(storyboard: dict, article: Article,
           templates: dict[str, Template]) -> list[str]:
     """The game, scale, breakdown and voices rules, run after the shared shape and grounding checks."""
@@ -429,6 +477,7 @@ def check(storyboard: dict, article: Article,
     errors += _breakdown_errors(storyboard)
     errors += _voices_errors(storyboard)
     games = _game_scenes(storyboard)
+    errors += _hero_errors(storyboard, games)
     if not games:
         return errors
     if len(games) > 1:
