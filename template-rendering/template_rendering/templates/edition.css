@@ -173,6 +173,39 @@
   border-radius: 10px;
 }
 
+/* --- the showpiece: one story per edition gets the cover treatment --- */
+
+/* Its scenes start hidden only once the script has run (the
+   .showpiece-js class on the page), so a reader without JavaScript
+   still sees everything. Each scene fades in as it scrolls into view,
+   and its bar fills wait for the same moment instead of growing on
+   load — the .scene's own rise animation is switched off here, or it
+   would end the scene visible before the reader reaches it. */
+.showpiece-js .story-card--showpiece .scene,
+.showpiece-js .story-card--showpiece .bottom-line {
+  animation: none;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s ease, box-shadow 0.35s, border-color 0.35s;
+}
+
+.showpiece-js .story-card--showpiece .scene.in,
+.showpiece-js .story-card--showpiece .bottom-line.in {
+  opacity: 1;
+  transform: none;
+}
+
+.showpiece-js .story-card--showpiece .scene.in:hover { transform: translateY(-3px); }
+
+.showpiece-js .story-card--showpiece .bc-bar {
+  animation: none;
+  transform: scaleX(0);
+}
+
+.showpiece-js .story-card--showpiece .scene.in .bc-bar {
+  animation: bc-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 .story-card .hero { margin-bottom: 36px; }
 
 .story-card .hero h3 { font-size: clamp(30px, 5.8vw, 50px); }
