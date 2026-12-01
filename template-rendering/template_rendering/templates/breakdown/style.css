@@ -71,3 +71,26 @@
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
 }
+
+/* The total as a headline number, the parts as glossy bars. */
+.bd-total-value {
+  font-size: clamp(36px, 7vw, 52px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  background: linear-gradient(120deg, var(--ink), color-mix(in srgb, var(--accent) 75%, var(--ink)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bd-track {
+  height: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.bd-bar {
+  border-radius: 8px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, var(--alt)), var(--accent));
+  box-shadow: 0 0 18px -2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
