@@ -80,7 +80,7 @@ are not facts and are not checked; the operands on either side of them are.
 
 When asked to build it, follow "Adding an approach" in
 [../AGENTS.md](../AGENTS.md). That means a package, a prompt and catalog for
-the agent, a checker, a renderer that inlines the engine, tests, and a job in
+the agent, a checker, a renderer that inlines the engine, tests, and an entry in the test matrix of
 [../.github/workflows/tests.yml](../.github/workflows/tests.yml). Start the
 script schema from the example's script. [README.md](README.md) describes the
 planned design.
