@@ -550,63 +550,55 @@ a {
 
 /* --- list --- */
 
-/* One fact per line, in reading order: the label on the left, the punch
-   on the right, the note underneath. Full width, so a value has room
-   and nothing wraps mid-phrase in a half-width tile. */
+/* Bullet points, not a table: one bullet per row, in reading order.
+   The first line is the keyword — the label bold and tinted with the
+   story's colour, the value in normal weight on the same line — and
+   the note is the statement below it, flush left. */
 .lst {
   display: grid;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .lst-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  align-items: baseline;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
   animation: rise 0.5s both;
   animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 60ms + 200ms);
 }
 
-.lst-row:last-child { border-bottom: none; }
+.lst-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.lst-key::before {
+  content: "•";
+  font-weight: 800;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}
 
 .lst-label {
-  flex: 1 1 auto;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
 }
 
 .lst-value {
-  flex: 0 0 auto;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .lst-note {
-  flex: 1 1 100%;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.35;
 }
-
-/* The values are the news: set them large, tinted with the story's colour. */
-.lst-row { padding: 14px 0; }
-
-.lst-value {
-  font-size: clamp(21px, 3.4vw, 26px);
-  font-weight: 900;
-  letter-spacing: -0.025em;
-  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
-}
-
-.lst-row { border-bottom-style: dashed; }
 
 /* --- voices --- */
 
@@ -717,20 +709,16 @@ a {
     <h2 id="q1">What is the trial?</h2>
     <ul class="lst">
   <li class="lst-row" style="--j: 0">
-    <span class="lst-label">Council vote</span>
-    <span class="lst-value">7-2</span>
+    <span class="lst-key"><span class="lst-label">Council vote</span> <span class="lst-value">7-2</span></span>
   </li>
   <li class="lst-row" style="--j: 1">
-    <span class="lst-label">Single fare</span>
-    <span class="lst-value">$2</span>
+    <span class="lst-key"><span class="lst-label">Single fare</span> <span class="lst-value">$2</span></span>
   </li>
   <li class="lst-row" style="--j: 2">
-    <span class="lst-label">Buses run</span>
-    <span class="lst-value">Every 30 minutes</span>
+    <span class="lst-key"><span class="lst-label">Buses run</span> <span class="lst-value">Every 30 minutes</span></span>
   </li>
   <li class="lst-row" style="--j: 3">
-    <span class="lst-label">Hours</span>
-    <span class="lst-value">11 pm to 3 am</span>
+    <span class="lst-key"><span class="lst-label">Hours</span> <span class="lst-value">11 pm to 3 am</span></span>
   </li>
 </ul>
 
