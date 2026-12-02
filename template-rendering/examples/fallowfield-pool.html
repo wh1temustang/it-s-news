@@ -548,6 +548,247 @@ a {
   }
 }
 
+
+/* --- the reading reward ---
+   Quiet on purpose: ticks, a ring, a streak and a teaser for the next
+   story, never confetti, so it suits sad news too. Parts only start
+   "unread" once the script runs (the .rw class on the root); without
+   JavaScript the page looks exactly as above. */
+
+.rw .scene::before {
+  opacity: 0.28;
+  transform-origin: left;
+  transition: opacity 0.6s var(--ease);
+}
+
+.rw .scene.is-read::before {
+  opacity: 1;
+  animation: draw 0.8s var(--ease) both;
+}
+
+/* The chapter number fills in with the story's colour once read. */
+.rw .scene::after { transition: color 0.6s var(--ease), -webkit-text-stroke-color 0.6s var(--ease); }
+
+.rw .scene.is-read::after {
+  color: color-mix(in srgb, var(--accent) 80%, transparent);
+  -webkit-text-stroke-color: transparent;
+}
+
+.rw .scene.is-read .scene-kind::after {
+  content: "\2713";
+  margin-left: 2px;
+  color: var(--accent);
+  font-size: 11px;
+  animation: fade-in 0.5s var(--ease) both;
+}
+
+/* A finished story in an edition: its live dot becomes a tick. */
+.rw .story-card.is-done .kicker::before {
+  content: "\2713";
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.toc a.is-done {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.toc a.is-done .toc-n {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Up next: the end of each edition story leans into the next one. */
+.up-next {
+  display: grid;
+  gap: 2px;
+  margin-top: 22px;
+  padding: 16px 20px 18px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.up-next:hover,
+.up-next:focus-visible {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  transform: translateY(-2px);
+}
+
+.up-next-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.up-next-kicker {
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.up-next-title {
+  font-size: clamp(19px, 3vw, 23px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The meter: a ring in the corner and the minutes left. A tap jumps to
+   the first part not yet read. */
+.meter {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.meter[hidden] { display: none; }
+
+.meter svg { width: 30px; height: 30px; transform: rotate(-90deg); }
+
+.meter circle { fill: none; stroke-width: 4; }
+
+.meter-track { stroke: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+.meter-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--p, 0));
+  transition: stroke-dashoffset 0.7s var(--ease);
+}
+
+.meter.is-done .meter-text { color: var(--accent); font-size: 15px; }
+
+/* All caught up: a calm close, the streak and today's topics. */
+.caught-up {
+  margin: 40px 0 0;
+  padding: 26px 20px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  text-align: center;
+  animation: rise 0.7s var(--ease) both;
+}
+
+.caught-up[hidden] { display: none; }
+
+.edition-finish {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.caught-up-title {
+  margin: 0;
+  font-size: clamp(22px, 3.8vw, 28px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.caught-up-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 7px 16px 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.streak[hidden] { display: none; }
+
+/* A drawn flame, not an emoji, so it matches the page's colours. */
+.streak-flame {
+  width: 12px;
+  height: 16px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 75%, var(--alt) 0 35%, var(--accent) 70%);
+}
+
+.topics { margin-top: 22px; }
+
+.topics[hidden] { display: none; }
+
+.topics-title {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.topics-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Every topic is a slot; the ones read today are filled in. */
+.topic-chip {
+  padding: 4px 10px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.topic-chip.got {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media print {
+  .meter, .caught-up, .up-next { display: none !important; }
+}
+
 /* --- list --- */
 
 /* Bullet points, not a table: one bullet per row, in reading order.
@@ -837,9 +1078,163 @@ a {
     <p>The trial winter opening costs $48,000 — will the council keep funding it after November 1?</p>
   </section>
 
+<section class="caught-up" data-finish hidden aria-live="polite">
+  <p class="caught-up-title">You&#39;re all caught up</p>
+  <p class="caught-up-note">You&#39;ve read every part of this story.</p>
+  <p class="streak" data-streak hidden
+     data-many="{n}-day reading streak"
+     data-first="Day one of your reading streak"><span class="streak-flame" aria-hidden="true"></span><span data-streak-text></span></p>
+  <div class="topics" data-topics hidden>
+    <p class="topics-title" data-topics-title data-label="{n} of 10 topics read today"></p>
+    <ul class="topics-row"><li class="topic-chip" data-topic-chip="world" data-topic="world">World</li><li class="topic-chip" data-topic-chip="politics" data-topic="politics">Politics</li><li class="topic-chip" data-topic-chip="business" data-topic="business">Business</li><li class="topic-chip" data-topic-chip="science" data-topic="science">Science</li><li class="topic-chip" data-topic-chip="tech" data-topic="tech">Tech</li><li class="topic-chip" data-topic-chip="climate" data-topic="climate">Climate</li><li class="topic-chip" data-topic-chip="health" data-topic="health">Health</li><li class="topic-chip" data-topic-chip="local" data-topic="local">Local</li><li class="topic-chip" data-topic-chip="culture" data-topic="culture">Culture</li><li class="topic-chip" data-topic-chip="sports" data-topic="sports">Sports</li></ul>
+  </div>
+</section>
+
   <footer class="colophon">
     <p>Presented by <b>it's news</b>. Every figure and quote in this story was checked against the article.</p>
   </footer>
 </main>
+<a class="meter" data-meter hidden href="#" role="status"
+   data-label="{read} of {total} parts read"
+   data-left="{n} min left">
+  <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="meter-track" cx="18" cy="18" r="15.5"></circle><circle class="meter-fill" cx="18" cy="18" r="15.5" pathLength="100"></circle></svg>
+  <span class="meter-text" data-meter-left aria-hidden="true"></span>
+  <span class="sr-only" data-meter-text></span>
+</a>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var page = document.querySelector('.story, .edition-page');
+  var meter = document.querySelector('[data-meter]');
+  var finish = document.querySelector('[data-finish]');
+  if (!page || !meter || !finish || root.dataset.reward) return;
+  root.dataset.reward = '1';
+  root.classList.add('rw');
+
+  var parts = Array.prototype.slice.call(page.querySelectorAll('.scene, .bottom-line'));
+  var total = parts.length, read = 0, done = false;
+
+  /* Reading time per part: about 230 words or 400 CJK characters a
+     minute, plus a few seconds to take in each picture. */
+  function minutes(el) {
+    var text = el.textContent || '';
+    var cjk = (text.match(/[぀-ヿ㐀-鿿가-힯]/g) || []).length;
+    var words = (text.replace(/[぀-ヿ㐀-鿿가-힯]/g, ' ').match(/\S+/g) || []).length;
+    return words / 230 + cjk / 400 + 0.12;
+  }
+  parts.forEach(function (el) { el._min = minutes(el); });
+
+  /* The meter jumps to the first part not yet read. */
+  meter.addEventListener('click', function (e) {
+    e.preventDefault();
+    var next = page.querySelector('.scene:not(.is-read), .bottom-line:not(.is-read)') || finish;
+    next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* Section tabs count down what is still unread. */
+  function tabs() {
+    Array.prototype.forEach.call(document.querySelectorAll('.edition-section'), function (section) {
+      var tab = document.querySelector('.toc a[href="#' + section.id + '"]');
+      if (!tab) return;
+      var n = tab.querySelector('.toc-n');
+      var left = section.querySelectorAll('.story-card:not(.is-done)').length;
+      if (n) n.textContent = left || '✓';
+      tab.classList.toggle('is-done', !left);
+    });
+  }
+
+  function show() {
+    var left = 0;
+    parts.forEach(function (el) { if (!el.classList.contains('is-read')) left += el._min; });
+    meter.querySelector('[data-meter-left]').textContent = done ? '✓' :
+      meter.getAttribute('data-left').replace('{n}', Math.max(1, Math.round(left)));
+    meter.querySelector('[data-meter-text]').textContent =
+      meter.getAttribute('data-label').replace('{read}', read).replace('{total}', total);
+    meter.style.setProperty('--p', total ? read / total * 100 : 0);
+  }
+
+  var day = (function (d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); });
+  function load(k, empty) { try { return JSON.parse(localStorage.getItem(k) || empty); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  /* The day streak, kept only in this reader's browser. */
+  function streak() {
+    var el = finish.querySelector('[data-streak]');
+    var days = load('itsnews.days', '[]');
+    if (!days) return;
+    var d = new Date();
+    if (days.indexOf(day(d)) < 0) days.push(day(d));
+    if (!save('itsnews.days', days.slice(-90))) return;
+    var n = 0;
+    while (days.indexOf(day(d)) >= 0) { n++; d.setDate(d.getDate() - 1); }
+    el.querySelector('[data-streak-text]').textContent = n > 1 ?
+      el.getAttribute('data-many').replace('{n}', n) : el.getAttribute('data-first');
+    el.hidden = false;
+  }
+
+  /* Today's topics: each finished story adds its topic to the set. */
+  function collect(topic) {
+    var key = 'itsnews.topics.' + day(new Date());
+    var got = load(key, '[]');
+    if (!got) return;
+    if (topic && got.indexOf(topic) < 0) got.push(topic);
+    save(key, got);
+    var box = finish.querySelector('[data-topics]');
+    var chips = box.querySelectorAll('[data-topic-chip]');
+    var n = 0;
+    Array.prototype.forEach.call(chips, function (c) {
+      var has = got.indexOf(c.getAttribute('data-topic-chip')) >= 0;
+      c.classList.toggle('got', has);
+      if (has) n++;
+    });
+    var title = box.querySelector('[data-topics-title]');
+    title.textContent = title.getAttribute('data-label').replace('{n}', n);
+    box.hidden = false;
+  }
+
+  /* A story is done once its last part is read. */
+  function storyDone(el) {
+    var card = el.closest('.story-card') || page;
+    if (card.classList.contains('is-done')) return;
+    if (card.querySelectorAll('.scene:not(.is-read), .bottom-line:not(.is-read)').length) return;
+    card.classList.add('is-done');
+    collect(card.getAttribute('data-topic') || document.body.getAttribute('data-topic'));
+    tabs();
+  }
+
+  function tick(el) {
+    if (el.classList.contains('is-read')) return;
+    el.classList.add('is-read');
+    read++;
+    if (read === total) done = true;
+    show();
+    storyDone(el);
+    if (done && finish.hidden) {
+      meter.classList.add('is-done');
+      finish.hidden = false;
+      streak();
+      collect(null);
+    }
+  }
+
+  show();
+  meter.hidden = false;
+  if (!('IntersectionObserver' in window)) return;
+  /* A part counts as read once most of it has been on screen, or once
+     its top has scrolled well up the screen. */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var h = e.rootBounds ? e.rootBounds.height : window.innerHeight;
+      if (e.intersectionRatio >= 0.6 || (e.isIntersecting && e.boundingClientRect.top < h * 0.25)) {
+        tick(e.target);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: [0, 0.25, 0.6, 1] });
+  parts.forEach(function (el) { io.observe(el); });
+})();
+</script>
+
 </body>
 </html>

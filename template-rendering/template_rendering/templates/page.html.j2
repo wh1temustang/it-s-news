@@ -1,4 +1,5 @@
 {% import "story.html.j2" as parts with context %}
+{% import "reward.html.j2" as reward with context %}
 <!doctype html>
 <html lang="{{ t.lang }}">
 <head>
@@ -18,6 +19,7 @@
 <main class="story">
 {{ parts.hero(story, 1) }}
 {{ parts.scenes(story, 2) }}
+{{ reward.caught_up("story", 1) }}
   <footer class="colophon">
     {% if url %}
     <p><a href="{{ url }}" rel="noopener noreferrer">{% if source %}{{ t("read_more_at", source=source) }}{% else %}{{ t("read_more") }}{% endif %}</a></p>
@@ -25,5 +27,7 @@
     <p>{{ t("presented_by", brand=brand) }}{% if checked %} {{ t("checked") }}{% endif %}</p>
   </footer>
 </main>
+{{ reward.meter() }}
+{{ reward.script() }}
 </body>
 </html>
