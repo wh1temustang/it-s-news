@@ -52,7 +52,6 @@ DEFAULTS: dict[str, str] = {
     "reward.streak": "{n}-story reading streak",
     "reward.streak_start": "First story of your reading streak",
     "reward.topics": "{n} of {total} topics read today",
-    "reward.next": "Up next",
 }
 
 

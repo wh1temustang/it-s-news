@@ -552,51 +552,6 @@ a {
   color: var(--on-accent);
 }
 
-/* Up next: the end of each edition story leans into the next one. */
-.up-next {
-  display: grid;
-  gap: 2px;
-  margin-top: 22px;
-  padding: 16px 20px 18px;
-  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background 0.3s var(--ease), transform 0.3s var(--ease);
-}
-
-.up-next:hover,
-.up-next:focus-visible {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  transform: translateY(-2px);
-}
-
-.up-next-label {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.up-next-kicker {
-  margin-top: 6px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.up-next-title {
-  font-size: clamp(19px, 3vw, 23px);
-  font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-
 /* The meter: a flame in the corner that grows as the ring around it
    fills, beside the reader's day streak. A tap jumps to the first part
    not yet read; finishing today's reading adds a day to the streak. */
@@ -775,7 +730,7 @@ a {
 }
 
 @media print {
-  .meter, .caught-up, .up-next { display: none !important; }
+  .meter, .caught-up { display: none !important; }
 }
 
 /* it's news: an edition, several stories on one page.
@@ -1720,12 +1675,6 @@ a {
     <p>The council will review the plough rota in the spring — will 3 ploughs be enough if 42 cm falls again?</p>
   </section>
 
-<a class="up-next" href="#story-2" data-topic="local">
-  <span class="up-next-label">Up next &darr;</span>
-  <span class="up-next-kicker">Local</span>
-  <span class="up-next-title">Council votes 7-2 to keep the pool open</span>
-</a>
-
 </article>
 <article class="story-card" id="story-2" data-topic="local">
   <p class="banner" role="note">Fictional sample: this is not real news.</p>
@@ -1805,12 +1754,6 @@ a {
     <h4>Follow-up question</h4>
     <p>The trial winter opening costs $48,000 — will the council keep funding it after November 1?</p>
   </section>
-
-<a class="up-next" href="#story-3" data-topic="local">
-  <span class="up-next-label">Up next &darr;</span>
-  <span class="up-next-kicker">Local</span>
-  <span class="up-next-title">A record loaf at the Fallowfield bake-off</span>
-</a>
 
 </article>
 </section>

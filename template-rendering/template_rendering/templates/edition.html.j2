@@ -42,7 +42,6 @@
   </ul>
 </nav>
 {% set flat = [] %}{% for section in sections %}{% for story in section.stories %}{% set _ = flat.append(story) %}{% endfor %}{% endfor %}
-{% set ns = namespace(n=0) %}
 <main class="edition">
 {% for section in sections %}
 <section class="edition-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-title">
@@ -62,10 +61,6 @@
 {% endif %}
 {% if story.extra %}
 {{ story.extra }}
-{% endif %}
-{% set ns.n = ns.n + 1 %}
-{% if ns.n < flat | length %}
-{{ reward.up_next(flat[ns.n]) }}
 {% endif %}
 </article>
   {% endfor %}

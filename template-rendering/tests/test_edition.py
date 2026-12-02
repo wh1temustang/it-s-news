@@ -194,12 +194,11 @@ class RewardTests(unittest.TestCase):
             self.assertIn("itsnews.streak", html)
             self.assertNotIn("fetch(", html)
 
-    def test_an_edition_story_points_to_the_next_one(self):
+    def test_an_edition_has_no_up_next_teaser(self):
         a, sb = NIGHT_TRAIN
         html = edition.render(edition.Edition("T", [edition.Section("travel", "Travel", [
             edition.Story(a, sb), edition.Story(a, sb)])]))
-        self.assertEqual(html.count('class="up-next"'), 1)
-        self.assertIn('href="#story-2"', html)
+        self.assertNotIn("up-next", html)
 
     def test_its_words_come_from_labels(self):
         a, sb = NIGHT_TRAIN

@@ -4,8 +4,7 @@
    the corner grows as the ring around it fills and carries the reader's
    streak, which goes up by one for every story they finish (a day with
    no reading starts it again);
-   section tabs tick off finished sections, an edition story ends on a
-   teaser for the next one, and the end of the page shows the streak and
+   section tabs tick off finished sections, and the end of the page shows the streak and
    the topics they have collected today. Streak and topics live only in the reader's own
    browser. Everything the script drives starts hidden, so a page without
    JavaScript reads exactly as before. No network calls. #}
@@ -25,14 +24,6 @@
     </ul>
   </div>
 </section>
-{% endmacro %}
-
-{% macro up_next(story) %}
-<a class="up-next" href="#{{ story.anchor }}" data-topic="{{ story.headline.topic }}">
-  <span class="up-next-label">{{ t("reward.next") }} &darr;</span>
-  <span class="up-next-kicker">{{ story.topic_label }}</span>
-  <span class="up-next-title">{{ story.headline.title }}</span>
-</a>
 {% endmacro %}
 
 {% macro meter() %}
