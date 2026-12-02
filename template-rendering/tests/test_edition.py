@@ -191,7 +191,7 @@ class RewardTests(unittest.TestCase):
                          "T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])]))):
             self.assertIn('data-finish hidden', html)
             self.assertIn('data-meter hidden', html)
-            self.assertIn("itsnews.days", html)
+            self.assertIn("itsnews.streak", html)
             self.assertNotIn("fetch(", html)
 
     def test_an_edition_story_points_to_the_next_one(self):

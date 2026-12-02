@@ -103,8 +103,8 @@ storyboards.
   images. The only markup it's news doesn't write itself is what a host
   passes to an edition (`Story.extra`, `head`, `foot`).
 - The reading reward (`templates/reward.html.j2`: per-part ticks, the
-  minutes-left ring, section tabs that count down, "Up next" teasers,
-  the day streak and today's topics) stays quiet on purpose: no
+  flame ring, section tabs that tick off, "Up next" teasers, the streak
+  of stories read and today's topics) stays quiet on purpose: no
   confetti, sounds or cheering, because it runs on sad news too. It
   keeps its streak only in the reader's own browser (`localStorage`),
   starts hidden so a page without JavaScript is unchanged, and makes no

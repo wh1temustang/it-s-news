@@ -2,7 +2,8 @@
    kept quiet, so it suits a sad story as well as a happy one: no
    confetti, no cheering. Each part ticks off as it is read, a flame in
    the corner grows as the ring around it fills and carries the reader's
-   day streak, which goes up by one when they finish today's reading;
+   streak, which goes up by one for every story they finish (a day with
+   no reading starts it again);
    section tabs tick off finished sections, an edition story ends on a
    teaser for the next one, and the end of the page shows the streak and
    the topics they have collected today. Streak and topics live only in the reader's own
@@ -84,16 +85,19 @@
   function load(k, empty) { try { return JSON.parse(localStorage.getItem(k) || empty); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
-  /* The day streak, kept only in this reader's browser: the run of days
-     up to today, or up to yesterday while today's reading isn't done. */
-  var days = load('itsnews.days', '[]');
-  function run() {
-    if (!days) return 0;
-    var d = new Date(), n = 0;
-    if (days.indexOf(day(d)) < 0) d.setDate(d.getDate() - 1);
-    while (days.indexOf(day(d)) >= 0) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+  /* The streak counts stories read, kept only in this reader's browser.
+     Every story finished adds one; a whole day without reading starts it
+     again. A story counts once, however often it is reread. */
+  var key = 'itsnews.streak';
+  var st = load(key, '{"n":0,"last":"","ids":[]}');
+  if (st && !(st.ids instanceof Array)) st = { n: 0, last: '', ids: [] };
+  function alive() {
+    if (!st || !st.last) return false;
+    var d = new Date(), y = new Date();
+    y.setDate(y.getDate() - 1);
+    return st.last === day(d) || st.last === day(y);
   }
+  function run() { return alive() ? st.n : 0; }
 
   function show() {
     var n = run();
@@ -104,18 +108,20 @@
     meter.style.setProperty('--p', total ? read / total * 100 : 0);
   }
 
-  function streak() {
-    var el = finish.querySelector('[data-streak]');
-    if (!days) return;
-    var before = run();
-    if (days.indexOf(day(new Date())) < 0) days.push(day(new Date()));
-    if (!save('itsnews.days', days.slice(-90))) return;
-    var n = run();
-    if (n > before) meter.classList.add('up');
+  /* One more story read: the number in the corner hops up by one. */
+  function streak(id) {
+    if (!st || st.ids.indexOf(id) >= 0) return;
+    var n = run() + 1;
+    var next = { n: n, last: day(new Date()), ids: st.ids.concat([id]).slice(-500) };
+    if (!save(key, next)) return;
+    st = next;
     show();
+    meter.classList.remove('up');
+    void meter.offsetWidth;
+    meter.classList.add('up');
+    var el = finish.querySelector('[data-streak]');
     el.querySelector('[data-streak-text]').textContent = n > 1 ?
       el.getAttribute('data-many').replace('{n}', n) : el.getAttribute('data-first');
-    el.hidden = false;
   }
 
   /* Today's topics: each finished story adds its topic to the set. */
@@ -144,6 +150,8 @@
     if (card.classList.contains('is-done')) return;
     if (card.querySelectorAll('.scene:not(.is-read), .bottom-line:not(.is-read)').length) return;
     card.classList.add('is-done');
+    var head = card.querySelector('h1, h2, h3');
+    streak(location.pathname + '#' + (card.id || '') + '|' + (head ? head.textContent.trim() : ''));
     collect(card.getAttribute('data-topic') || document.body.getAttribute('data-topic'));
     tabs();
   }
@@ -158,7 +166,7 @@
     if (done && finish.hidden) {
       meter.classList.add('is-done');
       finish.hidden = false;
-      streak();
+      if (run()) finish.querySelector('[data-streak]').hidden = false;
       collect(null);
     }
   }

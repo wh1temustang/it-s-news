@@ -916,8 +916,8 @@ a {
   <p class="caught-up-title">You&#39;re all caught up</p>
   <p class="caught-up-note">You&#39;ve read every part of this story.</p>
   <p class="streak" data-streak hidden
-     data-many="{n}-day reading streak"
-     data-first="Day one of your reading streak"><svg class="streak-flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame-out" d="M12 1.5c.6 3.6 6.5 6.4 6.5 12.6a6.5 6.5 0 0 1-13 0c0-3.3 1.9-5.6 3.5-7 .1 2.1.9 3.5 2.2 3.9-.4-3.8-.1-6.9.8-9.5z"/><path class="flame-in" d="M12 12.2c.4 1.8 3.3 3 3.3 5.9a3.3 3.3 0 0 1-6.6 0c0-1.6 1-2.7 1.8-3.3.1.9.5 1.5 1.1 1.7-.2-1.6 0-3 .4-4.3z"/></svg><span data-streak-text></span></p>
+     data-many="{n}-story reading streak"
+     data-first="First story of your reading streak"><svg class="streak-flame" viewBox="0 0 24 24" aria-hidden="true"><path class="flame-out" d="M12 1.5c.6 3.6 6.5 6.4 6.5 12.6a6.5 6.5 0 0 1-13 0c0-3.3 1.9-5.6 3.5-7 .1 2.1.9 3.5 2.2 3.9-.4-3.8-.1-6.9.8-9.5z"/><path class="flame-in" d="M12 12.2c.4 1.8 3.3 3 3.3 5.9a3.3 3.3 0 0 1-6.6 0c0-1.6 1-2.7 1.8-3.3.1.9.5 1.5 1.1 1.7-.2-1.6 0-3 .4-4.3z"/></svg><span data-streak-text></span></p>
   <div class="topics" data-topics hidden>
     <p class="topics-title" data-topics-title data-label="{n} of 10 topics read today"></p>
     <ul class="topics-row"><li class="topic-chip" data-topic-chip="world" data-topic="world">World</li><li class="topic-chip" data-topic-chip="politics" data-topic="politics">Politics</li><li class="topic-chip" data-topic-chip="business" data-topic="business">Business</li><li class="topic-chip" data-topic-chip="science" data-topic="science">Science</li><li class="topic-chip" data-topic-chip="tech" data-topic="tech">Tech</li><li class="topic-chip" data-topic-chip="climate" data-topic="climate">Climate</li><li class="topic-chip" data-topic-chip="health" data-topic="health">Health</li><li class="topic-chip" data-topic-chip="local" data-topic="local">Local</li><li class="topic-chip" data-topic-chip="culture" data-topic="culture">Culture</li><li class="topic-chip" data-topic-chip="sports" data-topic="sports">Sports</li></ul>
@@ -930,7 +930,7 @@ a {
 </main>
 <a class="meter" data-meter hidden href="#" role="status"
    data-label="{read} of {total} parts read"
-   data-streak-label="{n}-day reading streak">
+   data-streak-label="{n}-story reading streak">
   <span class="meter-ring" aria-hidden="true">
     <svg viewBox="0 0 36 36"><circle class="meter-track" cx="18" cy="18" r="15.5"></circle><circle class="meter-fill" cx="18" cy="18" r="15.5" pathLength="100"></circle></svg>
     <svg class="flame" viewBox="0 0 24 24"><path class="flame-out" d="M12 1.5c.6 3.6 6.5 6.4 6.5 12.6a6.5 6.5 0 0 1-13 0c0-3.3 1.9-5.6 3.5-7 .1 2.1.9 3.5 2.2 3.9-.4-3.8-.1-6.9.8-9.5z"/><path class="flame-in" d="M12 12.2c.4 1.8 3.3 3 3.3 5.9a3.3 3.3 0 0 1-6.6 0c0-1.6 1-2.7 1.8-3.3.1.9.5 1.5 1.1 1.7-.2-1.6 0-3 .4-4.3z"/></svg>
@@ -975,16 +975,19 @@ a {
   function load(k, empty) { try { return JSON.parse(localStorage.getItem(k) || empty); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
-  /* The day streak, kept only in this reader's browser: the run of days
-     up to today, or up to yesterday while today's reading isn't done. */
-  var days = load('itsnews.days', '[]');
-  function run() {
-    if (!days) return 0;
-    var d = new Date(), n = 0;
-    if (days.indexOf(day(d)) < 0) d.setDate(d.getDate() - 1);
-    while (days.indexOf(day(d)) >= 0) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+  /* The streak counts stories read, kept only in this reader's browser.
+     Every story finished adds one; a whole day without reading starts it
+     again. A story counts once, however often it is reread. */
+  var key = 'itsnews.streak';
+  var st = load(key, '{"n":0,"last":"","ids":[]}');
+  if (st && !(st.ids instanceof Array)) st = { n: 0, last: '', ids: [] };
+  function alive() {
+    if (!st || !st.last) return false;
+    var d = new Date(), y = new Date();
+    y.setDate(y.getDate() - 1);
+    return st.last === day(d) || st.last === day(y);
   }
+  function run() { return alive() ? st.n : 0; }
 
   function show() {
     var n = run();
@@ -995,18 +998,20 @@ a {
     meter.style.setProperty('--p', total ? read / total * 100 : 0);
   }
 
-  function streak() {
-    var el = finish.querySelector('[data-streak]');
-    if (!days) return;
-    var before = run();
-    if (days.indexOf(day(new Date())) < 0) days.push(day(new Date()));
-    if (!save('itsnews.days', days.slice(-90))) return;
-    var n = run();
-    if (n > before) meter.classList.add('up');
+  /* One more story read: the number in the corner hops up by one. */
+  function streak(id) {
+    if (!st || st.ids.indexOf(id) >= 0) return;
+    var n = run() + 1;
+    var next = { n: n, last: day(new Date()), ids: st.ids.concat([id]).slice(-500) };
+    if (!save(key, next)) return;
+    st = next;
     show();
+    meter.classList.remove('up');
+    void meter.offsetWidth;
+    meter.classList.add('up');
+    var el = finish.querySelector('[data-streak]');
     el.querySelector('[data-streak-text]').textContent = n > 1 ?
       el.getAttribute('data-many').replace('{n}', n) : el.getAttribute('data-first');
-    el.hidden = false;
   }
 
   /* Today's topics: each finished story adds its topic to the set. */
@@ -1035,6 +1040,8 @@ a {
     if (card.classList.contains('is-done')) return;
     if (card.querySelectorAll('.scene:not(.is-read), .bottom-line:not(.is-read)').length) return;
     card.classList.add('is-done');
+    var head = card.querySelector('h1, h2, h3');
+    streak(location.pathname + '#' + (card.id || '') + '|' + (head ? head.textContent.trim() : ''));
     collect(card.getAttribute('data-topic') || document.body.getAttribute('data-topic'));
     tabs();
   }
@@ -1049,7 +1056,7 @@ a {
     if (done && finish.hidden) {
       meter.classList.add('is-done');
       finish.hidden = false;
-      streak();
+      if (run()) finish.querySelector('[data-streak]').hidden = false;
       collect(null);
     }
   }

@@ -49,8 +49,8 @@ DEFAULTS: dict[str, str] = {
     "reward.caught_up": "You're all caught up",
     "reward.caught_up_note": "You've read every part of this story.",
     "reward.edition_note": "You've read all {total} stories.",
-    "reward.streak": "{n}-day reading streak",
-    "reward.streak_start": "Day one of your reading streak",
+    "reward.streak": "{n}-story reading streak",
+    "reward.streak_start": "First story of your reading streak",
     "reward.topics": "{n} of {total} topics read today",
     "reward.next": "Up next",
 }
