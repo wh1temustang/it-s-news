@@ -3,7 +3,8 @@
    confetti, no cheering. Each part ticks off as it is read, a flame in
    the corner grows as the ring around it fills and carries the reader's
    streak, which goes up by one for every story they finish (a day with
-   no reading starts it again);
+   no reading starts it again); a scroll check backs up the observer, so
+   a part still counts where the observer fires late or not at all;
    section tabs tick off finished sections, and the end of the page shows the streak and
    the topics they have collected today. Streak and topics live only in the reader's own
    browser. Everything the script drives starts hidden, so a page without
@@ -104,8 +105,8 @@
     if (!st || st.ids.indexOf(id) >= 0) return;
     var n = run() + 1;
     var next = { n: n, last: day(new Date()), ids: st.ids.concat([id]).slice(-500) };
-    if (!save(key, next)) return;
     st = next;
+    save(key, next);
     show();
     meter.classList.remove('up');
     void meter.offsetWidth;
@@ -164,19 +165,41 @@
 
   show();
   meter.hidden = false;
-  if (!('IntersectionObserver' in window)) return;
   /* A part counts as read once most of it has been on screen, or once
      its top has scrolled well up the screen. */
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      var h = e.rootBounds ? e.rootBounds.height : window.innerHeight;
-      if (e.intersectionRatio >= 0.6 || (e.isIntersecting && e.boundingClientRect.top < h * 0.25)) {
-        tick(e.target);
-        io.unobserve(e.target);
-      }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var h = e.rootBounds ? e.rootBounds.height : window.innerHeight;
+        if (e.intersectionRatio >= 0.6 || (e.isIntersecting && e.boundingClientRect.top < h * 0.25)) {
+          tick(e.target);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: [0, 0.25, 0.6, 1] });
+    parts.forEach(function (el) { io.observe(el); });
+  }
+
+  /* Fallback for viewers where the observer fires late, is missing, or
+     never reports: anything the reader has scrolled past counts, by the
+     same rules. */
+  var raf = window.requestAnimationFrame || function (f) { setTimeout(f, 16); };
+  var queued = false;
+  function sweep() {
+    queued = false;
+    var h = window.innerHeight;
+    parts.forEach(function (el) {
+      if (el.classList.contains('is-read')) return;
+      var r = el.getBoundingClientRect();
+      var visible = Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0));
+      var ratio = r.height ? visible / r.height : 0;
+      if (ratio >= 0.6 || r.bottom <= 0 || (r.bottom > 0 && r.top < h * 0.25)) tick(el);
     });
-  }, { threshold: [0, 0.25, 0.6, 1] });
-  parts.forEach(function (el) { io.observe(el); });
+  }
+  function onScroll() { if (!queued) { queued = true; raf(sweep); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  sweep();
 })();
 </script>
 {% endmacro %}
