@@ -46,7 +46,6 @@ DEFAULTS: dict[str, str] = {
     "game.retry": "Try again",
     # The reading reward: quiet on purpose, so it suits sad news too.
     "reward.progress": "{read} of {total} parts read",
-    "reward.left": "{n} min left",
     "reward.caught_up": "You're all caught up",
     "reward.caught_up_note": "You've read every part of this story.",
     "reward.edition_note": "You've read all {total} stories.",
