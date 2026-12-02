@@ -552,9 +552,10 @@ a {
   color: var(--on-accent);
 }
 
-/* The meter: a flame in the corner that grows as the ring around it
-   fills, beside the reader's day streak. A tap jumps to the first part
-   not yet read; finishing today's reading adds a day to the streak. */
+/* The meter: a flame in the corner beside the reader's streak count.
+   The count is the progress — it hops up by one for every story
+   finished, and nothing fills. A tap jumps to the first part not yet
+   read. */
 .meter {
   position: fixed;
   right: max(16px, env(safe-area-inset-right, 0px));
@@ -574,7 +575,7 @@ a {
 
 .meter[hidden] { display: none; }
 
-.meter-ring {
+.meter-flame {
   position: relative;
   display: grid;
   place-items: center;
@@ -582,35 +583,12 @@ a {
   height: 34px;
 }
 
-.meter-ring svg:not(.flame) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.meter circle { fill: none; stroke-width: 3.5; }
-
-.meter-track { stroke: color-mix(in srgb, var(--ink) 10%, transparent); }
-
-.meter-fill {
-  stroke: var(--alt);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--p, 0));
-  transition: stroke-dashoffset 0.7s var(--ease);
-}
-
-/* The flame grows and warms with progress. */
+/* The flame flickers; the count beside it is the progress. */
 .flame {
   position: relative;
   width: 20px;
   height: 20px;
-  transform: scale(calc(0.6 + var(--p, 0) / 250));
-  transform-origin: 50% 90%;
-  filter: saturate(calc(0.35 + var(--p, 0) / 150));
-  transition: transform 0.6s var(--ease), filter 0.6s var(--ease);
+  transition: filter 0.6s var(--ease);
   animation: flicker 1.6s ease-in-out infinite alternate;
 }
 
@@ -1018,8 +996,7 @@ a {
 <a class="meter" data-meter hidden href="#" role="status"
    data-label="{read} of {total} parts read"
    data-streak-label="{n}-story reading streak">
-  <span class="meter-ring" aria-hidden="true">
-    <svg viewBox="0 0 36 36"><circle class="meter-track" cx="18" cy="18" r="15.5"></circle><circle class="meter-fill" cx="18" cy="18" r="15.5" pathLength="100"></circle></svg>
+  <span class="meter-flame" aria-hidden="true">
     <svg class="flame" viewBox="0 0 24 24"><path class="flame-out" d="M12 1.5c.6 3.6 6.5 6.4 6.5 12.6a6.5 6.5 0 0 1-13 0c0-3.3 1.9-5.6 3.5-7 .1 2.1.9 3.5 2.2 3.9-.4-3.8-.1-6.9.8-9.5z"/><path class="flame-in" d="M12 12.2c.4 1.8 3.3 3 3.3 5.9a3.3 3.3 0 0 1-6.6 0c0-1.6 1-2.7 1.8-3.3.1.9.5 1.5 1.1 1.7-.2-1.6 0-3 .4-4.3z"/></svg>
   </span>
   <b class="meter-days" data-meter-days aria-hidden="true">0</b>
@@ -1082,7 +1059,6 @@ a {
     meter.querySelector('[data-meter-text]').textContent =
       meter.getAttribute('data-label').replace('{read}', read).replace('{total}', total) + '. ' +
       meter.getAttribute('data-streak-label').replace('{n}', n);
-    meter.style.setProperty('--p', total ? read / total * 100 : 0);
   }
 
   /* One more story read: the number in the corner hops up by one. */
@@ -1090,8 +1066,8 @@ a {
     if (!st || st.ids.indexOf(id) >= 0) return;
     var n = run() + 1;
     var next = { n: n, last: day(new Date()), ids: st.ids.concat([id]).slice(-500) };
-    if (!save(key, next)) return;
     st = next;
+    save(key, next);
     show();
     meter.classList.remove('up');
     void meter.offsetWidth;
@@ -1150,19 +1126,45 @@ a {
 
   show();
   meter.hidden = false;
-  if (!('IntersectionObserver' in window)) return;
   /* A part counts as read once most of it has been on screen, or once
      its top has scrolled well up the screen. */
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      var h = e.rootBounds ? e.rootBounds.height : window.innerHeight;
-      if (e.intersectionRatio >= 0.6 || (e.isIntersecting && e.boundingClientRect.top < h * 0.25)) {
-        tick(e.target);
-        io.unobserve(e.target);
-      }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var h = e.rootBounds ? e.rootBounds.height : window.innerHeight;
+        if (e.intersectionRatio >= 0.6 || (e.isIntersecting && e.boundingClientRect.top < h * 0.25)) {
+          tick(e.target);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: [0, 0.25, 0.6, 1] });
+    parts.forEach(function (el) { io.observe(el); });
+  }
+
+  /* Fallback for viewers where the observer fires late, is missing, or
+     never reports: anything the reader has scrolled past counts, by the
+     same rules. */
+  var raf = window.requestAnimationFrame || function (f) { setTimeout(f, 16); };
+  var queued = false;
+  function sweep() {
+    queued = false;
+    var h = window.innerHeight;
+    parts.forEach(function (el) {
+      if (el.classList.contains('is-read')) return;
+      var r = el.getBoundingClientRect();
+      var visible = Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0));
+      var ratio = r.height ? visible / r.height : 0;
+      if (ratio >= 0.6 || r.bottom <= 0 || (r.bottom > 0 && r.top < h * 0.25)) tick(el);
     });
-  }, { threshold: [0, 0.25, 0.6, 1] });
-  parts.forEach(function (el) { io.observe(el); });
+  }
+  function onScroll() { if (!queued) { queued = true; raf(sweep); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  sweep();
+  /* Last resort: if the viewer delivers no scroll or observer events at
+     all, a timer still counts what has been scrolled past. It stops once
+     every part is read. */
+  var poll = setInterval(function () { sweep(); if (done) clearInterval(poll); }, 1000);
 })();
 </script>
 
