@@ -3,7 +3,8 @@
 **News that's fun to read.**
 
 The easiest way to try it: paste this link into Muse and ask it for a daily
-news brief — it will find today's news and render it as a visual page.
+news brief. Muse gathers today's news, and it's news renders it as a
+visual page (it doesn't search for news by itself).
 
 https://github.com/wh1temustang/it-s-news
 
