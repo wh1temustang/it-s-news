@@ -34,11 +34,11 @@
 
 .qt-by span { color: var(--muted); }
 
-/* A pull quote: a glowing mark and a rule down the side. */
+/* A pull quote: a faint mark and a rule down the side. */
 .qt {
   padding: 8px 0 4px 30px;
   border-left: 3px solid transparent;
-  border-image: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 30%, transparent)) 1;
+  border-left-color: var(--accent);
 }
 
 .qt::before {

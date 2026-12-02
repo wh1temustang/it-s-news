@@ -58,8 +58,7 @@
   color: var(--muted);
 }
 
-/* Numbered steps with a soft halo. */
+/* Numbered steps with a soft ring. */
 .fl-num {
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--alt)));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
 }

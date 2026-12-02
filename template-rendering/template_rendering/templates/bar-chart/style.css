@@ -78,29 +78,7 @@
   to   { transform: scaleX(1); }
 }
 
-/* Glossy bars: a gradient fill with a soft glow, and a shine that sweeps
-   once across each bar as it grows. */
-.bc-track { height: 16px; border-radius: 8px; overflow: hidden; }
 
-.bc-bar {
-  border-radius: 8px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, var(--alt)), var(--accent));
-  box-shadow: 0 0 18px -2px color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-.bc-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--surface) 55%, transparent) 50%, transparent 80%);
-  transform: translateX(-100%);
-  animation: bc-shine 1.4s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 80ms + 900ms);
-}
-
-.bc-value { font-size: 18px; letter-spacing: -0.01em; }
-
-@keyframes bc-shine {
-  to { transform: translateX(100%); }
-}
+/* Flat bars with rounded ends, slightly thicker than the track's line. */
+.bc-track { height: 14px; border-radius: 7px; }
+.bc-value { font-size: 17px; }
