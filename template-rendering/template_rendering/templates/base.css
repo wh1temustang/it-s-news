@@ -543,9 +543,10 @@ a {
   color: var(--on-accent);
 }
 
-/* The meter: a flame in the corner that grows as the ring around it
-   fills, beside the reader's day streak. A tap jumps to the first part
-   not yet read; finishing today's reading adds a day to the streak. */
+/* The meter: a flame in the corner beside the reader's streak count.
+   The count is the progress — it hops up by one for every story
+   finished, and nothing fills. A tap jumps to the first part not yet
+   read. */
 .meter {
   position: fixed;
   right: max(16px, env(safe-area-inset-right, 0px));
@@ -565,7 +566,7 @@ a {
 
 .meter[hidden] { display: none; }
 
-.meter-ring {
+.meter-flame {
   position: relative;
   display: grid;
   place-items: center;
@@ -573,35 +574,12 @@ a {
   height: 34px;
 }
 
-.meter-ring svg:not(.flame) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.meter circle { fill: none; stroke-width: 3.5; }
-
-.meter-track { stroke: color-mix(in srgb, var(--ink) 10%, transparent); }
-
-.meter-fill {
-  stroke: var(--alt);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--p, 0));
-  transition: stroke-dashoffset 0.7s var(--ease);
-}
-
-/* The flame grows and warms with progress. */
+/* The flame flickers; the count beside it is the progress. */
 .flame {
   position: relative;
   width: 20px;
   height: 20px;
-  transform: scale(calc(0.6 + var(--p, 0) / 250));
-  transform-origin: 50% 90%;
-  filter: saturate(calc(0.35 + var(--p, 0) / 150));
-  transition: transform 0.6s var(--ease), filter 0.6s var(--ease);
+  transition: filter 0.6s var(--ease);
   animation: flicker 1.6s ease-in-out infinite alternate;
 }
 
