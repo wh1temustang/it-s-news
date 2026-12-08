@@ -114,6 +114,71 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(ed.stories[0].animated, "")
 
 
+class ThumbnailTests(unittest.TestCase):
+    # The loader checks a thumbnail file's magic bytes, not its pixels,
+    # so a PNG header plus padding is enough of a fixture.
+    PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 20
+
+    def write_edition(self, tmp: str, story: dict, image: bytes | None = None) -> Path:
+        root = Path(tmp)
+        (root / "ferry.md").write_text(ARTICLE, encoding="utf-8")
+        (root / "ferry.storyboard.json").write_text(json.dumps(STORYBOARD), encoding="utf-8")
+        if image is not None:
+            (root / "ferry.jpg").write_bytes(image)
+        manifest = {"title": "T", "sections": [{"id": "local", "title": "Local",
+                                                 "stories": [story]}]}
+        path = root / "edition.json"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        return path
+
+    def test_the_manifest_loads_the_thumbnail_as_a_data_uri(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json",
+                                            "image": "ferry.jpg"},
+                                      image=self.PNG)
+            ed = edition.load(path)
+            self.assertTrue(ed.stories[0].image.startswith("data:image/png;base64,"))
+            self.assertEqual(edition.check(ed, no_story_problems), [])
+
+    def test_a_missing_thumbnail_is_a_load_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json",
+                                            "image": "gone.jpg"})
+            with self.assertRaises(edition.EditionError) as caught:
+                edition.load(path)
+            self.assertIn("can't read", caught.exception.errors[0])
+
+    def test_a_file_that_is_not_an_image_is_a_load_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json",
+                                            "image": "ferry.jpg"},
+                                      image=b"not an image at all")
+            with self.assertRaises(edition.EditionError) as caught:
+                edition.load(path)
+            self.assertIn("not a JPEG, PNG, GIF or WebP image", caught.exception.errors[0])
+
+    def test_an_oversized_thumbnail_is_a_load_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            big = b"\xff\xd8\xff" + b"\x00" * edition.MAX_IMAGE_BYTES
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json",
+                                            "image": "ferry.jpg"},
+                                      image=big)
+            with self.assertRaises(edition.EditionError) as caught:
+                edition.load(path)
+            self.assertIn("262,144", caught.exception.errors[0])
+
+    def test_a_story_without_a_thumbnail_has_none(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json"})
+            ed = edition.load(path)
+            self.assertEqual(ed.stories[0].image, "")
+
+
 class ShowpieceTests(unittest.TestCase):
     def write_edition(self, tmp: str, stories: list[dict]) -> Path:
         root = Path(tmp)
