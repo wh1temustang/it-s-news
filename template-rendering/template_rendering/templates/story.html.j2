@@ -1,7 +1,13 @@
 {# One story's headline, scenes and bottom line. Shared by the single-story
    page, whose headings start at h1, and the edition, whose start at h3. #}
 {% macro hero(story, level) %}
-  <header class="hero">
+  <header class="hero{% if story.image %} hero--with-thumb{% endif %}">
+    {% if story.image %}
+    <img class="story-thumb" src="{{ story.image }}" alt="">
+    {% endif %}
+    {% if story.image %}
+    <div class="hero-text">
+    {% endif %}
     <p class="kicker">{{ story.topic_label }}</p>
     <h{{ level }}>{{ story.headline.title }}</h{{ level }}>
     <p class="dek">{{ story.headline.dek }}</p>
@@ -12,6 +18,9 @@
       {%- if story.credits and story.published %} · {% endif %}
       {%- if story.published %}<span>{{ story.published }}</span>{% endif -%}
     </p>
+    {% endif %}
+    {% if story.image %}
+    </div>
     {% endif %}
   </header>
 {% endmacro %}
