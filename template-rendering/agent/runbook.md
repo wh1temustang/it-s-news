@@ -176,6 +176,18 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   (the cover number, counted up from 0; the end value is the article's
   number). Its scenes reveal as the reader scrolls. No other story in
   the edition opens with a hero.
+- A story may carry a thumbnail — the source article's featured image,
+  square beside its headline. Fetch it with
+  `python3 tools/fetch_thumbnail.py <article-url> <stem>.thumb.jpg`
+  (needs Pillow: it reads the page's og:image, twitter:image as
+  fallback, centre-crops square to 224px and saves a JPEG). Name the
+  file in the story's manifest entry as
+  `"image": "<stem>.thumb.jpg"`; the renderer embeds it as a base64
+  data URI, so the page stays self-contained. If the fetch fails or the
+  page has no image, leave the field out — the story renders with no
+  thumbnail, never a placeholder or a substitute picture. The file must
+  sit beside the manifest; the edition command refuses one over 256 KiB
+  or one that is not a JPEG, PNG, GIF or WebP.
 - Ordering: lead with the scene answering the main question; then where
   (`map`) and when (`timeline`); then reaction (`voices`, `quote`,
   `cause-effect`). Ties: `game`, `scale`, `flow`, `breakdown`, `list`,
@@ -226,8 +238,10 @@ why this template fits; reviewers read it, readers don't), and `data`
 }
 ```
 
-A story may also carry `"animated": "<stem>.animated.html"`. Section
-`id`s are short slugs; `title`s are the section headings on the page.
+A story may also carry `"animated": "<stem>.animated.html"` and
+`"image": "<stem>.thumb.jpg"` (a thumbnail; see Editions above).
+Section `id`s are short slugs; `title`s are the section headings on the
+page.
 
 **Commands** (from `template-rendering/`, with the venv python):
 

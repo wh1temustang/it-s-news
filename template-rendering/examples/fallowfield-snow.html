@@ -264,6 +264,27 @@ a {
   animation: draw 1s var(--ease) 0.4s both;
 }
 
+/* A story's thumbnail: the source article's picture, square, beside the
+   headline. Only when the story carries one — a story without an image
+   keeps the headline exactly as before. The picture is already a square
+   the agent cropped; object-fit covers a file that is not. */
+.hero--with-thumb {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.story-thumb {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.hero-text { flex: 1; min-width: 0; }
+
 /* --- scenes --- */
 
 .scene,
@@ -482,6 +503,8 @@ a {
   .scene, .bottom-line { padding: 22px 18px 22px; }
   .scene::after { font-size: 44px; right: 12px; }
   .scene :is(h2, h4) { padding-right: 48px; }
+  .hero--with-thumb { gap: 14px; }
+  .story-thumb { flex-basis: 88px; width: 88px; height: 88px; }
 }
 
 @media print {

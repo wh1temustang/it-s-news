@@ -55,6 +55,15 @@ class SafetyTests(unittest.TestCase):
         for template in KIT.load_templates().values():
             self.assertIn(f"scene--{template.id}", html)
 
+    def test_a_page_without_a_thumbnail_renders_no_image(self):
+        md, sb = PAIRS[0]
+        a, s = load(md, sb)
+        html = render_page(s, a)
+        # The inlined stylesheet names the thumbnail class, so assert on
+        # the element, not the class name.
+        self.assertNotIn('<img class="story-thumb"', html)
+        self.assertIn('<header class="hero">', html)
+
 
 class StoryboardTests(unittest.TestCase):
     def setUp(self):

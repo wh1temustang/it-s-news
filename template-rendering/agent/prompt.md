@@ -322,3 +322,11 @@ article. It does not check background: a storyboard can pass the check
 and still leave a first-time reader lost, which is why step 2 comes
 before the check, not after it. If it reports anything, fix exactly what
 it names and answer again with the whole corrected storyboard.
+
+When the storyboard goes into an edition, the story may also carry a
+thumbnail — the source article's featured image, square beside the
+headline. The agent building the edition fetches it (see the runbook's
+Editions section): the page's og:image, centre-cropped square, embedded
+as a data URI so the page stays self-contained. A story with no
+fetchable image renders with no thumbnail; never invent or substitute
+one.

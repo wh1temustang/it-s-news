@@ -10,6 +10,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from itsnews_common.article import Article
+from itsnews_common.testing import external_loads
 from template_rendering import article, cli, edition, storyboard
 from template_rendering.kit import KIT, PACKAGE_DIR
 from template_rendering.labels import Labels, LabelsError
@@ -80,6 +81,30 @@ class MixedEditionTests(unittest.TestCase):
                                                    [edition.Story(a, sb, animated=page)])])
         errors = edition.check(ed)
         self.assertTrue(any("animated script" in e and "999" in e for e in errors), errors)
+
+
+class ThumbnailTests(unittest.TestCase):
+    """A story's thumbnail: the source picture, square, beside the headline."""
+
+    THUMB = "data:image/jpeg;base64,/9j/AAAA"
+
+    def test_a_story_with_a_thumbnail_renders_it_beside_the_headline(self):
+        html = edition.render(one_story_edition(image=self.THUMB))
+        self.assertIn('<img class="story-thumb" src="data:image/jpeg;base64,/9j/AAAA" alt="">', html)
+        self.assertIn('class="hero hero--with-thumb"', html)
+        self.assertLess(html.index('class="story-thumb"'), html.index("<h3>Night train"))
+
+    def test_a_story_without_a_thumbnail_renders_no_image(self):
+        html = edition.render(one_story_edition())
+        # The inlined stylesheet names the thumbnail classes, so assert on
+        # the element, not the class name.
+        self.assertNotIn('<img class="story-thumb"', html)
+        self.assertNotIn('class="hero hero--with-thumb"', html)
+        self.assertIn('<header class="hero">', html)
+
+    def test_a_thumbnail_loads_nothing_from_the_network(self):
+        html = edition.render(one_story_edition(image=self.THUMB))
+        self.assertEqual(external_loads(html), [])
 
 
 class CheckTests(unittest.TestCase):

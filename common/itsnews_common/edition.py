@@ -35,6 +35,7 @@ story counting from the top, and `story-<n>-q<k>` for its k-th scene.
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 from dataclasses import dataclass, field
@@ -72,6 +73,11 @@ class Story:
     # first scene is a hero and its sections reveal as the reader scrolls.
     # At most one showpiece per edition; see check().
     showpiece: bool = False
+    # The story's thumbnail, when the manifest names one: the source
+    # article's picture, embedded as a data URI so the page stays
+    # self-contained. "" means no thumbnail and the headline renders
+    # exactly as it did before thumbnails existed.
+    image: str = ""
 
 
 @dataclass(frozen=True)
@@ -97,6 +103,29 @@ class Edition:
 
 def edition_schema() -> dict:
     return json.loads((PACKAGE_DIR / "edition.schema.json").read_text(encoding="utf-8"))
+
+
+# A thumbnail is a small square the agent prepared from the source
+# article's picture. The cap is a safety net, not the target: a
+# 200-pixel square JPEG is about 25,000 bytes.
+MAX_IMAGE_BYTES = 256 * 1024
+
+_IMAGE_TYPES = (
+    (b"\xff\xd8\xff", "image/jpeg"),
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+    (b"GIF87a", "image/gif"),
+    (b"GIF89a", "image/gif"),
+)
+
+
+def _image_data_uri(raw: bytes) -> str | None:
+    """A data URI for a thumbnail file, or None when it is not a known image."""
+    for magic, mime in _IMAGE_TYPES:
+        if raw.startswith(magic):
+            return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
+    return None
 
 
 def _where(section_id: str, n: int, article_path: Path | str | None) -> str:
@@ -136,8 +165,29 @@ def load(path: str | Path) -> Edition:
                 except OSError as err:
                     errors.append(f"{where}: can't read {err.filename}")
                     continue
+            image = ""
+            if files.get("image"):
+                try:
+                    raw = (path.parent / files["image"]).read_bytes()
+                except OSError as err:
+                    errors.append(f"{where}: can't read {err.filename}")
+                    continue
+                if len(raw) > MAX_IMAGE_BYTES:
+                    errors.append(
+                        f"{where}: {files['image']} is {len(raw):,} bytes; keep a story "
+                        f"thumbnail under {MAX_IMAGE_BYTES:,} bytes — a 200-pixel square "
+                        "JPEG is about 25,000.")
+                    continue
+                image = _image_data_uri(raw)
+                if image is None:
+                    errors.append(
+                        f"{where}: {files['image']} is not a JPEG, PNG, GIF or WebP image. "
+                        "Name a square thumbnail file the agent prepared from the "
+                        "source article's picture.")
+                    continue
             stories.append(Story(article, storyboard, animated=animated,
-                               showpiece=bool(files.get("showpiece", False))))
+                                 showpiece=bool(files.get("showpiece", False)),
+                                 image=image))
         sections.append(Section(entry["id"], entry["title"], stories, entry.get("icon", "")))
     if errors:
         raise EditionError(errors)

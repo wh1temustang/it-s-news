@@ -30,10 +30,14 @@ DICT_METHODS = {"items", "keys", "values", "get", "pop", "update", "copy", "clea
 # nothing — the reactive template's small scripts are inline by design —
 # so only a script with a src counts here. Likewise an iframe with a
 # srcdoc embeds a self-contained page (an edition's animated story) and
-# loads nothing; an iframe with src= does, so only that is flagged.
+# loads nothing; an iframe with src= does, so only that is flagged. An
+# image whose src is a data: URI is inline too — a story thumbnail is
+# embedded that way — so only an <img> with another src counts, and a
+# CSS url() to a fragment or a data: URI is not a load either, matching
+# the network scan's notion of self-contained (see scan.py).
 # (Network APIs inside inline scripts are the network scan's job, not
 # this regex's.)
-_EXTERNAL = re.compile(r"<(link|img)\b|<script[^>]*\bsrc\s*=|<iframe\b[^>]*\bsrc\s*=|url\((?!#)|@import")
+_EXTERNAL = re.compile(r"<link\b|<img\b(?![^>]*\bsrc\s*=\s*[\"']data:)|<script[^>]*\bsrc\s*=|<iframe\b[^>]*\bsrc\s*=|url\((?!#|data:)|@import")
 
 
 def field_names(schema: dict):
