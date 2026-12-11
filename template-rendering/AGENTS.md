@@ -102,13 +102,6 @@ storyboards.
 - Pages must stay self-contained: inline CSS, no external fonts, scripts or
   images. The only markup it's news doesn't write itself is what a host
   passes to an edition (`Story.extra`, `head`, `foot`).
-- The reading reward (`templates/reward.html.j2`: per-part ticks, the
-  flame ring, section tabs that tick off, the streak
-  of stories read and today's topics) stays quiet on purpose: no
-  confetti, sounds or cheering, because it runs on sad news too. It
-  keeps its streak only in the reader's own browser (`localStorage`),
-  starts hidden so a page without JavaScript is unchanged, and makes no
-  network calls.
 - Page text that isn't from the storyboard goes through `labels.py`, so
   other languages can replace it. Don't hard-code words in templates.
 - To add a template, follow "Adding a template" in [agent/README.md](agent/README.md).

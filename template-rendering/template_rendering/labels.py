@@ -44,14 +44,6 @@ DEFAULTS: dict[str, str] = {
     "game.quiz_wrong": "Not {pick}.",
     "game.reveal": "Reveal",
     "game.retry": "Try again",
-    # The reading reward: quiet on purpose, so it suits sad news too.
-    "reward.progress": "{read} of {total} parts read",
-    "reward.caught_up": "You're all caught up",
-    "reward.caught_up_note": "You've read every part of this story.",
-    "reward.edition_note": "You've read all {total} stories.",
-    "reward.streak": "{n}-story reading streak",
-    "reward.streak_start": "First story of your reading streak",
-    "reward.topics": "{n} of {total} topics read today",
 }
 
 
