@@ -91,8 +91,8 @@ a shortcut, not a replacement.
 | Who is saying what — and who are they? | `voices` | 2–4 stakeholders, different positions (see below) | one voice (use `quote`), or grave news |
 | What does it feel like to touch? | `reactive` | one number/turn worth feeling: a figure worth uncovering (`scratch`), a before/after (`wipe`, both values article numbers), a magnitude worth holding (`hold`, `fill_seconds` default 3; fast numbers 1.5–2s, slow ~4s; `from_value`/`to_value` both article numbers when counting a change) | the number is small enough to just read, or the turn needs a chart's precision; never grave news; at most 1 per page; no helper sentences |
 | Can I guess the answer first? | `game` | a number/fact worth guessing (see below) | no guessable number/fact, or grave news; at most 1 per page; no helper sentences |
-| Where does this number stand? | `scale` | one headline number + 1–4 reference points from the article (previous value, threshold, target); axis fits value + marks unless `min`/`max` needed; the `unit` prints after every number | no reference point (the number is one row in `list`, never a scale of its own) |
-| What's the one number this story turns on? | `hero` | one headline number the article states, for the showpiece story; first scene only | the story is not the showpiece, or the number is a game answer; never grave news |
+| Where does this number stand? | `scale` | one headline number + 1–4 reference points from the article (previous value, threshold, target, a multiple like 'twice last year's', or a familiar comparison — comparison figure stated in the article); axis fits value + marks unless `min`/`max` needed; the `unit` prints after every number | no reference point (the number is one row in `list`, never a scale of its own) |
+| What's the one number this story turns on? | `hero` | one headline number the article states, for the showpiece story; first scene only; when the number is past intuition scale, the label carries its multiple or comparison beside it | the story is not the showpiece, or the number is a game answer; never grave news |
 | How does it work, step by step? | `flow` | 3–5 ordered stages, no dates; each step one short phrase from the article | stages have dates (use `timeline`); each step causes the next (use `cause-effect`) |
 | What's in it? Where does it go? | `breakdown` | one total + 2–6 named parts, all the same unit, largest first; parts are shares of the one total (need not sum exactly) | the values are peers being compared (use `bar-chart`) |
 | What are the essentials, in order? | `list` | 2+ short facts, most important first; each row is a bullet — the label is the highlighted keyword, the value follows it in normal weight on the same line, the note is the statement line below; a `note` must add a fact the value does not carry, else drop it; a lone number with no reference point is one row here | the rows would only restate the headline |
@@ -119,7 +119,7 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   and $200 are fair distractors for a $70–78 range; $500 is not).
 - The game is where the answer is FIRST revealed: the headline, the dek,
   the game's question and its label must not state any of the answers.
-  The scale or list after the game is the payoff.
+  The scale or list after the game is the payoff only if it shows different facts — never restate the game's answer there.
 - Set `unit_after` on every game: true when the unit goes after the number
   (億美元, 萬噸, 厘米 — "1,087億美元"), false when before ("$", "$78").
   A game without it fails the check.
@@ -259,6 +259,8 @@ page.
 - Each scene answers a different question, worded the way a reader would
   ask it; the first answers the main one; every data shape got the most
   specific template that fits it.
+- No key figure appears in more than one scene: once a number has been shown — in a game, a scale, a timeline event or a list row — no later scene shows it again. A game answer stays in the game.
+- A big number never stands alone: it carries its multiple or a familiar comparison in the same scene, with the reference figure in the article.
 - Every number appears in the article, written the same way; every quote
   matches the article word for word.
 - Every list note adds a fact the value does not carry; every comparison

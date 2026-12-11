@@ -100,7 +100,10 @@ before or after it. Its shape:
      previous value, a threshold, a target → `scale`, not a row in the
      list. The axis shows where the number stands; give `min`/`max`
      only when the article's range needs framing, otherwise the axis
-     fits the value and the marks.
+     fits the value and the marks. A reference point can also be a
+     multiple ('twice last year's') or a familiar comparison ('about
+     four and a half years of McDonald's revenue'), with the comparison
+     figure stated in the article.
    - One headline number the story turns on — the figure the whole
      story is about → `hero`, as the first scene of the edition's
      showpiece story. The number counts up from 0 to the article's
@@ -109,7 +112,9 @@ before or after it. Its shape:
      only one story per edition is the showpiece — the manifest marks
      it. Never for grave news, and never when the number is a game
      answer on the same page: the game is where the answer is first
-     revealed.
+     revealed. When the number is past what intuition can hold, the
+     hero's label carries its multiple or comparison beside the raw
+     figure — never the raw number alone.
    - Ordered stages of a process with no dates — how something works,
      how it unfolds, what happens next → `flow`. Use `timeline` when
      the stages have dates, `cause-effect` when the article states each
@@ -155,8 +160,7 @@ before or after it. Its shape:
      doesn't. A game is where
      the answer is first revealed: the headline, the dek, the game's
      question and its label must not state any of the answers — write
-     them so the answer stays hidden until the reveal, and let the scale
-     or list after the game be the payoff. The quiz has no
+     them so the answer stays hidden until the reveal. The scale or list after the game is the payoff only when it shows different facts — never restate the game's answer there: a scale whose value is the answer, or a timeline event repeating it, is a repeat, not a payoff. Drop the scene, or give it a different fact. The quiz has no
      reset: once answered it stays answered. Set `unit_after`
      explicitly on every game: true when the unit goes after the
      number — Chinese units (億美元, 萬億美元, 億加元, 萬噸, 厘米),
@@ -178,8 +182,7 @@ before or after it. Its shape:
    the more specific template from the inventory above over a list.
 7. **Choose and order the scenes.** Two to four is typical, five at most,
    and one is fine for a short item. The first scene answers the question
-   your one-sentence summary raises. No two scenes may answer the same
-   question.
+   your one-sentence summary raises. No two scenes may answer the same question. No key figure appears in more than one scene: once a number has been shown — in a game, a scale, a timeline event or a list row — no other scene shows it again. Before finalising, list each scene's numbers and delete any that already appear in an earlier scene. A big number past what intuition can hold (millions and up) never stands alone: give it as a multiple of a reference the article states, or as a comparison to something the reader already knows. The reference figure must be in the article, sourced like any other number — add it to the article first (step 2) so the checker can ground it. The multiple or comparison rides in the same scene as the number — a scale mark, the hero's label, a list row — never a scene of its own, and it is a translation of the figure, not a second showing of it under the rule above.
 8. **Fill each scene from the article.** Each `question` is phrased the way a
    reader would ask it, and becomes the scene's heading. Each `why` is one
    sentence on why this template fits; reviewers read it, readers don't.
