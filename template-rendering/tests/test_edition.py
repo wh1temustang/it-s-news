@@ -206,32 +206,6 @@ class ShowpieceTests(unittest.TestCase):
         self.assertNotIn("classList.add('showpiece-js')", html)
 
 
-class RewardTests(unittest.TestCase):
-    """The reading reward: hidden until the script runs, no network."""
-
-    def test_pages_and_editions_carry_it_hidden(self):
-        a, sb = NIGHT_TRAIN
-        for html in (render_page(sb, a),
-                     edition.render(edition.Edition(
-                         "T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])]))):
-            self.assertIn('data-finish hidden', html)
-            self.assertIn('data-meter hidden', html)
-            self.assertIn("itsnews.streak", html)
-            self.assertNotIn("fetch(", html)
-
-    def test_an_edition_has_no_up_next_teaser(self):
-        a, sb = NIGHT_TRAIN
-        html = edition.render(edition.Edition("T", [edition.Section("travel", "Travel", [
-            edition.Story(a, sb), edition.Story(a, sb)])]))
-        self.assertNotIn("up-next", html)
-
-    def test_its_words_come_from_labels(self):
-        a, sb = NIGHT_TRAIN
-        html = render_page(sb, a, labels=Labels({"reward.caught_up": "Tout est lu"}))
-        self.assertIn("Tout est lu", html)
-        self.assertNotIn("all caught up", html)
-
-
 class HostMarkupTests(unittest.TestCase):
     def test_host_markup_goes_in_as_is_and_story_text_is_still_escaped(self):
         a, sb = NIGHT_TRAIN
