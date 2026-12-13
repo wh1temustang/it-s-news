@@ -174,9 +174,11 @@ before or after it. Its shape:
      buttons must be obvious from the shape alone.
    Use `list` for what's left: loose essentials with no stronger shape,
    in reading order — and a lone number with no reference point is one
-   row in the list, never a scene of its own. The list is the fallback,
-   not the default. Prefer `scale`, `flow` and `breakdown` whenever
-   their shape fits.
+   row in the list, never a scene of its own. Each row is one plain
+   `text` sentence, as short as possible, with the numbers inside the
+   sentence — never split a fact into a label and a value. The list is
+   the fallback, not the default. Prefer `scale`, `flow` and `breakdown`
+   whenever their shape fits.
 6. **Match each question to one template** with the catalog table. If two
    templates fit, pick the one that shows the answer faster — and prefer
    the more specific template from the inventory above over a list.
@@ -244,14 +246,11 @@ before or after it. Its shape:
   the rest of the storyboard should read the same way.
 - The schemas' character limits are the word budget, and part of the design.
   Shorten the wording, never the facts.
-- Use plain words and the active voice. List values and timeline entries are
-  fragments, not sentences.
-- A list value is the punch — a number, a word, a few words — and the label
-  carries the topic, holding the fuller phrase when the value shortens it.
-  Extra context goes in `note`.
-- A list `note` must add a fact the value does not carry. If it only
-  restates the value in longer words, drop the note — a note that repeats
-  the value is noise, not context.
+- Use plain words and the active voice. Timeline entries are fragments,
+  not sentences; list rows are one plain sentence each.
+- A list row is one plain `text` sentence, as short as possible — the
+  whole fact in one bullet, numbers inside the sentence. Never split a
+  fact into a label and a value.
 - Show each fact once. Repeating it is fine only when it does different work
   in each place, such as a headline number that a chart then puts in context.
 
@@ -273,8 +272,8 @@ or maps.
 The checker verifies mechanical things only: every number and quote is
 grounded in the article, the storyboard matches the schema, the structure
 holds. Writing quality — whether a sentence is complete, whether a scene
-adds anything new, whether a note repeats its value, whether the reader
-has enough background — is your job, verified by the self-check above,
+adds anything new, whether a row repeats a number another scene already
+showed, whether the reader has enough background — is your job, verified by the self-check above,
 not by code. The checker cannot read, and no rule in code can tell a
 complete sentence from a fragment in every language this kit supports,
 so do not ask it to.
@@ -299,8 +298,7 @@ so do not ask it to.
 - Every comparison row gives each side its own content for that point; no
   cell merely restates a position from another row, and each side is named
   with their role.
-- Every list note adds a fact the value does not carry; a note that only
-  restates the value is dropped.
+- Every list row is one plain `text` sentence; no row has a label or a value.
 - Every number shown appears in the article, written the same way.
 - Every quote matches the article word for word.
 - Every story ends with exactly one researched follow-up question in

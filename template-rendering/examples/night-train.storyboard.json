@@ -12,23 +12,16 @@
       "data": {
         "rows": [
           {
-            "label": "Journey",
-            "value": "14 h 35 min",
-            "note": "Leaves 7:40 pm, arrives 10:15 am"
+            "text": "Leaves Vienna at 7:40 pm and reaches Barcelona at 10:15 am the next day."
           },
           {
-            "label": "Runs",
-            "value": "3 nights a week",
-            "note": "From April 9"
+            "text": "The sleeper runs three nights a week from April 9."
           },
           {
-            "label": "Fares",
-            "value": "From \u20ac49",
-            "note": "\u20ac89 couchette bed, \u20ac259 private cabin for two"
+            "text": "Fares start at €49, a couchette bed at €89, a private cabin for two at €259."
           },
           {
-            "label": "Tickets",
-            "value": "On sale March 20"
+            "text": "Tickets go on sale on March 20."
           }
         ]
       }

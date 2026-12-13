@@ -524,10 +524,8 @@ a {
 
 /* --- list --- */
 
-/* Bullet points, not a table: one bullet per row, in reading order.
-   The first line is the keyword — the label bold and tinted with the
-   story's colour, the value in normal weight on the same line — and
-   the note is the statement below it, flush left. */
+/* Bullet points, not a table: one plain sentence per row, in reading
+   order. Each row is a single bullet with no bold split. */
 .lst {
   display: grid;
   gap: 14px;
@@ -543,35 +541,18 @@ a {
   animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 60ms + 200ms);
 }
 
-.lst-key {
+.lst-text {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: 8px;
   align-items: baseline;
   font-size: 16px;
   line-height: 1.4;
 }
 
-.lst-key::before {
+.lst-text::before {
   content: "•";
   font-weight: 800;
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
-}
-
-.lst-label {
-  font-weight: 800;
-  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
-}
-
-.lst-value {
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.lst-note {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 /* --- quote --- */
@@ -746,17 +727,16 @@ a {
     <h2 id="q1">What did the council decide?</h2>
     <ul class="lst">
   <li class="lst-row" style="--j: 0">
-    <span class="lst-key"><span class="lst-label">Council vote</span> <span class="lst-value">7-2</span></span>
+    <span class="lst-text">The council voted 7-2 to keep the pool open.</span>
   </li>
   <li class="lst-row" style="--j: 1">
-    <span class="lst-key"><span class="lst-label">Winter opening cost</span> <span class="lst-value">$48,000</span></span>
-    <span class="lst-note">Trial winter opening</span>
+    <span class="lst-text">A trial winter opening costs $48,000.</span>
   </li>
   <li class="lst-row" style="--j: 2">
-    <span class="lst-key"><span class="lst-label">Petition signatures</span> <span class="lst-value">1,240</span></span>
+    <span class="lst-text">Residents handed in a petition with 1,240 signatures.</span>
   </li>
   <li class="lst-row" style="--j: 3">
-    <span class="lst-key"><span class="lst-label">Winter season</span> <span class="lst-value">November to March</span></span>
+    <span class="lst-text">The pool stays open from November to March.</span>
   </li>
 </ul>
 

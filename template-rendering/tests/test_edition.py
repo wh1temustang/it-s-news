@@ -111,8 +111,8 @@ class CheckTests(unittest.TestCase):
     def test_story_problems_name_the_section_story_and_file(self):
         a, sb = NIGHT_TRAIN
         bad = {**sb, "scenes": [{"template": "list", "question": "Q",
-                                 "data": {"rows": [{"label": "Price", "value": "€49"},
-                                                  {"label": "x", "value": "999"}]}}]}
+                                 "data": {"rows": [{"text": "Fares start at €49."},
+                                                  {"text": "The train costs 999 euros."}]}}]}
         ed = edition.Edition("T", [edition.Section("travel", "Travel", [edition.Story(a, bad)])])
         errors = edition.check(ed)
         self.assertEqual(len(errors), 1, errors)
@@ -161,8 +161,8 @@ class ShowpieceTests(unittest.TestCase):
                                      "label": "Third-quarter GDP, annualised",
                                      "note": "Market expected 1.5%"}}
         rest = {"template": "list", "question": "What else?",
-                "why": "W", "data": {"rows": [{"label": "Forecast", "value": "1.5%"},
-                                              {"label": "September", "value": "-0.3%"}]}}
+                "why": "W", "data": {"rows": [{"text": "The market expected 1.5% growth."},
+                                              {"text": "September fell 0.3%."}]}}
         scenes = [hero, rest] if first == "hero" else [rest, hero]
         return {"headline": {"title": "Growth beats forecasts",
                              "dek": "The economy grew faster than expected.",

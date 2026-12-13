@@ -320,7 +320,7 @@ class CliTests(unittest.TestCase):
             bad = Path(tmp) / "bad.json"
             bad.write_text('{"headline": {"title": "t", "dek": "d", "topic": "world"},'
                            ' "scenes": [{"template": "list", "question": "Q",'
-                           ' "data": {"rows": [{"label": "x", "value": "999"}]}}]}')
+                           ' "data": {"rows": [{"text": "The train costs 999 euros."}]}}]}')
             target = Path(tmp) / "page.html"
             code, _, err = self.run_cli("render", str(md), str(bad), "-o", str(target))
             self.assertEqual(code, 1)

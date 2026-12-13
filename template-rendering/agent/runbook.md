@@ -95,11 +95,11 @@ a shortcut, not a replacement.
 | What's the one number this story turns on? | `hero` | one headline number the article states, for the showpiece story; first scene only; when the number is past intuition scale, the label carries its multiple or comparison beside it | the story is not the showpiece, or the number is a game answer; never grave news |
 | How does it work, step by step? | `flow` | 3–5 ordered stages, no dates; each step one short phrase from the article | stages have dates (use `timeline`); each step causes the next (use `cause-effect`) |
 | What's in it? Where does it go? | `breakdown` | one total + 2–6 named parts, all the same unit, largest first; parts are shares of the one total (need not sum exactly) | the values are peers being compared (use `bar-chart`) |
-| What are the essentials, in order? | `list` | 2+ short facts, most important first; each row is a bullet — the label is the highlighted keyword, the value follows it in normal weight on the same line, the note is the statement line below; a `note` must add a fact the value does not carry, else drop it; a lone number with no reference point is one row here | the rows would only restate the headline |
+| What are the essentials, in order? | `list` | 2+ short facts, most important first; each row is one plain `text` sentence, as short as possible, numbers inside the sentence — never a label/value split; a lone number with no reference point is one row here | the rows would only restate the headline |
 
 When several distinct causes or drivers explain a key fact, list each on
 its own line instead of compressing them into one clause — with the
-mechanism, one short line each (see step 2). Write the rows topic-first, like point form: the label names the cause, the value is its number, the note says what happened to it.
+mechanism, one short line each (see step 2). Write the rows topic-first, like point form: each row is one plain sentence naming the cause and its number, with what happened to it.
 
 ## Games
 
@@ -263,8 +263,8 @@ page.
 - A big number never stands alone: it carries its multiple or a familiar comparison in the same scene, with the reference figure in the article.
 - Every number appears in the article, written the same way; every quote
   matches the article word for word.
-- Every list note adds a fact the value does not carry; every comparison
-  cell answers with that side's own content.
+- Every comparison cell answers with that side's own content.
+- Every list row is one plain `text` sentence; no row has a label or a value.
 - Every story ends with exactly one researched follow-up question in
   `bottom_line`, in the article's language, with no number or premise the
   article does not support.

@@ -8,28 +8,20 @@
     {
       "template": "list",
       "question": "What did council decide?",
-      "why": "The decision and what it commits the city to are the news; the tiles state them without a paragraph.",
+      "why": "The decision and what it commits the city to are the news; the bullets state them without a paragraph.",
       "data": {
         "rows": [
           {
-            "label": "Decision",
-            "value": "Lanes stay",
-            "note": "Council vote, 7-4"
+            "text": "Council voted 7-4 to keep the lanes."
           },
           {
-            "label": "Length",
-            "value": "6.5 km",
-            "note": "Harbour Street and Main Avenue"
+            "text": "The lanes run 6.5 km along Harbour Street and Main Avenue."
           },
           {
-            "label": "Cost to finish",
-            "value": "$4.1 million",
-            "note": "Concrete curbs replace plastic posts"
+            "text": "Making them permanent costs another $4.1 million."
           },
           {
-            "label": "Works",
-            "value": "2027 to 2028",
-            "note": "Starting in March 2027"
+            "text": "Work on the permanent curbs runs from March 2027 to the end of 2028."
           }
         ]
       }
@@ -68,14 +60,10 @@
       "data": {
         "rows": [
           {
-            "label": "Injury collisions",
-            "value": "17",
-            "note": "Down from 31 in the 18 months before the pilot"
+            "text": "Injury collisions fell from 31 to 17 during the pilot."
           },
           {
-            "label": "Rush-hour drive",
-            "value": "11 min",
-            "note": "Along Main Avenue, up from 9 minutes"
+            "text": "Rush-hour driving time on Main Avenue rose from 9 to 11 minutes."
           }
         ]
       }

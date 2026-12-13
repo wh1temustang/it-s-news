@@ -36,19 +36,13 @@ of, is a thin page — and no template fixes that.
 
 **`list`**: the fallback for loose essentials — the same facts a board
 used to tile, shown as bullet points in reading order, most important
-first. Each row is one bullet: the label is the highlighted keyword
-(bold, tinted with the story's colour), the value follows it in normal
-weight on the same line, and the note is the statement line below.
-The value is short — a number, a word, a few words — and the label
-carries the topic, holding the fuller phrase when the value shortens
-it. Extra context goes in `note`. Rows read top to bottom, so
-the order means something: lead with the fact the story turns on.
-With the list carrying the facts, the headline can stay simple: it
-names the topic in plain words, no numbers — the numbers live in the
-list, the scale or the game below, and the dek doesn't restate them
-either. A `note` must add a fact the value does not carry. If it only
-restates the value in longer words, leave the note out — the row reads
-cleaner without it.
+first. Each row is one bullet: one plain `text` sentence, as short as
+possible, with the numbers inside the sentence — never split a fact
+into a label and a value. Rows read top to bottom, so the order means
+something: lead with the fact the story turns on. With the list
+carrying the facts, the headline can stay simple: it names the topic in
+plain words, no numbers — the numbers live in the list, the scale or
+the game below, and the dek doesn't restate them either.
 
 **`timeline`**: oldest first. Mark the news itself `now` and anything
 scheduled or expected `next`. Use the article's own dates ("Thursday",
