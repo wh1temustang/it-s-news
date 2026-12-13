@@ -1010,10 +1010,8 @@ a {
 
 /* --- list --- */
 
-/* Bullet points, not a table: one bullet per row, in reading order.
-   The first line is the keyword — the label bold and tinted with the
-   story's colour, the value in normal weight on the same line — and
-   the note is the statement below it, flush left. */
+/* Bullet points, not a table: one plain sentence per row, in reading
+   order. Each row is a single bullet with no bold split. */
 .lst {
   display: grid;
   gap: 14px;
@@ -1029,35 +1027,18 @@ a {
   animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 60ms + 200ms);
 }
 
-.lst-key {
+.lst-text {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: 8px;
   align-items: baseline;
   font-size: 16px;
   line-height: 1.4;
 }
 
-.lst-key::before {
+.lst-text::before {
   content: "•";
   font-weight: 800;
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
-}
-
-.lst-label {
-  font-weight: 800;
-  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
-}
-
-.lst-value {
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.lst-note {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.35;
 }
 
 /* --- map --- */
@@ -1403,19 +1384,16 @@ a {
     <h4 id="story-1-q1">What&#39;s the trip like?</h4>
     <ul class="lst">
   <li class="lst-row" style="--j: 0">
-    <span class="lst-key"><span class="lst-label">Journey</span> <span class="lst-value">14 h 35 min</span></span>
-    <span class="lst-note">Leaves 7:40 pm, arrives 10:15 am</span>
+    <span class="lst-text">Leaves Vienna at 7:40 pm and reaches Barcelona at 10:15 am the next day.</span>
   </li>
   <li class="lst-row" style="--j: 1">
-    <span class="lst-key"><span class="lst-label">Runs</span> <span class="lst-value">3 nights a week</span></span>
-    <span class="lst-note">From April 9</span>
+    <span class="lst-text">The sleeper runs three nights a week from April 9.</span>
   </li>
   <li class="lst-row" style="--j: 2">
-    <span class="lst-key"><span class="lst-label">Fares</span> <span class="lst-value">From €49</span></span>
-    <span class="lst-note">€89 couchette bed, €259 private cabin for two</span>
+    <span class="lst-text">Fares start at €49, a couchette bed at €89, a private cabin for two at €259.</span>
   </li>
   <li class="lst-row" style="--j: 3">
-    <span class="lst-key"><span class="lst-label">Tickets</span> <span class="lst-value">On sale March 20</span></span>
+    <span class="lst-text">Tickets go on sale on March 20.</span>
   </li>
 </ul>
 
@@ -3216,20 +3194,16 @@ go(m ? Number(m[1]) - 1 : 0);
     <h4 id="story-2-q1">What did council decide?</h4>
     <ul class="lst">
   <li class="lst-row" style="--j: 0">
-    <span class="lst-key"><span class="lst-label">Decision</span> <span class="lst-value">Lanes stay</span></span>
-    <span class="lst-note">Council vote, 7-4</span>
+    <span class="lst-text">Council voted 7-4 to keep the lanes.</span>
   </li>
   <li class="lst-row" style="--j: 1">
-    <span class="lst-key"><span class="lst-label">Length</span> <span class="lst-value">6.5 km</span></span>
-    <span class="lst-note">Harbour Street and Main Avenue</span>
+    <span class="lst-text">The lanes run 6.5 km along Harbour Street and Main Avenue.</span>
   </li>
   <li class="lst-row" style="--j: 2">
-    <span class="lst-key"><span class="lst-label">Cost to finish</span> <span class="lst-value">$4.1 million</span></span>
-    <span class="lst-note">Concrete curbs replace plastic posts</span>
+    <span class="lst-text">Making them permanent costs another $4.1 million.</span>
   </li>
   <li class="lst-row" style="--j: 3">
-    <span class="lst-key"><span class="lst-label">Works</span> <span class="lst-value">2027 to 2028</span></span>
-    <span class="lst-note">Starting in March 2027</span>
+    <span class="lst-text">Work on the permanent curbs runs from March 2027 to the end of 2028.</span>
   </li>
 </ul>
 
@@ -3269,12 +3243,10 @@ go(m ? Number(m[1]) - 1 : 0);
     <h4 id="story-2-q3">What else changed on the street?</h4>
     <ul class="lst">
   <li class="lst-row" style="--j: 0">
-    <span class="lst-key"><span class="lst-label">Injury collisions</span> <span class="lst-value">17</span></span>
-    <span class="lst-note">Down from 31 in the 18 months before the pilot</span>
+    <span class="lst-text">Injury collisions fell from 31 to 17 during the pilot.</span>
   </li>
   <li class="lst-row" style="--j: 1">
-    <span class="lst-key"><span class="lst-label">Rush-hour drive</span> <span class="lst-value">11 min</span></span>
-    <span class="lst-note">Along Main Avenue, up from 9 minutes</span>
+    <span class="lst-text">Rush-hour driving time on Main Avenue rose from 9 to 11 minutes.</span>
   </li>
 </ul>
 
