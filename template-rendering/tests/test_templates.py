@@ -107,6 +107,71 @@ class ScaleAndBreakdownRules(unittest.TestCase):
         self.assertEqual(rules.check(sb, Article(body=""), TEMPLATES), [])
 
 
+class ListRules(unittest.TestCase):
+    """The list template: every row is one plain sentence. The schema
+    requires `text` and rejects anything else; the shared checker
+    grounds the numbers in it."""
+
+    def _storyboard(self, rows):
+        return {"headline": {"title": "T", "dek": "D", "topic": "local"},
+                "scenes": [{"template": "list", "question": "What else?",
+                            "why": "W", "data": {"rows": rows}}]}
+
+    def test_text_row_with_grounded_number_passes(self):
+        article = Article(body="The province froze private-college "
+                               "student loans on 30 November. The freeze "
+                               "has lasted 2 weeks. The audit is still "
+                               "under way.")
+        sb = self._storyboard([{"text": "Frozen for 2 weeks."},
+                               {"text": "The audit is still under way."}])
+        self.assertEqual(KIT.check(sb, article, TEMPLATES), [])
+
+    def test_text_row_with_ungrounded_number_fails(self):
+        article = Article(body="The province froze private-college "
+                               "student loans on 30 November. The freeze "
+                               "has lasted 2 weeks.")
+        sb = self._storyboard([{"text": "Frozen for 3 weeks."},
+                               {"text": "The audit is still under way."}])
+        self.assertTrue(KIT.check(sb, article, TEMPLATES))
+
+    def test_label_and_value_row_is_rejected(self):
+        sb = self._storyboard([{"label": "Freeze", "value": "Two weeks"},
+                               {"text": "The audit is still under way."}])
+        errors = KIT.check(sb, Article(body=""), TEMPLATES)
+        self.assertTrue(any("unknown field 'label'" in e for e in errors), errors)
+
+    def test_row_without_text_is_rejected(self):
+        sb = self._storyboard([{"note": "Still under way"},
+                               {"text": "The audit is still under way."}])
+        errors = KIT.check(sb, Article(body=""), TEMPLATES)
+        self.assertTrue(any("missing required field 'text'" in e
+                            for e in errors), errors)
+
+    def test_text_row_renders_as_one_plain_bullet(self):
+        sb = self._storyboard([{"text": "Frozen for 2 weeks."},
+                               {"text": "The audit is still under way."}])
+        env = KIT.environment()
+        view = KIT.story_view(env, TEMPLATES, sb, Article(body=""),
+                              KIT.labels())
+        html = view["scenes"][0]["html"]
+        self.assertIn("lst-text", html)
+        self.assertEqual(html.count("Frozen for 2 weeks."), 1)
+        self.assertNotIn("lst-label", html)
+        self.assertNotIn("{{", html)
+
+    def test_every_list_class_the_template_emits_has_a_css_rule(self):
+        # A class with no CSS rule silently does nothing: the scene
+        # template did exactly this once — it emitted sc-fall while the
+        # sheet only defined .sc-drop, so the rain never fell.
+        lst = TEMPLATES["list"]
+        template_text = (lst.dir / "template.html.j2").read_text(encoding="utf-8")
+        css = (lst.dir / "style.css").read_text(encoding="utf-8")
+        emitted = set(re.findall(r"lst-[a-z-]+", template_text))
+        self.assertTrue(emitted)
+        for name in sorted(emitted):
+            self.assertIn(f".{name}", css, name)
+
+
 class VoicesRules(unittest.TestCase):
     """rules.py: each voice says exactly one thing — a verbatim quote or
     one grounded line. The shared checker grounds both; these rules are
@@ -334,7 +399,8 @@ class HeroRules(unittest.TestCase):
 
     def _list(self):
         return {"template": "list", "question": "What else?",
-                "why": "W", "data": {"rows": [{"label": "Forecast", "value": "1.5%"}]}}
+                "why": "W", "data": {"rows": [{"text": "The market expected 1.5% growth."},
+                                              {"text": "September fell 0.3%."}]}}
 
     def test_hero_must_be_the_first_scene(self):
         sb = self._storyboard([self._list(), self._hero()])
