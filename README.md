@@ -64,6 +64,24 @@ python3 -m venv .venv && .venv/bin/pip install -e ../common -e .
 See each approach's README for details, or ask a coding agent working in
 this repo to "present this article".
 
+## Install as an agent skill
+
+For an AI agent that renders news with this kit:
+
+```bash
+# Claude Code: add the marketplace once, then install by name
+/plugin marketplace add wh1temustang/it-s-news
+/plugin install it-s-news@wh1temustang
+
+# Any agent via skills.sh
+npx skills add wh1temustang/it-s-news
+
+# By hand: copy skills/its-news into your agent's skills folder
+```
+
+The skill is the front door: it points at the full prompt and catalog in
+`template-rendering/agent/`. See `skills/its-news/SKILL.md`.
+
 Everything here is public — never commit credentials or personal data. Got
 another way to make news quick to take in? Add an approach, following
 [AGENTS.md](AGENTS.md#adding-an-approach).
