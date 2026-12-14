@@ -28,7 +28,14 @@ class FitTests(unittest.TestCase):
         self.assertLess(city.half_h, country.half_h)
         self.assertAlmostEqual(2 * country.half_h, geo.MIN_SPAN["country"])
 
-    def test_world_scope_shows_every_longitude(self):
+    def test_city_scope_shows_a_recognisable_region(self):
+        city = geo.fit([VIENNA], "city")
+        self.assertAlmostEqual(2 * city.half_h, geo.MIN_SPAN["city"])
+        self.assertAlmostEqual(2 * city.half_h, 3.0)
+
+    def test_country_scope_span_is_unchanged(self):
+        country = geo.fit([VIENNA], "country")
+        self.assertAlmostEqual(2 * country.half_h, 14.0)
         west, _, east, _ = geo.fit([VIENNA], "world").bounds()
         self.assertEqual((west, east), (-180.0, 180.0))
         self.assertIsNone(geo.draw([VIENNA], "world")["scale"])
@@ -65,6 +72,80 @@ class DrawTests(unittest.TestCase):
         line = [(-5, 5), (5, 5), (15, 5), (15, 8), (5, 8)]
         runs = geo._clip_line(line, 0, 0, 10, 10)
         self.assertEqual(runs, [[(0, 5), (5, 5), (10, 5)], [(10, 8), (5, 8)]])
+
+
+class LabelTests(unittest.TestCase):
+    DORAL = (25.81, -80.36)   # Miami Doral, G20 venue
+    BARIC = (44.65, 20.26)    # Baric, Serbia
+    MIAMI = (25.77, -80.19)   # downtown Miami
+
+    def test_doral_city_map_shows_the_bahamas_and_the_atlantic(self):
+        labels = [l["en"] for l in geo.draw([self.DORAL], "city")["labels"]]
+        self.assertIn("Bahamas", labels)
+        self.assertIn("Atlantic Ocean", labels)
+
+    def test_doral_frame_contains_miami_with_a_100_km_scale_bar(self):
+        view = geo.fit([self.DORAL], "city")
+        west, south, east, north = view.bounds()
+        self.assertLess(west, self.MIAMI[1])
+        self.assertLess(self.MIAMI[1], east)
+        self.assertLess(south, self.MIAMI[0])
+        self.assertLess(self.MIAMI[0], north)
+        self.assertEqual(geo.draw([self.DORAL], "city")["scale"]["label"], "100 km")
+
+    def test_baric_country_map_names_serbia_and_its_neighbours(self):
+        labels = [l["en"] for l in geo.draw([self.BARIC], "country")["labels"]]
+        self.assertIn("Serbia", labels)
+        self.assertTrue({"Italy", "Hungary", "Romania", "Croatia",
+                         "Bosnia and Herzegovina"} <= set(labels))
+        self.assertIn("Black Sea", labels)
+        self.assertGreaterEqual(len(labels), 10)
+
+    def test_labels_stay_clear_of_pins_and_inside_the_map(self):
+        for place, scope in ((self.DORAL, "city"), (self.BARIC, "country"),
+                             (VIENNA, "city")):
+            drawn = geo.draw([place], scope)
+            height = geo.fit([place], scope).height
+            for label in drawn["labels"]:
+                self.assertTrue(0 < label["left"] < 100, label)
+                self.assertTrue(0 < label["top"] < 100, label)
+                lx = label["left"] / 100 * geo.WIDTH
+                ly = label["top"] / 100 * height
+                for pin in drawn["pins"]:
+                    px = pin["left"] / 100 * geo.WIDTH
+                    py = pin["top"] / 100 * height
+                    dist = ((lx - px) ** 2 + (ly - py) ** 2) ** 0.5
+                    self.assertGreaterEqual(dist, geo._LABEL_CLEAR_UNITS, label)
+
+    def test_label_anchors_sit_on_land_or_water(self):
+        # Every country anchor must be on land and every sea anchor in
+        # water, against the same land data the map draws. The Caspian
+        # Sea is the one exception: the land data fills lakes as land.
+        for row in geo._labels():
+            if row["name"] == "Caspian Sea":
+                continue
+            on_land = _on_land(row["lng"], row["lat"])
+            if row["kind"] == "country":
+                self.assertTrue(on_land, row)
+            else:
+                self.assertFalse(on_land, row)
+
+
+def _on_land(lng: float, lat: float) -> bool:
+    """Even-odd point-in-polygon over the map's land rings."""
+    land, _ = geo._world()
+    inside = False
+    for (min_lng, min_lat, max_lng, max_lat), ring in land:
+        if not (min_lng <= lng <= max_lng and min_lat <= lat <= max_lat):
+            continue
+        j = len(ring) - 1
+        for i, (xi, yi) in enumerate(ring):
+            xj, yj = ring[j]
+            if (yi > lat) != (yj > lat):
+                if lng < xi + (lat - yi) / (yj - yi) * (xj - xi):
+                    inside = not inside
+            j = i
+    return inside
 
 
 class ArticleTests(unittest.TestCase):

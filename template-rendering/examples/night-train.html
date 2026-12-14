@@ -728,6 +728,28 @@ a {
   animation: map-ping 2s ease-out 1s infinite both;
 }
 
+/* Reference labels are HTML, like pins, so they stay readable however
+   small the map gets. Countries in spaced capitals, seas in italics. */
+.map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font: 600 12px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-label--sea {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.85;
+}
+
 .map-scale {
   position: absolute;
   left: 12px;
@@ -920,6 +942,19 @@ a {
     <span class="map-pin" style="left: 47.21%; top: 27.75%; --j: 1" aria-hidden="true">2</span>
     <span class="map-pin" style="left: 33.05%; top: 41.72%; --j: 2" aria-hidden="true">3</span>
     <span class="map-pin" style="left: 22.84%; top: 79.41%; --j: 3" aria-hidden="true">4</span>
+    <span class="map-label" style="left: 51.07%; top: 15.73%;" aria-hidden="true">Liechtenstein</span>
+    <span class="map-label" style="left: 37.87%; top: 20.87%;" aria-hidden="true">Luxembourg</span>
+    <span class="map-label" style="left: 68.48%; top: 25.85%;" aria-hidden="true">Austria</span>
+    <span class="map-label" style="left: 23.72%; top: 34.47%;" aria-hidden="true">France</span>
+    <span class="map-label" style="left: 71.15%; top: 38.79%;" aria-hidden="true">Slovenia</span>
+    <span class="map-label" style="left: 45.91%; top: 46.75%;" aria-hidden="true">Switzerland</span>
+    <span class="map-label" style="left: 72.68%; top: 47.41%;" aria-hidden="true">Croatia</span>
+    <span class="map-label" style="left: 85.35%; top: 53.9%;" aria-hidden="true">Serbia</span>
+    <span class="map-label map-label--sea" style="left: 73.83%; top: 61.21%;" aria-hidden="true">Adriatic Sea</span>
+    <span class="map-label" style="left: 63.5%; top: 67.25%;" aria-hidden="true">Italy</span>
+    <span class="map-label" style="left: 86.12%; top: 68.98%;" aria-hidden="true">Kosovo</span>
+    <span class="map-label" style="left: 80.0%; top: 74.11%;" aria-hidden="true">Montenegro</span>
+    <span class="map-label" style="left: 82.29%; top: 81.91%;" aria-hidden="true">Albania</span>
     <span class="map-scale" style="width: 9.69%" aria-hidden="true">200 km</span>
   </div>
   <figcaption>

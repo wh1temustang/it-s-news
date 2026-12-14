@@ -4,7 +4,9 @@ The map is an equirectangular projection centred on the places, with
 longitude scaled by cos(centre latitude) so shapes look right at the zoom
 the story needs. Land and borders come from data/world.json (Natural Earth,
 public domain) and are clipped to the view, so a page carries only the
-coastline it shows.
+coastline it shows. Reference names — countries and seas from
+data/labels.json, in English and Traditional Chinese — are laid out as HTML
+labels over the map, so a reader can always tell where the pin sits.
 
 Known limit: views that cross the antimeridian (180°) are not supported.
 """
@@ -25,8 +27,10 @@ PAD = 0.35            # space around the places, as a fraction of their spread
 KM_PER_DEGREE = 111.32
 
 # The smallest stretch of latitude (degrees) each scope shows, so one place
-# still gets surroundings a reader can recognise.
-MIN_SPAN = {"city": 0.5, "region": 4.0, "country": 14.0, "continent": 50.0}
+# still gets surroundings a reader can recognise. A city frame is wide
+# enough to hold the metro area, its coast and its neighbours: a pin in an
+# empty field tells the reader nothing.
+MIN_SPAN = {"city": 3.0, "region": 4.0, "country": 14.0, "continent": 50.0}
 DEFAULT_SPAN_ONE_PLACE = MIN_SPAN["region"]
 DEFAULT_SPAN_MANY = 1.5
 
@@ -50,6 +54,126 @@ def _world() -> tuple[list[tuple[tuple, Ring]], list[tuple[tuple, Ring]]]:
         return (min(lngs), min(lats), max(lngs), max(lats)), points
 
     return [decode(r) for r in data["land"]], [decode(b) for b in data["borders"]]
+
+
+@lru_cache(maxsize=1)
+def _labels() -> list[dict]:
+    """Reference names: countries and seas, each with an anchor (lat, lng).
+
+    Anchors sit near the visual centre of the place they name, on land for
+    countries and in open water for seas. Big countries and oceans carry
+    two anchors so the name still shows on a zoomed-in view.
+    """
+    data = json.loads((DATA_DIR / "labels.json").read_text(encoding="utf-8"))
+    out = []
+    for kind, key in (("country", "countries"), ("sea", "seas")):
+        for row in data[key]:
+            out.append({**row, "kind": kind})
+    return out
+
+
+# Labels are laid out for a phone-width map (~380 CSS px); wider screens
+# only gain room, so the same spots stay inside. Pin clearance is in SVG
+# units at the 800-wide viewBox: about 26 CSS px on a phone.
+_NOMINAL_MAP_PX = 380
+_LABEL_FONT_PX = {"country": 12, "sea": 13}
+_LABEL_CLEAR_UNITS = 55.0
+
+
+def _label_spots(view: View, pins: list[dict]) -> list[dict]:
+    """Reference names inside the view, clear of the pins and each other.
+
+    A label only shows when its anchor is far enough inside the frame that
+    the whole name fits. A label that would sit under a pin is nudged to
+    one side instead of dropped, so the country a pin sits in still gets
+    named; a label that would collide with one already placed is nudged a
+    line up or down first. Where two anchors of one country both show,
+    keep the one nearest the middle of the map; sea names repeat across
+    an ocean, as on a printed atlas. Labels are placed nearest the middle
+    first, so a crowded corner loses its extra names, never the central ones.
+    """
+    pin_xy = [(p["left"] / 100 * WIDTH, p["top"] / 100 * view.height) for p in pins]
+    # Width factors include the CSS letter-spacing: countries are spaced
+    # capitals, seas spaced italics, and CJK characters are full-width.
+    width_factor = {"country": (0.76, 1.14), "sea": (0.68, 1.06)}
+
+    def est_half_pct(row: dict) -> float:
+        font = _LABEL_FONT_PX[row["kind"]]
+        en_f, zh_f = width_factor[row["kind"]]
+        est_w = max(len(row["name"]) * en_f * font, len(row["zh"]) * zh_f * font)
+        return est_w / 2 / _NOMINAL_MAP_PX * 100
+
+    def in_frame(x: float, y: float, half_pct: float) -> bool:
+        left = x / WIDTH * 100
+        top = y / view.height * 100
+        return (max(12.0, half_pct + 2) <= left <= min(88.0, 100 - half_pct - 2)
+                and 10.0 <= top <= 90.0)
+
+    def clear_of_pins(x: float, y: float) -> bool:
+        return all((x - px) ** 2 + (y - py) ** 2 >= _LABEL_CLEAR_UNITS ** 2
+                   for px, py in pin_xy)
+
+    candidates = []
+    for row in _labels():
+        x, y = view.project(row["lng"], row["lat"])
+        half_pct = est_half_pct(row)
+        spot = None
+        for nx, ny in ((x, y), (x, y - 70), (x, y + 70), (x - 70, y), (x + 70, y)):
+            if in_frame(nx, ny, half_pct) and clear_of_pins(nx, ny):
+                spot = (nx, ny)
+                break
+        if spot is None:
+            continue
+        x, y = spot
+        candidates.append({"en": row["name"], "zh": row["zh"], "kind": row["kind"],
+                           "left": round(x / WIDTH * 100, 2),
+                           "top": round(y / view.height * 100, 2),
+                           "half_pct": half_pct,
+                           "centre_dist": (x / WIDTH * 100 - 50) ** 2
+                           + (y / view.height * 100 - 50) ** 2})
+    kept: list[dict] = []
+    seen: set[str] = set()
+    placed: list[tuple[float, float, float, float]] = []
+
+    def overlaps(box: tuple[float, float, float, float]) -> bool:
+        return any(box[0] < p[2] and p[0] < box[2] and box[1] < p[3] and p[1] < box[3]
+                   for p in placed)
+
+    for spot in sorted(candidates, key=lambda s: s["centre_dist"]):
+        if spot["kind"] == "country" and spot["en"] in seen:
+            continue
+        if spot["kind"] == "sea" and any(
+                p["en"] == spot["en"]
+                and ((p["left"] - spot["left"]) / 100 * WIDTH) ** 2
+                + ((p["top"] - spot["top"]) / 100 * view.height) ** 2 < 250 ** 2
+                for p in kept):
+            # Two anchors of one sea close together in a small frame
+            # would read as a duplicated label; the nearer one stands.
+            continue
+        placed_spot = None
+        for dy in (0.0, -3.0, 3.0, -6.0, 6.0, -9.0, 9.0):
+            top = spot["top"] + dy
+            if not (10.0 <= top <= 90.0):
+                continue
+            x = spot["left"] / 100 * WIDTH
+            y = top / 100 * view.height
+            if not clear_of_pins(x, y):
+                continue
+            box = (spot["left"] - spot["half_pct"], top - 2.5,
+                   spot["left"] + spot["half_pct"], top + 2.5)
+            if not overlaps(box):
+                placed_spot = (dict(spot, top=round(top, 2)), box)
+                break
+        if placed_spot is None:
+            continue
+        spot, box = placed_spot
+        seen.add(spot["en"])
+        placed.append(box)
+        kept.append(spot)
+    kept.sort(key=lambda s: (s["top"], s["left"]))
+    for spot in kept:
+        del spot["half_pct"], spot["centre_dist"]
+    return kept
 
 
 @dataclass(frozen=True)
@@ -264,5 +388,6 @@ def draw(places: list[tuple[float, float]], scope: str | None = None) -> dict:
         "land": "".join(land),
         "borders": "".join(borders),
         "pins": pins,
+        "labels": _label_spots(view, pins),
         "scale": None if scope == "world" else _scale_bar(view),
     }

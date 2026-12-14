@@ -102,6 +102,28 @@
   animation: map-ping 2s ease-out 1s infinite both;
 }
 
+/* Reference labels are HTML, like pins, so they stay readable however
+   small the map gets. Countries in spaced capitals, seas in italics. */
+.map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font: 600 12px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-label--sea {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.85;
+}
+
 .map-scale {
   position: absolute;
   left: 12px;
