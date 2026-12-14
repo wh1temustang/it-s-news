@@ -53,7 +53,8 @@ only if they play a part (stops on a route, other affected towns). Set
 `scope` when a single place needs surroundings to be recognisable: `city`
 for a neighbourhood story, `region` or `country` for a town most readers
 won't know. Coordinates come from your own knowledge, to two decimals.
-A `route` draws the path the story follows — a dashed line through its
+Neighbouring country and sea names are drawn automatically as reference
+labels, so never add them as places. A `route` draws the path the story
 waypoints, with a dot travelling it — for a journey, a shipment, a
 storm's track. Waypoints are geography, like coordinates. `pulse`
 rings a pin where the action is: the places the reader should look at
