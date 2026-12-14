@@ -13,6 +13,9 @@
     {% for pin in data.pins %}
     <span class="map-pin{% if pin.main %} map-pin--main{% endif %}{% if pin.pulse %} map-pin--pulse{% endif %}" style="left: {{ pin.left }}%; top: {{ pin.top }}%; --j: {{ loop.index0 }}" aria-hidden="true">{{ pin.n }}</span>
     {% endfor %}
+    {% for label in data.labels %}
+    <span class="map-label{% if label.kind == "sea" %} map-label--sea{% endif %}" style="left: {{ label.left }}%; top: {{ label.top }}%;" aria-hidden="true">{{ label.zh if t.lang.startswith("zh") else label.en }}</span>
+    {% endfor %}
     {% if data.scale %}
     <span class="map-scale" style="width: {{ data.scale.pct }}%" aria-hidden="true">{{ data.scale.label }}</span>
     {% endif %}
