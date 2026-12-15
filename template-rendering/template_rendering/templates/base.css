@@ -6,109 +6,109 @@
 
 :root {
   color-scheme: light dark;
-  --bg: #f6f3ec;
-  --surface: #fffdf8;
-  --ink: #23211d;
-  --muted: #6a655b;
-  --line: #e5dfd2;
-  --accent: #3d5a80;
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --ink: #141413;
+  --muted: #5e5d59;
+  --line: #e0dad6;
+  --accent: #d97757;
   --on-accent: #ffffff;
-  --alt: #a8742c;
-  --good: #3f7a4a;
-  --bad: #a84b3f;
-  --pending: #a8742c;
-  --neutral: #77736a;
-  --water: #dfe8ec;
-  --land: #ece6d9;
-  --coast: #bdb29c;
-  --border: #cfc4ad;
+  --alt: #6b4f3b;
+  --good: #3aa76d;
+  --bad: #e05b5b;
+  --pending: #b16803;
+  --neutral: #7a6a5b;
+  --water: #dce5e0;
+  --land: #f0eae0;
+  --coast: #c9bba6;
+  --border: #d8cfc2;
   --radius: 14px;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  --glow: #ece0c8;
-  --shadow: 0 1px 2px rgb(40 32 20 / 0.05), 0 8px 20px -14px rgb(40 32 20 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(40 32 20 / 0.06), 0 14px 28px -16px rgb(40 32 20 / 0.24);
+  --glow: #f6e7df;
+  --shadow: 0 1px 2px rgb(20 20 19 / 0.06), 0 8px 20px -14px rgb(20 20 19 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(20 20 19 / 0.07), 0 14px 28px -16px rgb(20 20 19 / 0.20);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-[data-topic="world"]    { --accent: #3d5a80; }
-[data-topic="politics"] { --accent: #6a5a8e; }
-[data-topic="business"] { --accent: #3c7266; }
-[data-topic="science"]  { --accent: #3a7180; }
-[data-topic="tech"]     { --accent: #55628a; }
-[data-topic="climate"]  { --accent: #4d7349; }
-[data-topic="health"]   { --accent: #9c5068; }
-[data-topic="local"]    { --accent: #a8643a; }
-[data-topic="culture"]  { --accent: #86587e; }
-[data-topic="sports"]   { --accent: #a04a40; }
+[data-topic="world"]    { --accent: #6a9bcc; }
+[data-topic="politics"] { --accent: #8b6cb0; }
+[data-topic="business"] { --accent: #788c5d; }
+[data-topic="science"]  { --accent: #2e8b8b; }
+[data-topic="tech"]     { --accent: #4a7a9c; }
+[data-topic="climate"]  { --accent: #5a8a4a; }
+[data-topic="health"]   { --accent: #c15f3c; }
+[data-topic="local"]    { --accent: #8a6a45; }
+[data-topic="culture"]  { --accent: #9a6b8a; }
+[data-topic="sports"]   { --accent: #b04a3a; }
 
 /* Dark mode follows the reader's system, unless the page's host sets
    data-theme="light" or "dark" on the root element for a reader's own choice. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1b1a17;
-    --surface: #23221f;
-    --ink: #ebe6dc;
-    --muted: #a8a196;
-    --line: #35332e;
-    --on-accent: #1b1a17;
-    --alt: #d4a65a;
-    --good: #8fbf88;
-    --bad: #e0857a;
-    --pending: #d4a65a;
-    --neutral: #a39e94;
-    --water: #1f2a30;
-    --land: #2a2925;
-    --coast: #4a4740;
-    --border: #504c44;
-    --glow: #3a3226;
+    --bg: #1a1a1a;
+    --surface: #232220;
+    --ink: #e8e4db;
+    --muted: #a8a49b;
+    --line: #35332f;
+    --on-accent: #1a1a1a;
+    --alt: #d9a05b;
+    --good: #51a556;
+    --bad: #e07a6a;
+    --pending: #d9a05b;
+    --neutral: #9d988e;
+    --water: #1f2a26;
+    --land: #242422;
+    --coast: #45443f;
+    --border: #4a4842;
+    --glow: #33291f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.55);
-    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 32px -14px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.40), 0 16px 32px -14px rgb(0 0 0 / 0.60);
     color-scheme: dark;
   }
-  :root:not([data-theme="light"]) [data-topic="world"]    { --accent: #93abc9; }
-  :root:not([data-theme="light"]) [data-topic="politics"] { --accent: #b2a3cf; }
-  :root:not([data-theme="light"]) [data-topic="business"] { --accent: #8cbfb2; }
-  :root:not([data-theme="light"]) [data-topic="science"]  { --accent: #8bbcc8; }
-  :root:not([data-theme="light"]) [data-topic="tech"]     { --accent: #a3add0; }
-  :root:not([data-theme="light"]) [data-topic="climate"]  { --accent: #9cbf95; }
-  :root:not([data-theme="light"]) [data-topic="health"]   { --accent: #d79aae; }
-  :root:not([data-theme="light"]) [data-topic="local"]    { --accent: #dba27c; }
-  :root:not([data-theme="light"]) [data-topic="culture"]  { --accent: #c9a0c1; }
-  :root:not([data-theme="light"]) [data-topic="sports"]   { --accent: #d99288; }
+  :root:not([data-theme="light"]) [data-topic="world"]    { --accent: #8fb8d8; }
+  :root:not([data-theme="light"]) [data-topic="politics"] { --accent: #b39ad4; }
+  :root:not([data-theme="light"]) [data-topic="business"] { --accent: #9ab88a; }
+  :root:not([data-theme="light"]) [data-topic="science"]  { --accent: #6fb8b0; }
+  :root:not([data-theme="light"]) [data-topic="tech"]     { --accent: #7fa8c4; }
+  :root:not([data-theme="light"]) [data-topic="climate"]  { --accent: #8ab87a; }
+  :root:not([data-theme="light"]) [data-topic="health"]   { --accent: #e08a68; }
+  :root:not([data-theme="light"]) [data-topic="local"]    { --accent: #c49a6b; }
+  :root:not([data-theme="light"]) [data-topic="culture"]  { --accent: #c49ab8; }
+  :root:not([data-theme="light"]) [data-topic="sports"]   { --accent: #d97a68; }
 }
 
 :root[data-theme="dark"] {
-  --bg: #1b1a17;
-  --surface: #23221f;
-  --ink: #ebe6dc;
-  --muted: #a8a196;
-  --line: #35332e;
-  --on-accent: #1b1a17;
-  --alt: #d4a65a;
-  --good: #8fbf88;
-  --bad: #e0857a;
-  --pending: #d4a65a;
-  --neutral: #a39e94;
-  --water: #1f2a30;
-  --land: #2a2925;
-  --coast: #4a4740;
-  --border: #504c44;
-  --glow: #3a3226;
+  --bg: #1a1a1a;
+  --surface: #232220;
+  --ink: #e8e4db;
+  --muted: #a8a49b;
+  --line: #35332f;
+  --on-accent: #1a1a1a;
+  --alt: #d9a05b;
+  --good: #51a556;
+  --bad: #e07a6a;
+  --pending: #d9a05b;
+  --neutral: #9d988e;
+  --water: #1f2a26;
+  --land: #242422;
+  --coast: #45443f;
+  --border: #4a4842;
+  --glow: #33291f;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.55);
-  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.4), 0 16px 32px -14px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.40), 0 16px 32px -14px rgb(0 0 0 / 0.60);
   color-scheme: dark;
 }
-:root[data-theme="dark"] [data-topic="world"]    { --accent: #93abc9; }
-:root[data-theme="dark"] [data-topic="politics"] { --accent: #b2a3cf; }
-:root[data-theme="dark"] [data-topic="business"] { --accent: #8cbfb2; }
-:root[data-theme="dark"] [data-topic="science"]  { --accent: #8bbcc8; }
-:root[data-theme="dark"] [data-topic="tech"]     { --accent: #a3add0; }
-:root[data-theme="dark"] [data-topic="climate"]  { --accent: #9cbf95; }
-:root[data-theme="dark"] [data-topic="health"]   { --accent: #d79aae; }
-:root[data-theme="dark"] [data-topic="local"]    { --accent: #dba27c; }
-:root[data-theme="dark"] [data-topic="culture"]  { --accent: #c9a0c1; }
-:root[data-theme="dark"] [data-topic="sports"]   { --accent: #d99288; }
+:root[data-theme="dark"] [data-topic="world"]    { --accent: #8fb8d8; }
+:root[data-theme="dark"] [data-topic="politics"] { --accent: #b39ad4; }
+:root[data-theme="dark"] [data-topic="business"] { --accent: #9ab88a; }
+:root[data-theme="dark"] [data-topic="science"]  { --accent: #6fb8b0; }
+:root[data-theme="dark"] [data-topic="tech"]     { --accent: #7fa8c4; }
+:root[data-theme="dark"] [data-topic="climate"]  { --accent: #8ab87a; }
+:root[data-theme="dark"] [data-topic="health"]   { --accent: #e08a68; }
+:root[data-theme="dark"] [data-topic="local"]    { --accent: #c49a6b; }
+:root[data-theme="dark"] [data-topic="culture"]  { --accent: #c49ab8; }
+:root[data-theme="dark"] [data-topic="sports"]   { --accent: #d97a68; }
 
 :root[data-theme="light"] { color-scheme: light; }
 
