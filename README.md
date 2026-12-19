@@ -1,24 +1,92 @@
 # it's news
 
-**News that's fun to read.**
+**Any news text in. A page people actually want to read out.**
 
-The easiest way to try it: paste this link into Muse and ask it for a daily
-news brief. Muse gathers today's news, and it's news renders it as a
-visual page (it doesn't search for news by itself).
-
-https://github.com/wh1temustang/it-s-news
-
-It turns the day's news into a visual, single-file page. No setup needed —
-or clone the repo and open any `.html` file in an `examples/` folder.
-Before each edition, the agent may sync its clone to main, so every page
-renders with the latest templates and rules — skip the sync if you
-customised the kit.
+Give it an article, a press release or a pasted bulletin. An AI agent picks
+how to tell each story, code checks every number against the text, and you
+get one self-contained HTML page: a feed of hooks on a phone, with maps,
+timelines, charts and games behind each tap.
 
 <p align="center">
-  <img src="docs/images/edition-top.png" width="280" alt="The top of a fictional morning edition: masthead, sections, and the first story's headline.">
-  <img src="docs/images/edition-more.png" width="280" alt="The end of the edition: a quote, the bottom line, and the footer.">
+  <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story rendered as a card in a phone-sized news feed on the right, with its headline and a bold hook line.">
 </p>
-<p align="center"><sub>A fictional English edition — <a href="template-rendering/examples/english-edition.html">read the whole page</a>.</sub></p>
+
+## What makes it different
+
+### 1. Well-tested preferences, built in
+
+Most "make it pretty" prompts start from zero every time. it's news ships
+the editorial taste that made its pages work, written down where an agent
+reads it and enforced by code, so every page gets it, whichever model
+writes the story:
+
+- **Which picture answers which question.** The
+  [catalog](template-rendering/agent/catalog.md) maps reader questions to
+  templates ("Where does it run?" → map, "Can I guess it first?" → game),
+  with when to skip each one.
+- **How to write for a phone.** The
+  [writing guide](template-rendering/agent/writing.md) covers hooks (one
+  concrete idea, about 12 words or 20 Chinese characters, never
+  clickbait), headlines and 2–3 key points, in English or 繁體中文.
+- **Taste rules, enforced.** Character limits are the word budget, so a
+  long storyboard fails the check. At most one game or reactive scene per
+  page, and never on grave news. Only one showpiece story opens with a big
+  number.
+- **Facts are checked, not trusted.** Every figure must appear in the
+  article and every quote must match it word for word, or the page doesn't
+  render.
+
+All of it is covered by 275 tests that run on every change.
+
+### 2. Any news text becomes a beautiful page
+
+<p align="center">
+  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional edition: a feed of story cards with hook lines, one story opened to show a guessing game and a scale, and the same feed in dark theme.">
+</p>
+
+- **Made for phones.** An edition reads like a feed: each story is one card
+  with its headline and a **hook**, the one line that says why it matters.
+  The details open with a tap. Wide screens open everything.
+- **More than a dozen templates**, from maps and timelines to games you play and
+  numbers you scratch to reveal (table below).
+- **One file, no network.** Each page is a single HTML file with light and
+  dark themes. Send it, host it, or open it offline.
+- **Any language.** The page's own words (headings, buttons, credits) live
+  in a labels file. A complete Traditional Chinese file is ready in
+  [template-rendering/labels/](template-rendering/labels/zh-Hant.json).
+
+<p align="center">
+  <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
+</p>
+<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/english-edition.html">Open a whole edition</a>.</sub></p>
+
+### 3. Runnable by any agent
+
+Nothing in the kit calls a model or needs an API key. The agent does the
+judgement; plain code does everything that should come out the same every
+time.
+
+```
+ news text ──► any AI agent ──► storyboard.json ──► check ──► render ──► page.html
+                     ▲                               │
+                     └──── fix what check reports ◄──┘
+```
+
+- **Any chat model:** `python -m template_rendering prompt article.md`
+  prints everything the model needs in one block of text. Save its JSON
+  reply, run `check`, and hand back any messages: each one names the
+  field, what's wrong and how to fix it.
+- **Coding agents** follow [AGENTS.md](AGENTS.md): ask one working in this
+  repo to "present this article".
+- **As a skill:** install it once and the agent knows the whole workflow
+  (see [below](#install-as-an-agent-skill)).
+- **No setup at all:** paste this repo's link into Muse and ask for a daily
+  news brief. Muse gathers the news and it's news renders it (the kit
+  itself doesn't search for news).
+
+Before each edition, an agent may sync its clone to main, so every page
+renders with the latest templates and rules. Skip the sync if you
+customised the kit.
 
 ## Templates
 
@@ -41,22 +109,6 @@ customised the kit.
 An edition is templates by default. One deep story may also carry an
 [animated explainer](animated-explainer/examples/night-train.html), and
 [meme rendering](meme-rendering/) tells a story as a post.
-
-## Playful, never made up
-
-- **Every number and quote** must come from the article. The check rejects
-  anything else, and the agent fixes its storyboard until it passes.
-- **One file, no network.** Each page is a single self-contained HTML file,
-  in light and dark themes.
-- **Made for phones.** On a phone, an edition reads like a feed: each
-  story is one card with its headline and a **hook**, the one line that
-  says why it matters, and the details open with a tap. The
-  [writing guide](template-rendering/agent/writing.md) teaches the AI how
-  to write hooks, headlines and key points, in English or 繁體中文.
-- **Any language.** The words the page adds itself — headings, labels,
-  credits — live in a labels file. Swap it for another language's file and
-  the same story renders in that language. A ready Traditional Chinese
-  file is in [template-rendering/labels/](template-rendering/labels/zh-Hant.json).
 
 ## Render it yourself
 
