@@ -428,5 +428,63 @@ class ScaleUnitTests(unittest.TestCase):
             self.assertEqual(errors, [], name)
 
 
+    def test_axis_ends_sit_above_the_track(self):
+        # Below the track they met mark labels that wrap to two lines,
+        # such as "Previous record, 2009" on a phone.
+        css = (PACKAGE_DIR / "templates" / "scale" / "style.css").read_text(encoding="utf-8")
+        ends = re.search(r"\.scl-ends \{(.*?)\}", css, re.S).group(1)
+        self.assertIn("top: 0;", ends)
+        self.assertNotIn("bottom:", ends)
+
+
+class LineChartTickTests(unittest.TestCase):
+    """X labels never touch: on phones the text is bigger, so fewer show."""
+
+    def ticks(self, *labels: str) -> list[dict]:
+        points = [{"x": label, "y": i + 1} for i, label in enumerate(labels)]
+        return visuals.line_chart({"points": points})["ticks"]
+
+    def test_short_labels_all_show_everywhere(self):
+        ticks = self.ticks("2024", "2025", "2026")
+        self.assertEqual([t["text"] for t in ticks], ["2024", "2025", "2026"])
+        self.assertTrue(all(t["phone"] for t in ticks))
+
+    def test_reported_case_bike_lanes_hides_one_label_on_phones(self):
+        ticks = self.ticks("Before", "Spring 2025", "Autumn 2025", "Spring 2026")
+        self.assertEqual(len(ticks), 4)
+        self.assertEqual([t["text"] for t in ticks if t["phone"]],
+                         ["Before", "Spring 2025", "Spring 2026"])
+
+    def test_first_and_last_labels_always_show(self):
+        ticks = self.ticks(*[f"Month {i}" for i in range(1, 8)])
+        phone = [t["text"] for t in ticks if t["phone"]]
+        self.assertEqual(phone[0], "Month 1")
+        self.assertEqual(phone[-1], "Month 7")
+
+    def test_chinese_labels_count_as_wide(self):
+        ticks = self.ticks("二〇二四年一月", "二〇二四年七月", "二〇二五年一月", "二〇二五年七月")
+        self.assertLess(sum(t["phone"] for t in ticks), 4)
+
+    def test_labels_kept_on_phones_do_not_overlap(self):
+        labels = ("Before", "Spring 2025", "Autumn 2025", "Spring 2026", "Autumn 2026")
+        kept = [t for t in self.ticks(*labels) if t["phone"]]
+        size = visuals.LC_TICK_PHONE
+
+        def span(t):
+            w = visuals._text_ems(t["text"]) * size
+            x0 = {"start": t["x"], "end": t["x"] - w}.get(t["anchor"], t["x"] - w / 2)
+            return x0, x0 + w
+
+        for a, b in zip(kept, kept[1:]):
+            self.assertLess(span(a)[1], span(b)[0], (a["text"], b["text"]))
+
+    def test_wide_only_labels_are_hidden_on_phones(self):
+        html = visuals.line_chart({"points": [{"x": x, "y": i} for i, x in enumerate(
+            ("Before", "Spring 2025", "Autumn 2025", "Spring 2026"))]})
+        self.assertIn(False, [t["phone"] for t in html["ticks"]])
+        css = (PACKAGE_DIR / "templates" / "line-chart" / "style.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"@media \(max-width: 520px\) \{[^@]*\.lc-tick--wide \{ display: none; \}")
+
+
 if __name__ == "__main__":
     unittest.main()

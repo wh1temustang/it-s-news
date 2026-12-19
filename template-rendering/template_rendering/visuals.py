@@ -7,6 +7,7 @@ always produces the same picture.
 from __future__ import annotations
 
 import math
+import unicodedata
 from typing import Callable
 
 from . import geo
@@ -36,6 +37,42 @@ def bar_chart(data: dict) -> dict:
 # Line chart canvas, in SVG units. The SVG scales to the page width.
 LC_W, LC_H = 600, 280
 LC_PAD = {"left": 24, "right": 24, "top": 34, "bottom": 36}
+
+
+# Font size of the x labels, in SVG units, on wide screens and on phones
+# (keep in step with .lc-tick in line-chart/style.css).
+LC_TICK_WIDE, LC_TICK_PHONE = 13, 21
+LC_TICK_GAP = 0.8  # the least room between two labels, in ems
+
+
+def _text_ems(text: str) -> float:
+    """Rough width of a label, in ems: wide (CJK) characters count as one,
+    others as 0.6, a little wider than Inter's average so labels err apart."""
+    return sum(1.0 if unicodedata.east_asian_width(ch) in "WF" else 0.6 for ch in text)
+
+
+def _fitting_ticks(ticks: list[dict], size: float) -> list[dict]:
+    """The labels that fit side by side at this font size.
+
+    The first and last labels always stay, since they frame the chart;
+    a label in between is dropped when it would touch the one kept
+    before it or the last one.
+    """
+    def span(t: dict) -> tuple[float, float]:
+        w = _text_ems(t["text"]) * size
+        x0 = t["x"] if t["anchor"] == "start" else t["x"] - w if t["anchor"] == "end" else t["x"] - w / 2
+        return x0, x0 + w
+
+    if len(ticks) <= 2:
+        return list(ticks)
+    gap = LC_TICK_GAP * size
+    kept, last = [ticks[0]], span(ticks[-1])
+    for t in ticks[1:-1]:
+        x0, x1 = span(t)
+        if x0 >= span(kept[-1])[1] + gap and x1 + gap <= last[0]:
+            kept.append(t)
+    kept.append(ticks[-1])
+    return kept
 
 
 def line_chart(data: dict) -> dict:
@@ -79,6 +116,13 @@ def line_chart(data: dict) -> dict:
         for i, p in enumerate(points)
         if i % every == 0 or i == len(points) - 1
     ]
+    # Drop labels that would touch. The SVG scales with the page, so its
+    # text is bigger on phones (style.css), and a label that fits on a wide
+    # screen may be hidden there: "phone" marks the ones that stay.
+    phone = _fitting_ticks(ticks, LC_TICK_PHONE)
+    ticks = _fitting_ticks(ticks, LC_TICK_WIDE)
+    for tick in ticks:
+        tick["phone"] = tick in phone
     return {**data, "w": LC_W, "h": LC_H, "line": line, "area": area,
             "dots": dots, "ticks": ticks, "baseline": bottom,
             "left": left, "right": right}

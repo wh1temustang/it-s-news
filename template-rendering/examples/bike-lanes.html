@@ -674,6 +674,8 @@ a {
   .lc-line { stroke-width: 6; }
   .lc-label { font-size: 24px; }
   .lc-tick { font-size: 21px; }
+  /* At this size some x labels would touch; visuals.py marks which. */
+  .lc-tick--wide { display: none; }
 }
 
 @keyframes lc-draw {
@@ -829,7 +831,7 @@ a {
     <text class="lc-label" x="576.0" y="45.5" text-anchor="end">3,400</text>
     <text class="lc-tick" x="24.0" y="270" text-anchor="start">Before</text>
     <text class="lc-tick" x="208.0" y="270" text-anchor="middle">Spring 2025</text>
-    <text class="lc-tick" x="392.0" y="270" text-anchor="middle">Autumn 2025</text>
+    <text class="lc-tick lc-tick--wide" x="392.0" y="270" text-anchor="middle">Autumn 2025</text>
     <text class="lc-tick" x="576.0" y="270" text-anchor="end">Spring 2026</text>
   </svg>
 </figure>
