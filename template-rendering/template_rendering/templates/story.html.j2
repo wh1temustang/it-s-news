@@ -1,6 +1,8 @@
 {# One story's headline, scenes and bottom line. Shared by the single-story
    page, whose headings start at h1, and the edition, whose start at h3. #}
-{% macro hero(story, level) %}
+{#- `dek` false leaves the dek out, for an edition card that shows the hook
+    up top and keeps the dek in the folded details. -#}
+{% macro hero(story, level, dek=True) %}
   <header class="hero{% if story.image %} hero--with-thumb{% endif %}">
     {% if story.image %}
     <img class="story-thumb" src="{{ story.image }}" alt="">
@@ -10,7 +12,12 @@
     {% endif %}
     <p class="kicker">{{ story.topic_label }}</p>
     <h{{ level }}>{{ story.headline.title }}</h{{ level }}>
-    <p class="dek">{{ story.headline.dek }}</p>
+    {% if story.headline.get("hook") %}
+    <p class="hook">{{ story.headline.hook }}</p>
+    {% endif %}
+    {% if dek %}
+    <p class="dek{% if not story.headline.get("hook") %} dek--lead{% endif %}">{{ story.headline.dek }}</p>
+    {% endif %}
     {% if story.credits or story.published %}
     <p class="byline">
       {%- if story.credits_labelled %}{{ t("sources") }}{{ t("label_sep") }}{% endif %}
@@ -25,16 +32,20 @@
   </header>
 {% endmacro %}
 
-{% macro scenes(story, level) %}
-  {% for scene in story.scenes %}
-  <section class="scene scene--{{ scene.id }}" style="--i: {{ loop.index0 }}" aria-labelledby="{{ scene.anchor }}">
+{#- `first` and `last` draw a slice of the scenes, for an edition that keeps
+    the showpiece's cover number above its fold. The bottom line comes with
+    the slice that reaches the last scene. -#}
+{% macro scenes(story, level, first=0, last=none) %}
+  {% set stop = story.scenes | length if last is none else last %}
+  {% for scene in story.scenes[first:stop] %}
+  <section class="scene scene--{{ scene.id }}" style="--i: {{ first + loop.index0 }}" aria-labelledby="{{ scene.anchor }}">
     <p class="scene-kind"><span aria-hidden="true">{{ scene.icon }}</span> {{ scene.name }}</p>
     <h{{ level }} id="{{ scene.anchor }}">{{ scene.question }}</h{{ level }}>
     {{ scene.html }}
   </section>
   {% endfor %}
 
-  {% if story.bottom_line %}
+  {% if story.bottom_line and stop >= story.scenes | length %}
   <section class="bottom-line" style="--i: {{ story.scenes | length }}">
     <h{{ level }}>{{ t("bottom_line") }}</h{{ level }}>
     <p>{{ story.bottom_line }}</p>

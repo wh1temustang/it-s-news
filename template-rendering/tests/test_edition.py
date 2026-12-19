@@ -303,5 +303,133 @@ class CliTests(unittest.TestCase):
             self.assertIn("unknown label 'colour'", err)
 
 
+class HookAndFoldTests(unittest.TestCase):
+    """The feed card: a hook under the title, the rest folded behind a button."""
+
+    HOOK = "Board after dinner in Vienna, wake up by the sea in Barcelona."
+
+    def _edition(self, hook=True, fold="phone", **story):
+        a, sb = NIGHT_TRAIN
+        headline = dict(sb["headline"])
+        if hook:
+            headline["hook"] = self.HOOK
+        else:
+            headline.pop("hook", None)
+        return edition.Edition("T", [edition.Section(
+            "travel", "Travel", [edition.Story(a, {**sb, "headline": headline}, **story)])],
+            fold=fold)
+
+    def test_the_hook_sits_under_the_title_and_the_dek_moves_into_the_fold(self):
+        html = edition.render(self._edition())
+        hook = html.index('<p class="hook">Board after dinner')
+        self.assertLess(html.index("<h3>Night train"), hook)
+        fold = html.index('<details class="story-fold" data-fold>')
+        self.assertLess(hook, fold)
+        self.assertLess(fold, html.index('<p class="dek fold-dek">'))
+        self.assertLess(fold, html.index('id="story-1-q1"'))
+        self.assertEqual(html.count('<p class="dek'), 1)  # the dek shows once, in the fold
+        self.assertIn(">Show details<", html)
+        self.assertIn(">Hide details<", html)
+
+    def test_without_a_hook_the_dek_leads_and_the_scenes_still_fold(self):
+        html = edition.render(self._edition(hook=False))
+        self.assertNotIn('<p class="hook">', html)
+        self.assertIn('<p class="dek dek--lead">From April 9', html)
+        self.assertLess(html.index('dek--lead'), html.index('<details class="story-fold"'))
+        self.assertNotIn("fold-dek\">", html)
+
+    def test_fold_phone_opens_on_wide_screens_only(self):
+        html = edition.render(self._edition())
+        self.assertIn("matchMedia('(min-width: 761px)')", html)
+        self.assertEqual(external_loads(html), [])
+        ids = re.findall(r'\bid="([^"]+)"', html)
+        self.assertEqual(len(ids), len(set(ids)), ids)
+
+    def test_fold_always_folds_everywhere(self):
+        html = edition.render(self._edition(fold="always"))
+        self.assertIn('<details class="story-fold" data-fold>', html)
+        self.assertNotIn("min-width: 761px", html)
+
+    def test_fold_never_shows_every_scene(self):
+        html = edition.render(self._edition(fold="never"))
+        self.assertNotIn("<details", html)
+        self.assertNotIn("data-fold", html.split("</style>", 1)[1])
+        self.assertIn('<p class="hook">', html)
+        self.assertIn('<p class="dek">From April 9', html)
+
+    def test_the_manifest_sets_the_fold_and_rejects_unknown_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("night-train.md", "night-train.storyboard.json"):
+                (Path(tmp) / name).write_text((EXAMPLES / name).read_text(encoding="utf-8"),
+                                              encoding="utf-8")
+            manifest = {"title": "T", "sections": [{"id": "travel", "title": "Travel",
+                        "stories": [{"article": "night-train.md",
+                                     "storyboard": "night-train.storyboard.json"}]}]}
+            path = Path(tmp) / "e.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(edition.load(path).fold, "phone")
+            path.write_text(json.dumps({**manifest, "fold": "never"}), encoding="utf-8")
+            self.assertEqual(edition.load(path).fold, "never")
+            path.write_text(json.dumps({**manifest, "fold": "sometimes"}), encoding="utf-8")
+            with self.assertRaises(edition.EditionError):
+                edition.load(path)
+
+    def test_the_showpiece_keeps_its_cover_number_above_the_fold(self):
+        sp = ShowpieceTests()
+        html = edition.render(sp._edition(showpiece=True))
+        fold = html.index('<details class="story-fold" data-fold>')
+        self.assertLess(html.index('id="story-1-q1"'), fold)
+        self.assertLess(fold, html.index('id="story-1-q2"'))
+        self.assertLess(fold, html.index('class="bottom-line"'))
+        self.assertEqual(html.count('class="bottom-line"'), 1)
+
+    def test_a_single_story_page_shows_the_hook_and_folds_nothing(self):
+        a, sb = NIGHT_TRAIN
+        html = render_page(sb, a)
+        self.assertIn('<p class="hook">Board after dinner', html)
+        self.assertIn('<p class="dek">From April 9', html)
+        self.assertNotIn("<details", html)
+
+    def test_the_hook_is_grounded_like_the_dek(self):
+        a, sb = NIGHT_TRAIN
+        bad = {**sb, "headline": {**sb["headline"], "hook": "Tickets from 39 euros."}}
+        errors = KIT.check(bad, a)
+        self.assertTrue(any("$.headline.hook" in e and "39" in e for e in errors), errors)
+
+    def test_a_hook_that_states_a_game_answer_fails(self):
+        a = article.load(EXAMPLES / "fallowfield-snow.md")
+        sb = storyboard.load(EXAMPLES / "fallowfield-snow.storyboard.json")
+        bad = {**sb, "headline": {**sb["headline"], "hook": "42 cm of snow in one day."}}
+        errors = KIT.check(bad, a)
+        self.assertTrue(any("$.headline.hook" in e and "game's answer" in e for e in errors),
+                        errors)
+
+    def test_a_hook_over_the_limit_fails_the_schema(self):
+        a, sb = NIGHT_TRAIN
+        bad = {**sb, "headline": {**sb["headline"], "hook": "x" * 81}}
+        errors = KIT.check(bad, a)
+        self.assertTrue(any("hook" in e for e in errors), errors)
+
+
+class TraditionalChineseLabelsTests(unittest.TestCase):
+    PATH = PACKAGE_DIR.parent / "labels" / "zh-Hant.json"
+
+    def test_it_loads_and_covers_every_label_and_template(self):
+        from template_rendering.labels import DEFAULTS, load_labels
+        load_labels(self.PATH)
+        data = json.loads(self.PATH.read_text(encoding="utf-8"))
+        self.assertEqual(set(DEFAULTS) - set(data), set())
+        for template_id in KIT.load_templates():
+            self.assertIn(f"template.{template_id}", data)
+
+    def test_an_edition_renders_with_it(self):
+        from template_rendering.labels import load_labels
+        a, sb = NIGHT_TRAIN
+        ed = edition.Edition("T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])])
+        html = edition.render(ed, labels=load_labels(self.PATH))
+        self.assertIn('lang="zh-Hant"', html)
+        self.assertIn(">看詳情<", html)
+
+
 if __name__ == "__main__":
     unittest.main()

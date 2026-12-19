@@ -522,6 +522,32 @@ a {
 
 
 
+/* --- the hook: the line that stops a scrolling reader --- */
+
+/* One short line under the headline, in ink and weight, on an accent
+   edge: the story's key point, before any detail. */
+.hook {
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.hook + .dek { margin-top: 12px; }
+
+/* With no hook, the dek is the one line under the headline: give it the
+   ink colour so it reads as the lead, not a caption. */
+.dek--lead { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .hook { font-size: 19px; padding-left: 12px; }
+}
+
 /* --- comparison --- */
 
 .cmp-head,
@@ -906,6 +932,7 @@ a {
   <header class="hero">
     <p class="kicker">World</p>
     <h1>Night train to link Vienna and Barcelona</h1>
+    <p class="hook">Board after dinner in Vienna, wake up by the sea in Barcelona.</p>
     <p class="dek">From April 9, a sleeper runs three nights a week: the first direct overnight link between the two cities since 2009.</p>
     <p class="byline">it&#39;s news sample desk · <span>2026-03-14</span></p>
   </header>

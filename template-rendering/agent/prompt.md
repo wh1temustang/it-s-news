@@ -188,8 +188,13 @@ before or after it. Its shape:
 8. **Fill each scene from the article.** Each `question` is phrased the way a
    reader would ask it, and becomes the scene's heading. Each `why` is one
    sentence on why this template fits; reviewers read it, readers don't.
-9. **Write the headline:** a plain `title`, a one-sentence `dek`, and the
-   closest `topic`. The dek is a complete sentence with a subject — never
+9. **Write the headline:** a plain `title`, a one-sentence `dek`, a short
+   `hook`, and the closest `topic`. The hook is the line that stops a
+   scrolling reader: the one most important fact or consequence, said
+   plainly and concretely, different from the title — on a phone the
+   story's card shows only the title and the hook until the reader taps.
+   [writing.md](writing.md) is how to word the hook, the dek and the list
+   rows; follow it. The dek is a complete sentence with a subject — never
    a fragment, and never a sentence that starts with a conjunction and
    leaves the subject in the headline. The headline names the topic in
    plain words — no
@@ -295,6 +300,9 @@ so do not ask it to.
 - The headline and dek carry no numbers — the numbers are in the scenes
   below.
 - The dek is a complete sentence with a subject — not a fragment.
+- The hook says one concrete thing, different from the title, in about two
+  phone lines; it is not a question, not clickbait, not playful on grave
+  news, and it states no game answer (writing.md).
 - Every comparison row gives each side its own content for that point; no
   cell merely restates a position from another row, and each side is named
   with their role.

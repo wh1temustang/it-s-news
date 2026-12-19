@@ -522,6 +522,32 @@ a {
 
 
 
+/* --- the hook: the line that stops a scrolling reader --- */
+
+/* One short line under the headline, in ink and weight, on an accent
+   edge: the story's key point, before any detail. */
+.hook {
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.hook + .dek { margin-top: 12px; }
+
+/* With no hook, the dek is the one line under the headline: give it the
+   ink colour so it reads as the lead, not a caption. */
+.dek--lead { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .hook { font-size: 19px; padding-left: 12px; }
+}
+
 /* --- breakdown --- */
 
 /* The total first, big, so the parts below read as shares of it. */
@@ -622,7 +648,7 @@ a {
   <header class="hero">
     <p class="kicker">Local</p>
     <h1>Fallowfield&#39;s summer festival, paid for three ways</h1>
-    <p class="dek">A $120,000 festival, paid for by the council, ticket buyers and sponsors.</p>
+    <p class="dek dek--lead">A $120,000 festival, paid for by the council, ticket buyers and sponsors.</p>
     <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
   </header>
 

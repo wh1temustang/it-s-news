@@ -522,6 +522,32 @@ a {
 
 
 
+/* --- the hook: the line that stops a scrolling reader --- */
+
+/* One short line under the headline, in ink and weight, on an accent
+   edge: the story's key point, before any detail. */
+.hook {
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.hook + .dek { margin-top: 12px; }
+
+/* With no hook, the dek is the one line under the headline: give it the
+   ink colour so it reads as the lead, not a caption. */
+.dek--lead { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .hook { font-size: 19px; padding-left: 12px; }
+}
+
 /* it's news: an edition, several stories on one page.
    Inlined after base.css, and only into editions. Tokens only, no raw
    colours, so dark mode keeps working. */
@@ -771,6 +797,110 @@ a {
     height: 92vh;
     max-height: none;
   }
+}
+
+/* --- a folded story: headline and hook first, details one tap away --- */
+
+.story-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-fold > summary::-webkit-details-marker { display: none; }
+
+/* A chevron that turns when the fold opens. */
+.story-fold > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+
+.story-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+
+.story-fold:not([open]) .fold-less,
+.story-fold[open] .fold-more { display: none; }
+
+.story-fold .fold-dek { margin-top: 18px; }
+
+/* --- on a phone: a feed of story cards, one idea in view at a time --- */
+
+/* A phone shows one column and a few lines at a time, so the page drops
+   what only decorates — scene numbers, template labels, cards inside
+   cards — and each story becomes one card: topic, headline, hook, and a
+   button for the rest. */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+
+  .masthead { padding-top: 28px; padding-bottom: 16px; }
+  .masthead::before { margin-bottom: 14px; max-width: 140px; }
+  .masthead h1 { font-size: 34px; }
+  .masthead .dek { margin-top: 10px; font-size: 16px; }
+  .masthead .byline { margin-top: 12px; }
+
+  .section-title { margin: 30px 0 12px; }
+
+  .story-card {
+    padding: 18px 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .story-card + .story-card { margin-top: 12px; }
+  .story-card + .story-card::before { display: none; }
+  .story-card .banner { margin: -18px -16px 14px; border-radius: 16px 16px 0 0; }
+
+  .story-card .hero { margin-bottom: 0; animation: none; }
+  .story-card .hero::after { display: none; }
+  .story-card .kicker { margin-bottom: 10px; padding: 3px 10px 3px 8px; font-size: 11px; }
+  .story-card .hero h3 { font-size: 22px; line-height: 1.22; }
+  .story-card .hook { margin-top: 10px; font-size: 18px; }
+  .story-card .dek { margin-top: 10px; font-size: 16px; }
+  .story-card .byline { margin-top: 10px; padding-top: 0; border-top: none; font-size: 12px; }
+  .story-card .story-thumb { flex-basis: 72px; width: 72px; height: 72px; }
+
+  .story-fold > summary { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
+
+  /* Scenes inside a card are sections of it, not cards of their own. */
+  .story-card .scene,
+  .story-card .bottom-line {
+    margin-top: 16px;
+    padding: 16px 0 0;
+    border: none;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .story-card .scene:hover { transform: none; box-shadow: none; }
+  .story-card .scene::before,
+  .story-card .scene::after,
+  .story-card .scene-kind { display: none; }
+  .story-card .scene h4 { margin-bottom: 12px; padding-right: 0; font-size: 18px; }
+
+  .story-card .bottom-line { padding: 16px 0 0; }
+  .story-card .bottom-line::before { display: none; }
+  .story-card .bottom-line h4 { margin-bottom: 6px; }
+  .story-card .bottom-line p { font-size: 18px; }
 }
 
 .edition-page > .colophon { padding-bottom: 64px; }
@@ -1397,10 +1527,13 @@ a {
   <header class="hero">
     <p class="kicker">World</p>
     <h3>Night train to link Vienna and Barcelona</h3>
-    <p class="dek">From April 9, a sleeper runs three nights a week: the first direct overnight link between the two cities since 2009.</p>
+    <p class="hook">Board after dinner in Vienna, wake up by the sea in Barcelona.</p>
     <p class="byline">it&#39;s news sample desk · <span>2026-03-14</span></p>
   </header>
 
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <p class="dek fold-dek">From April 9, a sleeper runs three nights a week: the first direct overnight link between the two cities since 2009.</p>
   <section class="scene scene--list" style="--i: 0" aria-labelledby="story-1-q1">
     <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
     <h4 id="story-1-q1">What&#39;s the trip like?</h4>
@@ -3211,6 +3344,7 @@ go(m ? Number(m[1]) - 1 : 0);
 &lt;/html&gt;
 " title="Night train to link Vienna and Barcelona" loading="lazy"></iframe>
 </figure>
+</details>
 </article>
 </section>
 <section class="edition-section" id="cities" aria-labelledby="cities-title">
@@ -3220,10 +3354,13 @@ go(m ? Number(m[1]) - 1 : 0);
   <header class="hero">
     <p class="kicker">Local</p>
     <h3>Port Ellery keeps its downtown bike lanes</h3>
-    <p class="dek">After an 18-month pilot, council voted 7-4 to make the lanes permanent, despite mixed results for local businesses.</p>
+    <p class="hook">Fewer people were hurt on the corridor, so the lanes stay.</p>
     <p class="byline">it&#39;s news sample desk · <span>2026-05-07</span></p>
   </header>
 
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <p class="dek fold-dek">After an 18-month pilot, council voted 7-4 to make the lanes permanent, despite mixed results for local businesses.</p>
   <section class="scene scene--list" style="--i: 0" aria-labelledby="story-2-q1">
     <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
     <h4 id="story-2-q1">What did council decide?</h4>
@@ -3324,6 +3461,7 @@ go(m ? Number(m[1]) - 1 : 0);
   </section>
 
 
+</details>
 </article>
 </section>
 </main>
@@ -3331,6 +3469,29 @@ go(m ? Number(m[1]) - 1 : 0);
   <p class="edition-footer">That&#39;s the whole edition. Both stories are fictional samples.</p>
   <p>Presented by <b>it's news</b>. Every figure and quote in these stories was checked against their articles.</p>
 </footer>
+<script>
+(function () {
+  var folds = document.querySelectorAll('.edition-page details[data-fold]');
+  if (!folds.length) return;
+  if (window.matchMedia && window.matchMedia('(min-width: 761px)').matches) {
+    Array.prototype.forEach.call(folds, function (d) { d.open = true; });
+  }
+  function openFor(hash) {
+    if (!hash || hash.length < 2) return;
+    var el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    var fold = el && el.closest ? el.closest('details[data-fold]') : null;
+    if (fold && !fold.open) {
+      fold.open = true;
+      el.scrollIntoView();
+    }
+  }
+  openFor(location.hash);
+  window.addEventListener('hashchange', function () { openFor(location.hash); });
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(folds, function (d) { d.open = true; });
+  });
+})();
+</script>
 </div>
 </body>
 </html>

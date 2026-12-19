@@ -32,8 +32,13 @@ a shortcut, not a replacement.
    the main question. No two scenes answer the same question.
 6. **Headline:** a plain `title` naming the topic — **no numbers** — a
    one-sentence `dek` (a complete sentence with a subject, never a
-   fragment, never restating the numbers), and the closest `topic`. The
-   numbers live in the scenes below.
+   fragment, never restating the numbers), a short `hook`, and the
+   closest `topic`. The numbers live in the scenes below. The **hook** is
+   what a phone reader sees under the title before tapping: one concrete
+   fact or consequence, about 12 words (about 20 Chinese characters),
+   never a question or clickbait, never a game answer. Word the hook, the
+   dek and the list rows by [writing.md](writing.md) — 2–3 key points,
+   one fact each.
 7. **`bottom_line`:** exactly one researched follow-up question, in the
    article's language, question text only (no prefix). Sharp and specific:
    what happens next and when, what it means for the reader, the mechanism

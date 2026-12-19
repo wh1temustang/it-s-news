@@ -15,6 +15,7 @@ Its package holds:
 and beside the package, in a clone of the repository:
 
     agent/prompt.md, agent/catalog.md   what the agent reads before it writes a storyboard
+    agent/writing.md                    optional: how to word it (hooks, headlines, key points)
 
 A kit adds three hooks of its own: `labels`, its Labels class with the
 words its templates add (labels.py); `prepare`, which turns a scene's
@@ -227,6 +228,7 @@ class Kit:
 
         return env.get_template("edition.html.j2").render(
             edition=edition,
+            fold=edition.fold,
             sections=sections,
             showpiece=any(s.showpiece for s in edition.stories),
             css=self.stylesheet(templates, [s.storyboard for s in edition.stories], "edition.css"),
@@ -245,6 +247,11 @@ class Kit:
         parts = [
             (self.agent_dir / "prompt.md").read_text(encoding="utf-8").strip(),
             (self.agent_dir / "catalog.md").read_text(encoding="utf-8").strip(),
+        ]
+        writing = self.agent_dir / "writing.md"
+        if writing.is_file():
+            parts.append(writing.read_text(encoding="utf-8").strip())
+        parts += [
             "# Schemas\n\nThe storyboard:\n\n```json\n"
             + json.dumps(self.storyboard_schema(), indent=2, ensure_ascii=False)
             + "\n```",

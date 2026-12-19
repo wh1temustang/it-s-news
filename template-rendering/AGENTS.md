@@ -7,8 +7,8 @@ commands below from this folder.
 
 When asked to present, storyboard or render a news article (`.md`):
 
-1. Read [agent/prompt.md](agent/prompt.md) and [agent/catalog.md](agent/catalog.md)
-   in full, then the schema of each template you're considering
+1. Read [agent/prompt.md](agent/prompt.md), [agent/catalog.md](agent/catalog.md)
+   and [agent/writing.md](agent/writing.md) in full, then the schema of each template you're considering
    (`template_rendering/templates/<id>/schema.json`). Don't work from memory.
 2. Read the whole article.
 3. Write the storyboard as `<article>.storyboard.json` next to the article,
@@ -32,7 +32,16 @@ different items: a timeline, chart, list or game draws on its own
 article only. Group items only when they are facets of the same event —
 one story developing, not several stories sharing a section. It checks every
 storyboard again and writes `output/<manifest>.html`. For a page in another
-language, pass `--labels <file.json>` (see `template_rendering/labels.py`).
+language, pass `--labels <file.json>` (see `template_rendering/labels.py`);
+`labels/zh-Hant.json` is a ready Traditional Chinese file.
+
+On a phone, an edition is a feed of story cards: each shows its topic,
+title and hook, and folds the dek and scenes behind a button. The manifest's
+`fold` sets this: `"phone"` (the default) folds on narrow screens only,
+`"always"` everywhere, `"never"` not at all. The showpiece keeps its
+cover number (its hero scene) above the fold.
+Give every story a `hook` (see [agent/writing.md](agent/writing.md));
+without one, the dek takes its place.
 
 ### Which stories get an animation
 
