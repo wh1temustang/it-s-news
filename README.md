@@ -11,6 +11,22 @@ timelines, charts and games behind each tap.
   <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story rendered as a card in a phone-sized news feed on the right, with its headline and a bold hook line.">
 </p>
 
+## Start in one step: give your agent the link
+
+Today's AI agents can read a GitHub repo themselves, so there's nothing to
+install. Paste this link into the chat with what you want:
+
+```text
+https://github.com/wh1temustang/it-s-news
+Use this to turn today's top stories into a news page.
+```
+
+Or just say it: *"Find the it's news repo by wh1temustang on GitHub and
+use it to present this article."* The agent reads the repo, follows its
+rules and hands back the page. Any agent that can open a link or search
+GitHub can do this, Claude and Muse included. For today's news, the
+agent finds the stories; it's news turns them into the page.
+
 ## What makes it different
 
 ### 1. Well-tested preferences, built in
@@ -80,9 +96,10 @@ time.
   repo to "present this article".
 - **As a skill:** install it once and the agent knows the whole workflow
   (see [below](#install-as-an-agent-skill)).
-- **No setup at all:** paste this repo's link into Muse and ask for a daily
-  news brief. Muse gathers the news and it's news renders it (the kit
-  itself doesn't search for news).
+- **No setup at all:** give an agent the repo's link, or ask it to find
+  the repo on GitHub ([above](#start-in-one-step-give-your-agent-the-link)).
+  For a daily brief, the agent gathers the news and it's news renders it;
+  the kit itself doesn't search for news.
 
 Before each edition, an agent may sync its clone to main, so every page
 renders with the latest templates and rules. Skip the sync if you
