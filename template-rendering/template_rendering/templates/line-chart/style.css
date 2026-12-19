@@ -41,6 +41,8 @@
   .lc-line { stroke-width: 6; }
   .lc-label { font-size: 24px; }
   .lc-tick { font-size: 21px; }
+  /* At this size some x labels would touch; visuals.py marks which. */
+  .lc-tick--wide { display: none; }
 }
 
 @keyframes lc-draw {

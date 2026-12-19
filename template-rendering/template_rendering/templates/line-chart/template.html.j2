@@ -19,7 +19,7 @@
     {% endif %}
     {% endfor %}
     {% for tick in data.ticks %}
-    <text class="lc-tick" x="{{ tick.x }}" y="{{ data.h - 10 }}" text-anchor="{{ tick.anchor }}">{{ tick.text }}</text>
+    <text class="lc-tick{% if not tick.phone %} lc-tick--wide{% endif %}" x="{{ tick.x }}" y="{{ data.h - 10 }}" text-anchor="{{ tick.anchor }}">{{ tick.text }}</text>
     {% endfor %}
   </svg>
 </figure>
