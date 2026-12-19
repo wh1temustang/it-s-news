@@ -250,6 +250,110 @@
   }
 }
 
+/* --- a folded story: headline and hook first, details one tap away --- */
+
+.story-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-fold > summary::-webkit-details-marker { display: none; }
+
+/* A chevron that turns when the fold opens. */
+.story-fold > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+
+.story-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+
+.story-fold:not([open]) .fold-less,
+.story-fold[open] .fold-more { display: none; }
+
+.story-fold .fold-dek { margin-top: 18px; }
+
+/* --- on a phone: a feed of story cards, one idea in view at a time --- */
+
+/* A phone shows one column and a few lines at a time, so the page drops
+   what only decorates — scene numbers, template labels, cards inside
+   cards — and each story becomes one card: topic, headline, hook, and a
+   button for the rest. */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+
+  .masthead { padding-top: 28px; padding-bottom: 16px; }
+  .masthead::before { margin-bottom: 14px; max-width: 140px; }
+  .masthead h1 { font-size: 34px; }
+  .masthead .dek { margin-top: 10px; font-size: 16px; }
+  .masthead .byline { margin-top: 12px; }
+
+  .section-title { margin: 30px 0 12px; }
+
+  .story-card {
+    padding: 18px 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .story-card + .story-card { margin-top: 12px; }
+  .story-card + .story-card::before { display: none; }
+  .story-card .banner { margin: -18px -16px 14px; border-radius: 16px 16px 0 0; }
+
+  .story-card .hero { margin-bottom: 0; animation: none; }
+  .story-card .hero::after { display: none; }
+  .story-card .kicker { margin-bottom: 10px; padding: 3px 10px 3px 8px; font-size: 11px; }
+  .story-card .hero h3 { font-size: 22px; line-height: 1.22; }
+  .story-card .hook { margin-top: 10px; font-size: 18px; }
+  .story-card .dek { margin-top: 10px; font-size: 16px; }
+  .story-card .byline { margin-top: 10px; padding-top: 0; border-top: none; font-size: 12px; }
+  .story-card .story-thumb { flex-basis: 72px; width: 72px; height: 72px; }
+
+  .story-fold > summary { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
+
+  /* Scenes inside a card are sections of it, not cards of their own. */
+  .story-card .scene,
+  .story-card .bottom-line {
+    margin-top: 16px;
+    padding: 16px 0 0;
+    border: none;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .story-card .scene:hover { transform: none; box-shadow: none; }
+  .story-card .scene::before,
+  .story-card .scene::after,
+  .story-card .scene-kind { display: none; }
+  .story-card .scene h4 { margin-bottom: 12px; padding-right: 0; font-size: 18px; }
+
+  .story-card .bottom-line { padding: 16px 0 0; }
+  .story-card .bottom-line::before { display: none; }
+  .story-card .bottom-line h4 { margin-bottom: 6px; }
+  .story-card .bottom-line p { font-size: 18px; }
+}
+
 .edition-page > .colophon { padding-bottom: 64px; }
 
 .edition-footer {

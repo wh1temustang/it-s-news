@@ -49,13 +49,31 @@
   {% if story.fictional %}
   <p class="banner" role="note">{{ t("fictional") }}</p>
   {% endif %}
-{{ parts.hero(story, 3) }}
-{{ parts.scenes(story, 4) }}
+{% set folded = fold != "never" %}
+{# A folded story shows its hook (or its dek) and keeps the rest one tap
+   away, like a post in a feed. With a hook, the dek moves into the fold.
+   The showpiece keeps its cover number, its first scene, above the fold. #}
+{% set above = 1 if folded and story.showpiece else 0 %}
+{{ parts.hero(story, 3, dek=not (folded and story.headline.get("hook"))) }}
+{% if above %}
+{{ parts.scenes(story, 4, last=above) }}
+{% endif %}
+{% if folded %}
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">{{ t("details.open") }}</span><span class="fold-less">{{ t("details.close") }}</span></summary>
+  {% if story.headline.get("hook") %}
+  <p class="dek fold-dek">{{ story.headline.dek }}</p>
+  {% endif %}
+{% endif %}
+{{ parts.scenes(story, 4, first=above) }}
 {% if story.animated %}
 <figure class="animated-embed">
   <figcaption>{{ t("animated") }}</figcaption>
   <iframe srcdoc="{{ story.animated }}" title="{{ story.headline.title }}" loading="lazy"></iframe>
 </figure>
+{% endif %}
+{% if folded %}
+</details>
 {% endif %}
 {% if story.extra %}
 {{ story.extra }}
@@ -71,6 +89,37 @@
   {% endif %}
   <p>{{ t("presented_by", brand=brand) }} {{ t("checked_edition") }}</p>
 </footer>
+{% if fold != "never" %}
+{# Folded stories: closed in the markup, so a phone opens on a short feed
+   of hooks. With fold "phone", a wide screen opens them all, as there is
+   room to read. A link to a story or scene, and printing, open the folds
+   they need. No network calls. #}
+<script>
+(function () {
+  var folds = document.querySelectorAll('.edition-page details[data-fold]');
+  if (!folds.length) return;
+  {% if fold == "phone" %}
+  if (window.matchMedia && window.matchMedia('(min-width: 761px)').matches) {
+    Array.prototype.forEach.call(folds, function (d) { d.open = true; });
+  }
+  {% endif %}
+  function openFor(hash) {
+    if (!hash || hash.length < 2) return;
+    var el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    var fold = el && el.closest ? el.closest('details[data-fold]') : null;
+    if (fold && !fold.open) {
+      fold.open = true;
+      el.scrollIntoView();
+    }
+  }
+  openFor(location.hash);
+  window.addEventListener('hashchange', function () { openFor(location.hash); });
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(folds, function (d) { d.open = true; });
+  });
+})();
+</script>
+{% endif %}
 </div>
 {% if foot %}
 {{ foot }}

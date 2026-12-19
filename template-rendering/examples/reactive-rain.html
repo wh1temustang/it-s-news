@@ -521,6 +521,32 @@ a {
 }
 
 
+
+/* --- the hook: the line that stops a scrolling reader --- */
+
+/* One short line under the headline, in ink and weight, on an accent
+   edge: the story's key point, before any detail. */
+.hook {
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.hook + .dek { margin-top: 12px; }
+
+/* With no hook, the dek is the one line under the headline: give it the
+   ink colour so it reads as the lead, not a caption. */
+.dek--lead { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .hook { font-size: 19px; padding-left: 12px; }
+}
 /* --- reactive ---
    Scenes the reader touches: scratch a foil, wipe across a
    before-and-after pair, or press and hold to fill a value up.
@@ -740,7 +766,7 @@ a {
   <header class="hero">
     <p class="kicker">Local</p>
     <h1>Willow Creek&#39;s wettest day in 40 years</h1>
-    <p class="dek">84 mm in a single day — the most since the gauge started measuring in 1986.</p>
+    <p class="dek dek--lead">84 mm in a single day — the most since the gauge started measuring in 1986.</p>
     <p class="byline">Willow Creek Gazette (fictional) · <span>November 12, 2026</span></p>
   </header>
 

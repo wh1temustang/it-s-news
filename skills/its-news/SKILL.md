@@ -37,8 +37,10 @@ drawing code live in `template-rendering/`.
 
 ## Workflow
 
-1. Read `template-rendering/agent/prompt.md` and
-   `template-rendering/agent/catalog.md` in full. Do not work from
+1. Read `template-rendering/agent/prompt.md`,
+   `template-rendering/agent/catalog.md` and
+   `template-rendering/agent/writing.md` (how to word hooks, headlines
+   and key points) in full. Do not work from
    memory — the prompt is the contract, the catalog is the template
    table. Read the schema of each template you consider
    (`template_rendering/templates/<id>/schema.json`).

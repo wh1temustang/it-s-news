@@ -48,9 +48,15 @@ An edition is templates by default. One deep story may also carry an
   anything else, and the agent fixes its storyboard until it passes.
 - **One file, no network.** Each page is a single self-contained HTML file,
   in light and dark themes.
+- **Made for phones.** On a phone, an edition reads like a feed: each
+  story is one card with its headline and a **hook**, the one line that
+  says why it matters, and the details open with a tap. The
+  [writing guide](template-rendering/agent/writing.md) teaches the AI how
+  to write hooks, headlines and key points, in English or 繁體中文.
 - **Any language.** The words the page adds itself — headings, labels,
   credits — live in a labels file. Swap it for another language's file and
-  the same story renders in that language.
+  the same story renders in that language. A ready Traditional Chinese
+  file is in [template-rendering/labels/](template-rendering/labels/zh-Hant.json).
 
 ## Render it yourself
 

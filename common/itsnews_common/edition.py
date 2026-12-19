@@ -17,6 +17,10 @@ From the command line, an edition is a JSON manifest (edition.schema.json):
       ]
     }
 
+`fold` says whether each story shows only its headline and hook until the
+reader taps, like a post in a feed: "phone" (the default) on narrow screens,
+"always", or "never".
+
 A story may also name an `animated` page: a self-contained animated
 explainer built for the same article (see the animated-explainer approach).
 The edition keeps the story's template scenes as the skimmable version and
@@ -95,6 +99,11 @@ class Edition:
     dek: str = ""
     date: str = ""
     footer: str = ""
+    # How a kit's edition folds each story behind its hook: "phone" (the
+    # default) folds on narrow screens only, "always" folds everywhere,
+    # "never" shows every scene. Kits whose edition template has no fold
+    # ignore it.
+    fold: str = "phone"
 
     @property
     def stories(self) -> list[Story]:
@@ -192,7 +201,7 @@ def load(path: str | Path) -> Edition:
     if errors:
         raise EditionError(errors)
     return Edition(data["title"], sections, data.get("dek", ""), data.get("date", ""),
-                   data.get("footer", ""))
+                   data.get("footer", ""), data.get("fold", "phone"))
 
 
 def check(edition: Edition,

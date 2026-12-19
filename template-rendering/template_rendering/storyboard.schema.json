@@ -23,6 +23,12 @@
           "maxLength": 160,
           "description": "One sentence under the headline: what happened, and why a reader should care."
         },
+        "hook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Optional but recommended: the story's hook, one short line that stops a scrolling reader — the single most important fact or consequence, said plainly (see agent/writing.md). Shown large on the story's card in an edition; on a phone the scenes stay folded under it until the reader taps. Without it, the dek takes its place."
+        },
         "topic": {
           "type": "string",
           "enum": ["world", "politics", "business", "science", "tech", "climate", "health", "local", "culture", "sports"],

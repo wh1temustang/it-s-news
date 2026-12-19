@@ -130,7 +130,9 @@ def check(storyboard: dict, article: Article, templates: dict) -> list[str]:
 
     headline = storyboard.get("headline")
     if isinstance(headline, dict):
-        for key in ("title", "dek"):
+        # `hook` is optional: a kit whose schema allows it shows it on the
+        # story's card, so its numbers are grounded like the dek's.
+        for key in ("title", "dek", "hook"):
             text(headline.get(key), f"$.headline.{key}")
     text(storyboard.get("bottom_line"), "$.bottom_line")
 

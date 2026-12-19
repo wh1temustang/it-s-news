@@ -27,6 +27,11 @@
       "maxLength": 200,
       "description": "Optional: a closing line at the end of the page."
     },
+    "fold": {
+      "type": "string",
+      "enum": ["phone", "always", "never"],
+      "description": "Optional: whether each story shows only its headline and hook until the reader taps, like a post in a feed. \"phone\" (the default) folds on narrow screens and opens everything on wide ones; \"always\" folds everywhere; \"never\" shows every scene. The showpiece keeps its cover number above the fold."
+    },
     "sections": {
       "type": "array",
       "minItems": 1,
