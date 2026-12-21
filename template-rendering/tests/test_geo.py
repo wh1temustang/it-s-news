@@ -56,7 +56,13 @@ class DrawTests(unittest.TestCase):
         self.assertLess(len(drawn["land"]) + len(drawn["borders"]), 60_000)
 
     def test_open_ocean_has_no_land(self):
-        self.assertEqual(geo.draw([(-40.0, -130.0)], "city")["land"], "")
+        place = [(-40.0, -130.0)]
+        view = geo.fit(place, "city")
+        self.assertEqual(geo._draw_view(view, place, "city")["land"], "")
+
+    def test_open_ocean_widens_until_something_shows(self):
+        drawn = geo.draw([(-40.0, -130.0)], "city")
+        self.assertTrue(drawn["land"] or drawn["borders"] or drawn["labels"])
 
     def test_scale_bar_is_a_round_distance(self):
         scale = geo.draw([VIENNA, BARCELONA])["scale"]
@@ -72,6 +78,33 @@ class DrawTests(unittest.TestCase):
         line = [(-5, 5), (5, 5), (15, 5), (15, 8), (5, 8)]
         runs = geo._clip_line(line, 0, 0, 10, 10)
         self.assertEqual(runs, [[(0, 5), (5, 5), (10, 5)], [(10, 8), (5, 8)]])
+
+
+class BlankFrameTests(unittest.TestCase):
+    # Two places in the BC Rockies, 40 km apart: at a regional zoom the
+    # frame is all land, with no coast, border or name to place it.
+    QUARTZ_CREEK, GOLDEN = (51.35, -117.53), (51.30, -116.97)
+
+    def test_an_inland_frame_widens_until_something_shows(self):
+        tight = geo.fit([self.QUARTZ_CREEK, self.GOLDEN], "region")
+        drawn = geo.draw([self.QUARTZ_CREEK, self.GOLDEN], "region")
+        self.assertTrue(drawn["borders"] or drawn["labels"])
+        self.assertNotIn("coast", drawn)
+        # The scale bar reflects the wider frame.
+        self.assertNotEqual(drawn["scale"], geo._scale_bar(tight))
+        for pin in drawn["pins"]:
+            self.assertTrue(5 < pin["left"] < 95, pin)
+            self.assertTrue(5 < pin["top"] < 95, pin)
+
+    def test_a_frame_with_a_coast_is_left_as_it_is(self):
+        tight = geo.fit([VIENNA, BARCELONA])
+        self.assertEqual(geo.draw([VIENNA, BARCELONA])["scale"], geo._scale_bar(tight))
+
+    def test_widening_stops_at_the_continent_span(self):
+        view = geo.fit([self.QUARTZ_CREEK], "city")
+        while 2 * view.half_h * geo.WIDEN_STEP <= geo.MAX_WIDEN_SPAN:
+            view = geo._widen(view, geo.WIDEN_STEP)
+        self.assertLessEqual(2 * view.half_h, geo.MAX_WIDEN_SPAN)
 
 
 class LabelTests(unittest.TestCase):

@@ -8,6 +8,10 @@ coastline it shows. Reference names — countries and seas from
 data/labels.json, in English and Traditional Chinese — are laid out as HTML
 labels over the map, so a reader can always tell where the pin sits.
 
+A frame that would show nothing a reader can place (no coastline, no
+border and no name, as inland at a tight zoom) is widened step by step
+until one shows, so a map never comes out as a blank box.
+
 Known limit: views that cross the antimeridian (180°) are not supported.
 """
 from __future__ import annotations
@@ -343,14 +347,47 @@ def _scale_bar(view: View) -> dict:
     return {"pct": round(km / km_per_px / WIDTH * 100, 2), "label": label}
 
 
+# A blank frame is widened by this factor each step, never past the
+# continent span: by then the view holds a coast, a border or a name.
+WIDEN_STEP = 2.0
+MAX_WIDEN_SPAN = MIN_SPAN["continent"]
+
+
+def _widen(view: View, factor: float) -> View:
+    """The same view, centred on the same point, `factor` times as wide."""
+    return View(lng0=view.lng0, lat0=view.lat0, k=view.k,
+                half_w=view.half_w * factor, half_h=view.half_h * factor,
+                height=view.height)
+
+
 def draw(places: list[tuple[float, float]], scope: str | None = None) -> dict:
     """Everything the map template needs: size, land, borders, pins, scale.
 
     Pins and the scale bar are positioned in percent of the map so the page
     can draw them as HTML at a fixed, readable size on any screen; the SVG
     underneath scales freely.
+
+    When the frame shows nothing a reader can place — no coastline inside
+    it, no border and no name — it is widened until something shows, so an
+    inland story never gets a blank box with pins on it.
     """
     view = fit(places, scope)
+    drawn = _draw_view(view, places, scope)
+    while (scope != "world" and not _recognisable(drawn)
+           and 2 * view.half_h * WIDEN_STEP <= MAX_WIDEN_SPAN):
+        view = _widen(view, WIDEN_STEP)
+        drawn = _draw_view(view, places, scope)
+    del drawn["coast"]
+    return drawn
+
+
+def _recognisable(drawn: dict) -> bool:
+    """Whether the map shows a coastline, a border or a name."""
+    return bool(drawn["coast"] or drawn["borders"] or drawn["labels"])
+
+
+def _draw_view(view: View, places: list[tuple[float, float]],
+               scope: str | None) -> dict:
     margin = 8
     rect = (-margin, -margin, WIDTH + margin, view.height + margin)
     west, south, east, north = view.bounds()
@@ -362,9 +399,15 @@ def draw(places: list[tuple[float, float]], scope: str | None = None) -> dict:
 
     land_rings, border_lines = _world()
     land = []
+    coast = False
     for bbox, ring in land_rings:
         if _overlaps(bbox, bounds):
-            clipped = _clip_polygon([view.project(*p) for p in ring], *rect)
+            projected = [view.project(*p) for p in ring]
+            # A coastline shows when any point of the ring falls inside the
+            # map itself; a ring that only covers the frame is all land.
+            coast = coast or any(0 < x < WIDTH and 0 < y < view.height
+                                 for x, y in projected)
+            clipped = _clip_polygon(projected, *rect)
             land.append(_path(clipped, close=True))
     borders = []
     for bbox, line in border_lines:
@@ -386,6 +429,7 @@ def draw(places: list[tuple[float, float]], scope: str | None = None) -> dict:
         "width": WIDTH,
         "height": view.height,
         "land": "".join(land),
+        "coast": coast,
         "borders": "".join(borders),
         "pins": pins,
         "labels": _label_spots(view, pins),
