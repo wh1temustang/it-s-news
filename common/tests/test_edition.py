@@ -141,6 +141,28 @@ class ThumbnailTests(unittest.TestCase):
             self.assertTrue(ed.stories[0].image.startswith("data:image/png;base64,"))
             self.assertEqual(edition.check(ed, no_story_problems), [])
 
+    def test_the_manifest_loads_a_reel_photo_and_its_credit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json",
+                                            "photo": "ferry.jpg",
+                                            "photo_credit": "AP Photo/Jane Doe"},
+                                      image=self.PNG)
+            story = edition.load(path).stories[0]
+            self.assertTrue(story.photo.startswith("data:image/png;base64,"))
+            self.assertEqual(story.photo_credit, "AP Photo/Jane Doe")
+            self.assertEqual(story.image, "")
+
+    def test_a_photo_that_is_not_an_image_is_a_load_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write_edition(tmp, {"article": "ferry.md",
+                                            "storyboard": "ferry.storyboard.json",
+                                            "photo": "ferry.jpg"},
+                                      image=b"not an image at all")
+            with self.assertRaises(edition.EditionError) as caught:
+                edition.load(path)
+            self.assertIn("Name a photo file", caught.exception.errors[0])
+
     def test_a_missing_thumbnail_is_a_load_error(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.write_edition(tmp, {"article": "ferry.md",

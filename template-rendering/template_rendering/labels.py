@@ -30,6 +30,23 @@ DEFAULTS: dict[str, str] = {
     # An edition story's fold: the button that shows or hides its scenes.
     "details.open": "Show details",
     "details.close": "Hide details",
+    # An edition with "layout": "book": the paper's name for screen readers,
+    # its index, its buttons, its page count ({n} and {total} are filled in
+    # as the reader turns), the page number in a page's running head, the
+    # story count on the front page, the pointer from the front-page lead
+    # to its page, the hint on the front page and the last page's word.
+    "book.name": "newspaper",
+    "book.contents": "Contents",
+    "book.prev": "Previous page",
+    "book.next": "Next page",
+    "book.page": "Page {n} of {total}",
+    "book.folio": "Page {n}",
+    "book.stories": "{n} stories",
+    "book.see": "See page {n}",
+    # Under a book's reel, when the manifest credits the photo.
+    "photo_credit": "Photo: {source}",
+    "book.hint": "Swipe, tap a page corner or use the arrow keys to turn the page.",
+    "book.end": "The end",
     "timeline.now": "Now",
     "timeline.next": "Ahead",
     "comparison.vs": "vs",

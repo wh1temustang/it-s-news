@@ -9,8 +9,13 @@ small square and saves it as a JPEG next to the manifest. The manifest
 names the file in the story's "image" field; the renderer embeds it as
 a base64 data URI, so the finished page stays self-contained.
 
+With --wide it keeps the picture's shape instead and saves it about 720
+pixels wide, for the manifest's "photo": the book layout films it as the
+short black-and-white reel under the headline.
+
 Usage:
     python3 tools/fetch_thumbnail.py <article-url> <out.jpg> [--size 224]
+    python3 tools/fetch_thumbnail.py <article-url> <photo.jpg> --wide [720]
 
 Exit code is non-zero with a plain message on stderr when the image
 cannot be fetched — the story then renders with no thumbnail, never a
@@ -34,6 +39,8 @@ except ImportError:  # pragma: no cover - import-time guard
 
 SIZE = 224              # square side, px (112px shown at 2x for retina)
 QUALITY = 78            # JPEG quality: keeps a 224px photo under ~25KB
+WIDE = 720              # --wide: width of a reel photo, px
+WIDE_QUALITY = 70       # keeps a 720px photo around 50KB
 TIMEOUT = 20            # seconds per request
 MAX_BYTES = 8 * 1024 * 1024  # refuse absurd downloads
 USER_AGENT = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -92,12 +99,39 @@ def square_jpeg(data: bytes, size: int = SIZE) -> bytes:
     return out.getvalue()
 
 
+def wide_jpeg(data: bytes, width: int = WIDE) -> bytes:
+    """Keep the picture's shape, at most `width` wide, encode as JPEG.
+
+    Very tall pictures are cut to 4:3 around their middle: the reel is a
+    wide strip and would only show the middle anyway.
+    """
+    if Image is None:
+        raise RuntimeError("Pillow is not installed: pip install pillow")
+    if len(data) > MAX_BYTES:
+        raise ValueError(f"image is {len(data)} bytes, over the {MAX_BYTES} cap")
+    image = Image.open(io.BytesIO(data)).convert("RGB")
+    w, h = image.size
+    if h * 4 > w * 3:
+        keep = w * 3 // 4
+        top = (h - keep) // 2
+        image = image.crop((0, top, w, top + keep))
+        h = keep
+    if w > width:
+        image = image.resize((width, round(h * width / w)), Image.LANCZOS)
+    out = io.BytesIO()
+    image.save(out, "JPEG", quality=WIDE_QUALITY, optimize=True, progressive=True)
+    return out.getvalue()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("url", help="the source article's URL")
     parser.add_argument("out", type=Path, help="where to write the JPEG")
     parser.add_argument("--size", type=int, default=SIZE,
                         help=f"square side in px (default {SIZE})")
+    parser.add_argument("--wide", type=int, nargs="?", const=WIDE, default=None,
+                        metavar="WIDTH",
+                        help=f"keep the shape, this wide (default {WIDE}): a reel photo")
     args = parser.parse_args(argv)
     try:
         html = fetch(args.url).decode("utf-8", "replace")
@@ -105,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
         if image_url is None:
             raise ValueError("no og:image or twitter:image on the page")
         data = fetch(image_url)
-        thumb = square_jpeg(data, args.size)
+        thumb = wide_jpeg(data, args.wide) if args.wide else square_jpeg(data, args.size)
     except (ValueError, RuntimeError) as exc:
         print(f"fetch_thumbnail: {args.url}: {exc}", file=sys.stderr)
         return 1

@@ -34,6 +34,12 @@ the page.
   fact is worth guessing; at most one of either per page, and never for
   grave news. The example edition does this:
   the night train story is told both ways.
+- **A book:** set `"layout": "book"` and the same edition becomes an old
+  broadsheet to turn page by page — a front page with the nameplate, the
+  lead and the index, one story a page set in columns, turned by swipe,
+  page corner, button or arrow key — on aged newsprint, with film grain
+  over the figures and every scene still drawn by its template. See
+  [examples/book-edition.html](examples/book-edition.html).
 - **Any language:** the page's own words (labels, credits, the footer) come
   in English and can be replaced with a labels file.
 
@@ -64,6 +70,9 @@ python -m template_rendering render my-article.md my-article.storyboard.json
 # Put several checked stories on one page
 python -m template_rendering edition examples/edition.json
 open output/edition.html
+
+# ...or bind it as a book to flip through
+python -m template_rendering edition examples/edition.json --layout book
 
 # Run the tests
 python -m unittest discover -s tests -v

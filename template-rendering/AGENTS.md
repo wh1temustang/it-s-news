@@ -43,6 +43,36 @@ cover number (its hero scene) above the fold.
 Give every story a `hook` (see [agent/writing.md](agent/writing.md));
 without one, the dek takes its place.
 
+### The book layout
+
+`"layout": "book"` in the manifest (or `--layout book` on the edition
+command, which overrides the manifest) binds the same edition as an old
+broadsheet the reader turns page by page: a front page with the
+nameplate, the first story as the lead and the index, one story a page
+under a running head with its scenes set two to a row, and a back page
+with the colophon. On a wide screen it opens as a spread, the index on
+the left-hand page. A scene further down a page holds its motion until
+the reader scrolls to it. Pages turn by swipe (touch or pen), by
+a page's folded corner, by the buttons under the book or by the arrow
+keys; a link to a story, section or scene opens its page. With reduced
+motion the page changes at once, without the turn.
+
+Nothing about the stories changes. The page renders as the usual
+edition, then `templates/book.js` rebinds it in the browser (styles in
+`templates/book.css`, words through the `book.*` labels), so a reader
+without JavaScript, a search engine and a printer all get every story.
+A book shows each story's folded scenes open — a page already holds one
+story, which is what the fold was for. `examples/book-edition.json` is
+a sample; its page is committed beside it, like the other examples.
+
+Under each headline a book shows a reel: a few seconds of flickering
+black-and-white film. It films the story's own photo — the manifest's
+`"photo"`, about 720 pixels wide, credited with `"photo_credit"` (shown
+as "Photo: …") — as a wide shot and two cuts to closer shots; with no
+photo it uses the thumbnail, and with no picture at all it closes in on
+the land from the story's own map. A story with neither gets no reel:
+never a stock or drawn stand-in, which would say nothing about the news.
+
 ### Which stories get an animation
 
 By default an edition is templates throughout. One story may also carry an
@@ -104,7 +134,8 @@ storyboards.
   renderer or an example, render them again with
   `.venv/bin/python -m template_rendering render examples/<name>.md examples/<name>.storyboard.json -o examples/<name>.html`,
   and the example edition with
-  `.venv/bin/python -m template_rendering edition examples/edition.json -o examples/edition.html`.
+  `.venv/bin/python -m template_rendering edition examples/edition.json -o examples/edition.html`
+  (and the same for `english-edition.json` and `book-edition.json`).
   A test fails while they're stale.
 - Rendering must stay deterministic: no timestamps, randomness or network
   access in `template_rendering/` or `../common/`.

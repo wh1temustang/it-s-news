@@ -15,6 +15,9 @@
 {% endif %}
 <style>
 {{ css }}
+{% if layout == "book" %}
+{% include "book.css" %}
+{% endif %}
 </style>
 {% if head %}
 {{ head }}
@@ -23,7 +26,11 @@
 </head>
 <body>
 {% endif %}
-<div class="edition-page" lang="{{ t.lang }}">
+{# A book: the same edition, which book.js rebinds as a newspaper to
+   turn page by page. Its words come from the labels, through these
+   attributes. #}
+<div class="edition-page{% if layout == "book" %} edition-page--book{% endif %}" lang="{{ t.lang }}"
+  {%- if layout == "book" %} data-book data-label-name="{{ t("book.name") }}" data-label-contents="{{ t("book.contents") }}" data-label-prev="{{ t("book.prev") }}" data-label-next="{{ t("book.next") }}" data-label-page="{{ t("book.page") }}" data-label-folio="{{ t("book.folio") }}" data-label-stories="{{ t("book.stories") }}" data-label-see="{{ t("book.see") }}" data-label-hint="{{ t("book.hint") }}" data-label-end="{{ t("book.end") }}"{% endif %}>
 <header class="masthead">
   <h1>{{ edition.title }}</h1>
   {% if edition.dek %}
@@ -118,6 +125,11 @@
     Array.prototype.forEach.call(folds, function (d) { d.open = true; });
   });
 })();
+</script>
+{% endif %}
+{% if layout == "book" %}
+<script>
+{% include "book.js" %}
 </script>
 {% endif %}
 </div>

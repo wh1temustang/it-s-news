@@ -250,6 +250,22 @@ a {
   letter-spacing: 0.01em;
 }
 
+/* The headline block arrives line by line: topic, headline, hook, dek,
+   byline, each floating up out of a soft blur after the one before. */
+.hero :is(.kicker, h1, h3, .hook, .dek, .byline) {
+  animation: float-line 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero :is(h1, h3) { animation-delay: 0.12s; }
+.hero .hook { animation-delay: 0.32s; }
+.hero .dek { animation-delay: 0.5s; }
+.hero .byline { animation-delay: 0.66s; }
+
+@keyframes float-line {
+  from { opacity: 0; filter: blur(4px); transform: translateY(12px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
 /* A drawn accent rule under the headline block. */
 .hero::after {
   content: "";
@@ -1170,11 +1186,13 @@ a {
   list-style: none;
 }
 
+/* Rows float up one at a time, out of a soft blur, like lines being
+   written, and each bullet lands just before its line. */
 .lst-row {
   display: grid;
   gap: 2px;
-  animation: rise 0.5s both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 60ms + 200ms);
+  animation: lst-float 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 250ms);
 }
 
 .lst-text {
@@ -1189,6 +1207,18 @@ a {
   content: "•";
   font-weight: 800;
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  animation: lst-dot 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 200ms);
+}
+
+@keyframes lst-float {
+  from { opacity: 0; filter: blur(4px); transform: translateY(14px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes lst-dot {
+  from { opacity: 0; transform: scale(0); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* --- quote --- */
@@ -1375,12 +1405,21 @@ a {
 
 .tl { margin: 0; padding: 0; list-style: none; }
 
+/* Each moment arrives in turn: its dot pops, its words float in from
+   the rail, then the rail draws down to the next moment. */
 .tl-item {
   position: relative;
   padding: 0 0 20px 32px;
-  animation: rise 0.5s both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 80ms + 200ms);
+  --tl-at: calc(var(--i, 0) * 90ms + var(--j, 0) * 260ms + 250ms);
 }
+
+.tl-when,
+.tl-what {
+  animation: tl-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--tl-at) + 80ms);
+}
+
+.tl-what { animation-delay: calc(var(--tl-at) + 180ms); }
 
 .tl-item:last-child { padding-bottom: 0; }
 
@@ -1394,6 +1433,9 @@ a {
   width: 2px;
   background: var(--accent);
   opacity: 0.35;
+  transform-origin: top;
+  animation: tl-rail 0.5s ease-in both;
+  animation-delay: calc(var(--tl-at) + 220ms);
 }
 
 .tl-item:last-child::before { display: none; }
@@ -1412,11 +1454,15 @@ a {
   border: 3px solid var(--accent);
   border-radius: 50%;
   background: var(--accent);
+  animation: tl-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation-delay: var(--tl-at);
 }
 
 .tl-now .tl-dot {
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-  animation: tl-pulse 2.2s ease-out infinite;
+  animation:
+    tl-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) var(--tl-at) both,
+    tl-pulse 2.2s ease-out calc(var(--tl-at) + 450ms) infinite;
 }
 
 .tl-next .tl-dot {
@@ -1459,6 +1505,21 @@ a {
   border: 1px solid var(--muted);
   background: transparent;
   color: var(--muted);
+}
+
+@keyframes tl-in {
+  from { opacity: 0; filter: blur(3px); transform: translateX(-12px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes tl-rail {
+  from { transform: scaleY(0); }
+  to   { transform: none; }
+}
+
+@keyframes tl-pop {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: none; }
 }
 
 @keyframes tl-pulse {

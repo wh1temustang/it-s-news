@@ -250,6 +250,22 @@ a {
   letter-spacing: 0.01em;
 }
 
+/* The headline block arrives line by line: topic, headline, hook, dek,
+   byline, each floating up out of a soft blur after the one before. */
+.hero :is(.kicker, h1, h3, .hook, .dek, .byline) {
+  animation: float-line 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero :is(h1, h3) { animation-delay: 0.12s; }
+.hero .hook { animation-delay: 0.32s; }
+.hero .dek { animation-delay: 0.5s; }
+.hero .byline { animation-delay: 0.66s; }
+
+@keyframes float-line {
+  from { opacity: 0; filter: blur(4px); transform: translateY(12px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
 /* A drawn accent rule under the headline block. */
 .hero::after {
   content: "";
@@ -611,11 +627,13 @@ a {
   list-style: none;
 }
 
+/* Rows float up one at a time, out of a soft blur, like lines being
+   written, and each bullet lands just before its line. */
 .lst-row {
   display: grid;
   gap: 2px;
-  animation: rise 0.5s both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 60ms + 200ms);
+  animation: lst-float 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 250ms);
 }
 
 .lst-text {
@@ -630,6 +648,18 @@ a {
   content: "•";
   font-weight: 800;
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  animation: lst-dot 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 200ms);
+}
+
+@keyframes lst-float {
+  from { opacity: 0; filter: blur(4px); transform: translateY(14px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes lst-dot {
+  from { opacity: 0; transform: scale(0); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* --- quote --- */

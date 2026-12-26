@@ -1,0 +1,35 @@
+{
+  "title": "it's news sample book",
+  "dek": "Five fictional stories, bound as a book: a cover with the contents, one story a page, turned by swipe, corner, button or arrow key.",
+  "date": "March 14, 2026",
+  "footer": "That's the whole book. Every story is fictional.",
+  "layout": "book",
+  "sections": [
+    {
+      "id": "travel",
+      "title": "Travel",
+      "icon": "🚆",
+      "stories": [
+        {"article": "night-train.md", "storyboard": "night-train.storyboard.json"}
+      ]
+    },
+    {
+      "id": "local",
+      "title": "Fallowfield",
+      "icon": "🏘️",
+      "stories": [
+        {"article": "fallowfield-snow.md", "storyboard": "fallowfield-snow.storyboard.json"},
+        {"article": "fallowfield-pool.md", "storyboard": "fallowfield-pool.storyboard.json"},
+        {"article": "fallowfield-river.md", "storyboard": "fallowfield-river.storyboard.json"}
+      ]
+    },
+    {
+      "id": "food",
+      "title": "Food",
+      "icon": "🍞",
+      "stories": [
+        {"article": "fallowfield-bakeoff.md", "storyboard": "fallowfield-bakeoff.storyboard.json"}
+      ]
+    }
+  ]
+}

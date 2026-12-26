@@ -1,5 +1,9 @@
 <figure class="map">
   <div class="map-canvas">
+  {% set lead = (data.pins | selectattr("main") | first) or (data.pins | first) %}
+  {# The stage holds every layer, so the camera moves land, pins and labels
+     as one. It starts close in on the main place and pulls back. #}
+  <div class="map-stage"{% if lead %} style="transform-origin: {{ lead.left }}% {{ lead.top }}%"{% endif %}>
     <svg viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
       <path class="map-land" d="{{ data.land }}"/>
       <path class="map-borders" d="{{ data.borders }}"/>
@@ -19,6 +23,7 @@
     {% if data.scale %}
     <span class="map-scale" style="width: {{ data.scale.pct }}%" aria-hidden="true">{{ data.scale.label }}</span>
     {% endif %}
+  </div>
   </div>
   <figcaption>
     <ol class="map-legend">

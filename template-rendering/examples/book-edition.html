@@ -1,0 +1,3720 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="it's news">
+<title>it&#39;s news sample book</title>
+<meta name="description" content="Five fictional stories, bound as a book: a cover with the contents, one story a page, turned by swipe, corner, button or arrow key.">
+<style>
+/* it's news: page shell and design tokens.
+   Templates style themselves with these tokens only, never raw colours, so
+   light and dark mode come for free. Template CSS lives in <id>/style.css.
+   The look is calm on purpose: paper and ink, muted story colours, soft
+   shadows, no glow. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #faf9f5;
+  --surface: #ffffff;
+  --ink: #141413;
+  --muted: #5e5d59;
+  --line: #e0dad6;
+  --accent: #d97757;
+  --on-accent: #ffffff;
+  --alt: #6b4f3b;
+  --good: #3aa76d;
+  --bad: #e05b5b;
+  --pending: #b16803;
+  --neutral: #7a6a5b;
+  --water: #dce5e0;
+  --land: #f0eae0;
+  --coast: #c9bba6;
+  --border: #d8cfc2;
+  --radius: 14px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --glow: #f6e7df;
+  --shadow: 0 1px 2px rgb(20 20 19 / 0.06), 0 8px 20px -14px rgb(20 20 19 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(20 20 19 / 0.07), 0 14px 28px -16px rgb(20 20 19 / 0.20);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-topic="world"]    { --accent: #6a9bcc; }
+[data-topic="politics"] { --accent: #8b6cb0; }
+[data-topic="business"] { --accent: #788c5d; }
+[data-topic="science"]  { --accent: #2e8b8b; }
+[data-topic="tech"]     { --accent: #4a7a9c; }
+[data-topic="climate"]  { --accent: #5a8a4a; }
+[data-topic="health"]   { --accent: #c15f3c; }
+[data-topic="local"]    { --accent: #8a6a45; }
+[data-topic="culture"]  { --accent: #9a6b8a; }
+[data-topic="sports"]   { --accent: #b04a3a; }
+
+/* Dark mode follows the reader's system, unless the page's host sets
+   data-theme="light" or "dark" on the root element for a reader's own choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a;
+    --surface: #232220;
+    --ink: #e8e4db;
+    --muted: #a8a49b;
+    --line: #35332f;
+    --on-accent: #1a1a1a;
+    --alt: #d9a05b;
+    --good: #51a556;
+    --bad: #e07a6a;
+    --pending: #d9a05b;
+    --neutral: #9d988e;
+    --water: #1f2a26;
+    --land: #242422;
+    --coast: #45443f;
+    --border: #4a4842;
+    --glow: #33291f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.55);
+    --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.40), 0 16px 32px -14px rgb(0 0 0 / 0.60);
+    color-scheme: dark;
+  }
+  :root:not([data-theme="light"]) [data-topic="world"]    { --accent: #8fb8d8; }
+  :root:not([data-theme="light"]) [data-topic="politics"] { --accent: #b39ad4; }
+  :root:not([data-theme="light"]) [data-topic="business"] { --accent: #9ab88a; }
+  :root:not([data-theme="light"]) [data-topic="science"]  { --accent: #6fb8b0; }
+  :root:not([data-theme="light"]) [data-topic="tech"]     { --accent: #7fa8c4; }
+  :root:not([data-theme="light"]) [data-topic="climate"]  { --accent: #8ab87a; }
+  :root:not([data-theme="light"]) [data-topic="health"]   { --accent: #e08a68; }
+  :root:not([data-theme="light"]) [data-topic="local"]    { --accent: #c49a6b; }
+  :root:not([data-theme="light"]) [data-topic="culture"]  { --accent: #c49ab8; }
+  :root:not([data-theme="light"]) [data-topic="sports"]   { --accent: #d97a68; }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1a1a1a;
+  --surface: #232220;
+  --ink: #e8e4db;
+  --muted: #a8a49b;
+  --line: #35332f;
+  --on-accent: #1a1a1a;
+  --alt: #d9a05b;
+  --good: #51a556;
+  --bad: #e07a6a;
+  --pending: #d9a05b;
+  --neutral: #9d988e;
+  --water: #1f2a26;
+  --land: #242422;
+  --coast: #45443f;
+  --border: #4a4842;
+  --glow: #33291f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.55);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.40), 0 16px 32px -14px rgb(0 0 0 / 0.60);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] [data-topic="world"]    { --accent: #8fb8d8; }
+:root[data-theme="dark"] [data-topic="politics"] { --accent: #b39ad4; }
+:root[data-theme="dark"] [data-topic="business"] { --accent: #9ab88a; }
+:root[data-theme="dark"] [data-topic="science"]  { --accent: #6fb8b0; }
+:root[data-theme="dark"] [data-topic="tech"]     { --accent: #7fa8c4; }
+:root[data-theme="dark"] [data-topic="climate"]  { --accent: #8ab87a; }
+:root[data-theme="dark"] [data-topic="health"]   { --accent: #e08a68; }
+:root[data-theme="dark"] [data-topic="local"]    { --accent: #c49a6b; }
+:root[data-theme="dark"] [data-topic="culture"]  { --accent: #c49ab8; }
+:root[data-theme="dark"] [data-topic="sports"]   { --accent: #d97a68; }
+
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  position: relative;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  isolation: isolate;
+}
+
+/* A faint warm wash at the top of the page, like light on paper. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 60vh;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--glow) 70%, transparent), transparent 70%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.banner {
+  position: relative;
+  z-index: 20;
+  margin: 0;
+  padding: 9px 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.story {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 56px 16px 72px;
+  counter-reset: scene;
+}
+
+/* --- headline --- */
+
+.hero {
+  position: relative;
+  margin-bottom: 40px;
+  animation: hero-in 0.9s var(--ease) both;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* A live dot, the newsroom's heartbeat. */
+.kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+}
+
+.hero :is(h1, h3) {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(34px, 6.6vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.dek {
+  margin: 18px 0 0;
+  max-width: 36em;
+  color: var(--muted);
+  font-size: clamp(19px, 2.7vw, 23px);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* The headline block arrives line by line: topic, headline, hook, dek,
+   byline, each floating up out of a soft blur after the one before. */
+.hero :is(.kicker, h1, h3, .hook, .dek, .byline) {
+  animation: float-line 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero :is(h1, h3) { animation-delay: 0.12s; }
+.hero .hook { animation-delay: 0.32s; }
+.hero .dek { animation-delay: 0.5s; }
+.hero .byline { animation-delay: 0.66s; }
+
+@keyframes float-line {
+  from { opacity: 0; filter: blur(4px); transform: translateY(12px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+/* A drawn accent rule under the headline block. */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -20px;
+  width: 72px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: draw 1s var(--ease) 0.4s both;
+}
+
+/* A story's thumbnail: the source article's picture, square, beside the
+   headline. Only when the story carries one — a story without an image
+   keeps the headline exactly as before. The picture is already a square
+   the agent cropped; object-fit covers a file that is not. */
+.hero--with-thumb {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.story-thumb {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.hero-text { flex: 1; min-width: 0; }
+
+/* --- scenes --- */
+
+.scene,
+.bottom-line {
+  position: relative;
+  margin-top: 22px;
+  padding: 26px 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: rise 0.7s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s;
+}
+
+.scene { counter-increment: scene; overflow: hidden; }
+
+.scene:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  box-shadow: var(--shadow-lift);
+}
+
+/* A coloured edge along the top of each card. */
+.scene::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* The chapter number, outlined, in the card's corner. */
+.scene::after {
+  content: counter(scene, decimal-leading-zero);
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  font: 700 52px/1 var(--serif);
+  letter-spacing: -0.04em;
+  pointer-events: none;
+}
+
+.scene-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: color-mix(in srgb, var(--accent) 75%, var(--ink));
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scene :is(h2, h4),
+.bottom-line :is(h2, h4) {
+  margin: 0 0 20px;
+  padding-right: 64px;
+  font-size: clamp(22px, 3.6vw, 29px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* The bottom line: the page's closing chord, in full colour. */
+.bottom-line {
+  margin-top: 34px;
+  padding: 30px 30px 32px;
+  overflow: hidden;
+  border: none;
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.bottom-line::before {
+  content: "\201D";
+  position: absolute;
+  right: 18px;
+  bottom: -64px;
+  color: var(--accent);
+  opacity: 0.1;
+  font: 900 240px/1 var(--serif);
+  pointer-events: none;
+}
+
+.bottom-line :is(h2, h4) {
+  margin-bottom: 10px;
+  padding-right: 0;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.bottom-line p {
+  position: relative;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 700;
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.bottom-line a { color: inherit; }
+
+.note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Shared by the chart templates. */
+.chart-unit {
+  margin: -10px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.colophon {
+  margin-top: 48px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.colophon p { margin: 4px 0; }
+
+/* A small seal above the credit line: every figure here was checked. */
+.colophon::before {
+  content: "\2713";
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* --- motion --- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes draw {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Where the browser can tie motion to scrolling: cards rise as they come
+   into view, and a thin bar along the top shows how far the reader is. */
+@supports (animation-timeline: view()) {
+  .scene,
+  .bottom-line {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+    animation-delay: 0s;
+  }
+
+  .story::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@media (max-width: 520px) {
+  .story { padding-top: 36px; }
+  .scene, .bottom-line { padding: 22px 18px 22px; }
+  .scene::after { font-size: 44px; right: 12px; }
+  .scene :is(h2, h4) { padding-right: 48px; }
+  .hero--with-thumb { gap: 14px; }
+  .story-thumb { flex-basis: 88px; width: 88px; height: 88px; }
+}
+
+@media print {
+  body::before, .story::before { display: none; }
+  .scene, .bottom-line { box-shadow: none; backdrop-filter: none; break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story::before { display: none; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+
+/* --- the hook: the line that stops a scrolling reader --- */
+
+/* One short line under the headline, in ink and weight, on an accent
+   edge: the story's key point, before any detail. */
+.hook {
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.hook + .dek { margin-top: 12px; }
+
+/* With no hook, the dek is the one line under the headline: give it the
+   ink colour so it reads as the lead, not a caption. */
+.dek--lead { color: var(--ink); }
+
+@media (max-width: 520px) {
+  .hook { font-size: 19px; padding-left: 12px; }
+}
+
+/* it's news: an edition, several stories on one page.
+   Inlined after base.css, and only into editions. Tokens only, no raw
+   colours, so dark mode keeps working. */
+
+.masthead,
+.toc ul,
+.edition,
+.edition-page > .colophon {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.masthead {
+  position: relative;
+  padding-top: 64px;
+  padding-bottom: 26px;
+  text-align: center;
+  animation: hero-in 0.9s var(--ease) both;
+}
+
+/* A nameplate: double rules above the title, like a front page. */
+.masthead::before {
+  content: "";
+  display: block;
+  height: 6px;
+  margin: 0 auto 26px;
+  max-width: 220px;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.masthead h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(40px, 8.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.masthead .dek {
+  margin: 18px auto 0;
+  max-width: 34em;
+}
+
+.masthead .byline {
+  display: inline-flex;
+  margin: 20px 0 0;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+/* --- section links, pinned while scrolling --- */
+
+.toc {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.toc ul { justify-content: safe center; }
+
+.toc ul {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--ink);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.25s var(--ease), border-color 0.25s, background 0.25s;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.toc-n {
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* --- sections and stories --- */
+
+.edition { padding-bottom: 24px; }
+
+.edition-section,
+.story-card { scroll-margin-top: 64px; }
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 56px 0 0;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* The section name runs into a rule that fades out across the column. */
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ink), transparent);
+}
+
+.story-card {
+  position: relative;
+  padding: 30px 0 4px;
+  counter-reset: scene;
+}
+
+.story-card + .story-card { margin-top: 44px; }
+
+/* Between stories: a short ornament instead of a hairline. */
+.story-card + .story-card::before {
+  content: "\2726";
+  display: block;
+  margin: -14px 0 26px;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+  font-size: 14px;
+  letter-spacing: 1.4em;
+  text-align: center;
+}
+
+.story-card .banner {
+  margin-bottom: 20px;
+  border-radius: 10px;
+}
+
+/* --- the showpiece: one story per edition gets the cover treatment --- */
+
+/* Its scenes start hidden only once the script has run (the
+   .showpiece-js class on the page), so a reader without JavaScript
+   still sees everything. Each scene fades in as it scrolls into view,
+   and its bar fills wait for the same moment instead of growing on
+   load — the .scene's own rise animation is switched off here, or it
+   would end the scene visible before the reader reaches it. */
+.showpiece-js .story-card--showpiece .scene,
+.showpiece-js .story-card--showpiece .bottom-line {
+  animation: none;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s ease, box-shadow 0.35s, border-color 0.35s;
+}
+
+.showpiece-js .story-card--showpiece .scene.in,
+.showpiece-js .story-card--showpiece .bottom-line.in {
+  opacity: 1;
+  transform: none;
+}
+
+.showpiece-js .story-card--showpiece .scene.in:hover { transform: translateY(-3px); }
+
+.showpiece-js .story-card--showpiece .bc-bar {
+  animation: none;
+  transform: scaleX(0);
+}
+
+.showpiece-js .story-card--showpiece .scene.in .bc-bar {
+  animation: bc-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.story-card .hero { margin-bottom: 36px; }
+
+.story-card .hero h3 { font-size: clamp(30px, 5.8vw, 50px); }
+
+/* --- an embedded animated explainer, after a deep story's scenes --- */
+
+/* The animation is a screen, not a paragraph: it breaks out of the text
+   column to the device screen's width and takes most of its height, so
+   the stage is big enough to watch and tap comfortably. On a narrow
+   screen the frame runs nearly full-screen, which is also what switches
+   the explainer's own layout to its portrait stage. */
+
+.animated-embed {
+  margin: 24px 0 8px;
+  width: min(1120px, calc(100vw - 32px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.animated-embed figcaption {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.animated-embed iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 85vh;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+@media (max-width: 760px) {
+  .animated-embed iframe {
+    aspect-ratio: auto;
+    height: 92vh;
+    max-height: none;
+  }
+}
+
+/* --- a folded story: headline and hook first, details one tap away --- */
+
+.story-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-fold > summary::-webkit-details-marker { display: none; }
+
+/* A chevron that turns when the fold opens. */
+.story-fold > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+
+.story-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+
+.story-fold:not([open]) .fold-less,
+.story-fold[open] .fold-more { display: none; }
+
+.story-fold .fold-dek { margin-top: 18px; }
+
+/* --- on a phone: a feed of story cards, one idea in view at a time --- */
+
+/* A phone shows one column and a few lines at a time, so the page drops
+   what only decorates — scene numbers, template labels, cards inside
+   cards — and each story becomes one card: topic, headline, hook, and a
+   button for the rest. */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+
+  .masthead { padding-top: 28px; padding-bottom: 16px; }
+  .masthead::before { margin-bottom: 14px; max-width: 140px; }
+  .masthead h1 { font-size: 34px; }
+  .masthead .dek { margin-top: 10px; font-size: 16px; }
+  .masthead .byline { margin-top: 12px; }
+
+  .section-title { margin: 30px 0 12px; }
+
+  .story-card {
+    padding: 18px 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .story-card + .story-card { margin-top: 12px; }
+  .story-card + .story-card::before { display: none; }
+  .story-card .banner { margin: -18px -16px 14px; border-radius: 16px 16px 0 0; }
+
+  .story-card .hero { margin-bottom: 0; animation: none; }
+  .story-card .hero::after { display: none; }
+  .story-card .kicker { margin-bottom: 10px; padding: 3px 10px 3px 8px; font-size: 11px; }
+  .story-card .hero h3 { font-size: 22px; line-height: 1.22; }
+  .story-card .hook { margin-top: 10px; font-size: 18px; }
+  .story-card .dek { margin-top: 10px; font-size: 16px; }
+  .story-card .byline { margin-top: 10px; padding-top: 0; border-top: none; font-size: 12px; }
+  .story-card .story-thumb { flex-basis: 72px; width: 72px; height: 72px; }
+
+  .story-fold > summary { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
+
+  /* Scenes inside a card are sections of it, not cards of their own. */
+  .story-card .scene,
+  .story-card .bottom-line {
+    margin-top: 16px;
+    padding: 16px 0 0;
+    border: none;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .story-card .scene:hover { transform: none; box-shadow: none; }
+  .story-card .scene::before,
+  .story-card .scene::after,
+  .story-card .scene-kind { display: none; }
+  .story-card .scene h4 { margin-bottom: 12px; padding-right: 0; font-size: 18px; }
+
+  .story-card .bottom-line { padding: 16px 0 0; }
+  .story-card .bottom-line::before { display: none; }
+  .story-card .bottom-line h4 { margin-bottom: 6px; }
+  .story-card .bottom-line p { font-size: 18px; }
+}
+
+.edition-page > .colophon { padding-bottom: 64px; }
+
+.edition-footer {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+/* The reading-progress bar, as on a single story. */
+@supports (animation-timeline: view()) {
+  .edition-page::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edition-page::before { display: none; }
+}
+
+@media print {
+  .edition-page::before, .toc { display: none; }
+}
+
+/* --- comparison --- */
+
+.cmp-head,
+.cmp-cells {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cmp-head {
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.cmp-side {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.cmp-side--l { background: var(--accent); color: var(--on-accent); }
+.cmp-side--r { background: var(--alt); color: var(--on-accent); }
+
+.cmp-vs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 26px;
+  text-align: center;
+}
+
+.cmp-row {
+  padding-top: 12px;
+  animation: rise 0.5s both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 70ms + 200ms);
+}
+
+.cmp-aspect {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cmp-cell {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.cmp-cell--l { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.cmp-cell--r { background: color-mix(in srgb, var(--alt) 12%, var(--surface)); }
+/* --- game ---
+   Mini-games the reader plays: guess the article's number on a slider,
+   or pick the right answer from a few options. Only the base.css
+   tokens, so the games follow the story's topic colour and dark mode.
+   Both kinds are driven by the small inline scripts in
+   template.html.j2. */
+
+.gm {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.gm-box {
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.gm-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.gm-guess-value {
+  color: var(--accent);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.gm-guess-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.gm-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.gm-slider {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 10px;
+  border-radius: 5px;
+  outline-offset: 4px;
+  background: linear-gradient(90deg, var(--water), var(--accent));
+  cursor: grab;
+}
+
+.gm-slider:active {
+  cursor: grabbing;
+}
+
+.gm-slider:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.gm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  cursor: grab;
+}
+
+.gm-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  cursor: grab;
+}
+
+.gm-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.gm-reveal {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gm-reveal:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.gm-result {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.gm-result.gm-good {
+  color: var(--good);
+}
+
+.gm-label {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* --- quiz: one button per option, all in a row when they fit --- */
+
+.gm-options {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gm-opt {
+  min-width: 76px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.gm-opt:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.gm-opt:disabled {
+  cursor: default;
+}
+
+.gm-opt.gm-right {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+
+.gm-opt.gm-wrong {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--bad);
+}
+
+.gm-opt:focus-visible,
+.gm-reveal:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- line chart --- */
+
+.lc { margin: 0; color: var(--accent); }
+.lc svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.lc-base {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.lc-area { animation: rise 0.8s both; animation-delay: calc(var(--i, 0) * 90ms + 700ms); }
+
+.lc-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* pathLength="1" makes a dash of 1 the whole line, for the draw-in. */
+  stroke-dasharray: 1;
+  animation: lc-draw 1.1s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 250ms);
+}
+
+.lc-dot { fill: var(--surface); stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.lc-dot--key { fill: currentColor; }
+
+.lc-label {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-tick { fill: var(--muted); font-size: 13px; }
+
+/* SVG text scales with the chart, so give it bigger units on small screens. */
+@media (max-width: 520px) {
+  .lc-line { stroke-width: 6; }
+  .lc-label { font-size: 24px; }
+  .lc-tick { font-size: 21px; }
+  /* At this size some x labels would touch; visuals.py marks which. */
+  .lc-tick--wide { display: none; }
+}
+
+@keyframes lc-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* --- list --- */
+
+/* Bullet points, not a table: one plain sentence per row, in reading
+   order. Each row is a single bullet with no bold split. */
+.lst {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows float up one at a time, out of a soft blur, like lines being
+   written, and each bullet lands just before its line. */
+.lst-row {
+  display: grid;
+  gap: 2px;
+  animation: lst-float 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 250ms);
+}
+
+.lst-text {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.lst-text::before {
+  content: "•";
+  font-weight: 800;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  animation: lst-dot 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 200ms);
+}
+
+@keyframes lst-float {
+  from { opacity: 0; filter: blur(4px); transform: translateY(14px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes lst-dot {
+  from { opacity: 0; transform: scale(0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- map --- */
+
+.map { margin: 0; }
+
+.map-canvas {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--water);
+}
+
+.map-canvas svg { display: block; width: 100%; height: auto; }
+
+/* The camera: the map opens close in on the main place, slightly soft,
+   and pulls back to the whole view; then it keeps a slow drift, so the
+   map stays alive while it's read. Pins drop once the camera settles. */
+.map-stage {
+  position: relative;
+  animation:
+    map-fly 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) both,
+    map-breathe 14s ease-in-out infinite alternate;
+  animation-delay:
+    calc(var(--i, 0) * 90ms + 150ms),
+    calc(var(--i, 0) * 90ms + 1750ms);
+}
+
+.map-land {
+  fill: var(--land);
+  stroke: var(--coast);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-borders {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  animation: map-march 6s linear infinite;
+}
+
+/* Pins are HTML so they stay the same size however small the map gets. */
+.map-pin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  font: 700 13px/21px var(--sans);
+  text-align: center;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  animation: map-drop 0.55s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 160ms + 1100ms);
+}
+
+.map-pin--main {
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  line-height: 27px;
+}
+
+.map-pin--main::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  animation: map-ping 2.4s ease-out 1s infinite both;
+}
+
+/* A route runs over the land: a dashed path with a dot travelling it.
+   The overlay shares the land's viewBox, so the path sits where the
+   waypoints are. */
+.map-route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-route {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.8;
+  animation: map-march 1.2s linear infinite;
+}
+
+.map-route-dot {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+/* A pulsing ring marks where the action is — the same ring the main
+   pin wears, in red instead of the accent. */
+.map-pin--pulse::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 2px solid var(--bad);
+  border-radius: 50%;
+  animation: map-ping 2s ease-out 1s infinite both;
+}
+
+/* Reference labels are HTML, like pins, so they stay readable however
+   small the map gets. Countries in spaced capitals, seas in italics. */
+.map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font: 600 12px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: map-label-in 0.8s ease both;
+  animation-delay: calc(var(--i, 0) * 90ms + 1300ms);
+}
+
+.map-label--sea {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.85;
+}
+
+.map-scale {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding-bottom: 3px;
+  border: 2px solid var(--ink);
+  border-top: 0;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  height: 18px;
+  opacity: 0.75;
+  animation: map-label-in 0.8s ease both;
+  animation-delay: calc(var(--i, 0) * 90ms + 1500ms);
+}
+
+.map-legend {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend li { display: flex; gap: 10px; align-items: baseline; }
+
+.map-key {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font: 700 12px/18px var(--sans);
+  text-align: center;
+}
+
+.map-legend li:first-child .map-key { background: var(--accent); color: var(--on-accent); }
+
+.map-note { color: var(--muted); }
+.map-note::before { content: " · "; }
+
+@keyframes map-drop {
+  from { opacity: 0; transform: translateY(-14px) scale(0.6); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes map-fly {
+  from { opacity: 0.2; filter: blur(3px); transform: scale(1.7); }
+  60%  { opacity: 1; filter: blur(0); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes map-breathe {
+  from { transform: none; }
+  to   { transform: scale(1.04); }
+}
+
+@keyframes map-march {
+  to { stroke-dashoffset: -24; }
+}
+
+@keyframes map-label-in {
+  from { opacity: 0; letter-spacing: 0.4em; }
+}
+
+@keyframes map-ping {
+  from { opacity: 0.8; transform: scale(0.6); }
+  to   { opacity: 0; transform: scale(1.5); }
+}
+
+/* --- quote --- */
+
+.qt {
+  position: relative;
+  margin: 0;
+  padding: 6px 0 0 54px;
+}
+
+.qt::before {
+  content: "\201C";
+  position: absolute;
+  left: -4px;
+  top: -18px;
+  color: var(--accent);
+  font: 900 96px/1 var(--serif);
+}
+
+.qt-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(21px, 3.4vw, 26px);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.qt-by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+.qt-by span { color: var(--muted); }
+
+/* A pull quote: a faint mark and a rule down the side. */
+.qt {
+  padding: 8px 0 4px 30px;
+  border-left: 3px solid transparent;
+  border-left-color: var(--accent);
+}
+
+.qt::before {
+  left: auto;
+  right: 0;
+  top: -40px;
+  font-size: 160px;
+  opacity: 0.12;
+  z-index: 0;
+}
+
+.qt-text, .qt-by { position: relative; z-index: 1; }
+
+.qt-text {
+  font-size: clamp(23px, 3.8vw, 30px);
+  font-style: italic;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+/* --- scale --- */
+
+.scl-value {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  animation: rise 0.5s both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 80ms + 200ms);
+}
+
+.scl-label {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The axis ends sit above the track, at its two ends, so they never meet
+   the mark labels below it, however many lines a label wraps to. */
+.scl-axis {
+  position: relative;
+  height: 128px;
+  margin-top: 14px;
+  animation: rise 0.5s both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 80ms + 280ms);
+}
+
+.scl-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* A mark is a short tick crossing the track. */
+.scl-tick {
+  position: absolute;
+  top: 20px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: var(--muted);
+}
+
+/* The value sits on the track as a ring, so it reads against the marks. */
+.scl-pointer {
+  position: absolute;
+  top: 20px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-sizing: border-box;
+}
+
+.scl-marks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mark labels sit below the track, centred on their tick. The position
+   is clamped in visuals.py so a label near either end stays on the page. */
+.scl-mark {
+  position: absolute;
+  top: 48px;
+  width: 100px;
+  margin-left: -50px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--muted);
+}
+
+.scl-mark-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.scl-ends {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The reading as a big serif number; a soft halo marks the pointer. */
+.scl-value {
+  font-size: clamp(44px, 8vw, 64px);
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.scl-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.scl-pointer {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* --- timeline --- */
+
+.tl { margin: 0; padding: 0; list-style: none; }
+
+/* Each moment arrives in turn: its dot pops, its words float in from
+   the rail, then the rail draws down to the next moment. */
+.tl-item {
+  position: relative;
+  padding: 0 0 20px 32px;
+  --tl-at: calc(var(--i, 0) * 90ms + var(--j, 0) * 260ms + 250ms);
+}
+
+.tl-when,
+.tl-what {
+  animation: tl-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--tl-at) + 80ms);
+}
+
+.tl-what { animation-delay: calc(var(--tl-at) + 180ms); }
+
+.tl-item:last-child { padding-bottom: 0; }
+
+/* The rail runs from each dot down to the next one. */
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 20px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0.35;
+  transform-origin: top;
+  animation: tl-rail 0.5s ease-in both;
+  animation-delay: calc(var(--tl-at) + 220ms);
+}
+
+.tl-item:last-child::before { display: none; }
+
+.tl-item:has(+ .tl-next)::before {
+  background: repeating-linear-gradient(to bottom, var(--muted) 0 4px, transparent 4px 8px);
+  opacity: 0.7;
+}
+
+.tl-dot {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent);
+  animation: tl-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation-delay: var(--tl-at);
+}
+
+.tl-now .tl-dot {
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  animation:
+    tl-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) var(--tl-at) both,
+    tl-pulse 2.2s ease-out calc(var(--tl-at) + 450ms) infinite;
+}
+
+.tl-next .tl-dot {
+  border-style: dashed;
+  border-color: var(--muted);
+  background: var(--surface);
+}
+
+.tl-when {
+  margin: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tl-what {
+  margin: 2px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.tl-now .tl-what { font-size: 19px; font-weight: 700; }
+.tl-next .tl-when,
+.tl-next .tl-what { color: var(--muted); }
+
+.tl-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+.tl-next .tl-tag {
+  border: 1px solid var(--muted);
+  background: transparent;
+  color: var(--muted);
+}
+
+@keyframes tl-in {
+  from { opacity: 0; filter: blur(3px); transform: translateX(-12px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes tl-rail {
+  from { transform: scaleY(0); }
+  to   { transform: none; }
+}
+
+@keyframes tl-pop {
+  from { opacity: 0; transform: scale(0.2); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes tl-pulse {
+  70%  { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+/* it's news: an edition as an old broadsheet, turned one page a story.
+   Inlined after edition.css, only into editions with "layout": "book".
+   Everything here is gated on .book-js, the class book.js adds once it
+   has built the pages, so without JavaScript the edition reads as the
+   usual long page.
+
+   The look: aged newsprint on a dark desk, black ink and one oxblood
+   accent, heavy serif headlines, columns split by hairline rules, and
+   pictures that never quite hold still: a film of grain and light drifts
+   over every figure, photographs breathe, and each page's words print
+   themselves in as it lands. The paper is the same in light and dark
+   mode; only the desk changes. */
+
+.edition-page.book-js {
+  --desk: #1d1812;
+  --desk-glow: #3b2f20;
+  --paper: #ebe1c8;
+  --paper-edge: #cdbb92;
+  --paper-hi: #f5eedb;
+  --paper-ink: #1d1a15;
+  --news-red: #7a1f12;
+  --spine: rgb(50 35 10 / 0.30);
+  --news-serif: Georgia, "Times New Roman", "Songti TC", "Noto Serif CJK TC",
+    "Source Han Serif TC", "PMingLiU", serif;
+  /* Film grain: a tile of noise, drawn inline so nothing loads. */
+  --grain: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27180%27%20height=%27180%27%3E%3Cfilter%20id=%27g%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%20.12%200%200%200%200%20.09%200%200%200%200%20.05%200%200%200%20.32%200%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23g%29%27/%3E%3C/svg%3E);
+
+  /* The page itself scrolls, as any web page does: a long story reads
+     with the wheel, the trackpad or a finger, and nothing is clipped. */
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(14px, env(safe-area-inset-top, 0px)) 12px 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 40%, var(--desk-glow), transparent 72%),
+    radial-gradient(ellipse at 50% 120%, rgb(0 0 0 / 0.5), transparent 60%),
+    var(--desk);
+  color: var(--paper-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .edition-page.book-js {
+    --desk: #0e0b08;
+    --desk-glow: #2a2116;
+  }
+}
+
+/* Story tokens, retuned for newsprint: black ink, one accent for every topic. */
+.book-js .leaf,
+.book-js .book-verso,
+.edition-page.book-js .leaf [data-topic] {
+  --bg: var(--paper);
+  --surface: var(--paper-hi);
+  --ink: var(--paper-ink);
+  --muted: #5a4f40;
+  --line: color-mix(in srgb, var(--paper-ink) 22%, transparent);
+  --border: color-mix(in srgb, var(--paper-ink) 30%, transparent);
+  --accent: var(--news-red);
+  --on-accent: var(--paper-hi);
+  --alt: #4a3a28;
+  --good: #3d5a2a;
+  --bad: var(--news-red);
+  --pending: #6e4a12;
+  --neutral: #5a4f40;
+  --land: #ddd0b0;
+  --water: #c9c3ab;
+  --coast: #6f6249;
+  --glow: color-mix(in srgb, var(--paper-edge) 50%, var(--paper));
+  --shadow: none;
+  --shadow-lift: none;
+  --serif: var(--news-serif);
+  color: var(--ink);
+}
+
+/* The long page's own furniture has no place in a newspaper. */
+.book-js::before,
+.book-js .toc,
+.book-js .story-card + .story-card::before { display: none; }
+
+/* --- the paper: a spread on wide screens, one page on narrow ones --- */
+
+.book-js .book {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  perspective: 2400px;
+}
+
+.book-js .book-verso { display: none; }
+
+/* Newsprint: paper colour, a little foxing, grain, and a darker edge. */
+.book-js .leaf-face,
+.book-js .leaf-back,
+.book-js .book-verso {
+  background:
+    var(--grain),
+    radial-gradient(circle at 18% 82%, rgb(140 100 40 / 0.10), transparent 18%),
+    radial-gradient(circle at 86% 12%, rgb(140 100 40 / 0.08), transparent 14%),
+    radial-gradient(ellipse at 50% 40%, transparent 58%, color-mix(in srgb, var(--paper-edge) 80%, transparent)),
+    var(--paper);
+  background-size: 180px 180px, auto, auto, auto, auto;
+}
+
+@media (min-width: 1180px) {
+  .book-js .book {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(1480px, 100%);
+  }
+  /* The index stays in view beside the story as the page scrolls. */
+  .book-js .book-verso {
+    display: block;
+    position: sticky;
+    top: 14px;
+    height: calc(100dvh - 90px);
+    overflow-y: auto;
+    padding: 30px clamp(24px, 3.5vw, 52px);
+    border-radius: 3px 0 0 3px;
+    box-shadow: inset -26px 0 30px -24px var(--spine), 0 30px 60px -20px rgb(0 0 0 / 0.65);
+    scrollbar-width: thin;
+    scrollbar-color: var(--paper-ink) transparent;
+  }
+  .book-js .book-contents--cover { display: none; }
+}
+
+.book-js .book-stage {
+  position: relative;
+  border-radius: 0 3px 3px 0;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.65);
+}
+
+/* --- a leaf: one sheet, with a front and a back --- */
+
+/* The current sheet sits in the page's flow, as tall as its story; a
+   sheet underneath during a turn lies on top of the stack. Nothing scrolls
+   inside a sheet, and the 3D needed to turn one is only switched on while
+   it turns (some browsers won't scroll through a 3D context). */
+.book-js .leaf {
+  display: none;
+  transform-origin: left center;
+}
+
+.book-js .leaf.is-current { display: block; position: relative; z-index: 2; }
+.book-js .leaf.is-under { display: block; position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
+.book-js .leaf.is-turning-out,
+.book-js .leaf.is-turning-in { z-index: 3; transform-style: preserve-3d; }
+
+.book-js .leaf-face {
+  position: relative;
+  min-height: calc(100dvh - 90px);
+  container-type: inline-size;
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset 26px 0 30px -24px var(--spine);
+  touch-action: pan-y;
+  padding: 18px clamp(14px, 4.5vw, 48px) 72px;
+  outline: none;
+}
+
+/* The back of a turning sheet: the other side of the newsprint. */
+.book-js .leaf-back {
+  display: none;
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  border-radius: 3px 0 0 3px;
+  box-shadow: inset -26px 0 30px -24px var(--spine);
+}
+
+.book-js .leaf:is(.is-turning-out, .is-turning-in) .leaf-back { display: block; }
+.book-js .leaf:is(.is-turning-out, .is-turning-in) :is(.leaf-face, .leaf-back) {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Turning: the sheet lifts off the spine, sags a little in the middle of
+   its swing like thin paper, and lands on the other side. */
+.book-js .leaf.is-turning-out { animation: book-turn-out 1s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+.book-js .leaf.is-turning-in { animation: book-turn-in 1s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+.book-js .leaf.is-turning-out .leaf-face,
+.book-js .leaf.is-turning-in .leaf-face { animation: book-sheen 1s ease both; }
+.book-js .leaf.is-turning-in .leaf-face { animation-direction: reverse; }
+
+@keyframes book-turn-out {
+  0%   { transform: rotateY(0deg); }
+  50%  { transform: rotateY(-95deg) translateZ(30px) skewY(-1.5deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+@keyframes book-turn-in {
+  0%   { transform: rotateY(-180deg); }
+  50%  { transform: rotateY(-85deg) translateZ(30px) skewY(1.5deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+@keyframes book-sheen {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(0.8); }
+  100% { filter: brightness(0.68); }
+}
+
+/* The page underneath sits in the turning sheet's shadow, then comes clear
+   (or, as a sheet swings back over it, goes into shadow). */
+.book-js .leaf.is-under .leaf-face { animation: book-unshade 1s ease both; }
+.book-js .leaf.is-under.is-dimming .leaf-face { animation-direction: reverse; }
+
+@keyframes book-unshade {
+  from { filter: brightness(0.75); }
+  to   { filter: brightness(1); }
+}
+
+/* --- ink: each page's words and pictures print themselves in --- */
+
+.book-js .leaf .scene,
+.book-js .leaf .bottom-line,
+.book-js .leaf .masthead,
+.book-js .leaf .book-lead,
+.book-js .leaf .book-contents,
+.book-js .leaf .colophon {
+  animation: book-ink 1.1s var(--ease) both;
+  animation-delay: calc(var(--i, -1) * 0.09s + 0.35s);
+  animation-timeline: auto;
+}
+
+@keyframes book-ink {
+  from { opacity: 0; filter: blur(4px) contrast(0.4); transform: translateY(5px); }
+  60%  { opacity: 1; filter: blur(0.6px) contrast(0.8); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+/* The hook writes itself out, one character at a time (book.js splits it). */
+.book-js .leaf .hook .book-char {
+  display: inline-block;
+  animation: book-char 0.5s ease both;
+  animation-delay: calc(var(--c) * 28ms + 0.5s);
+}
+
+@keyframes book-char {
+  from { opacity: 0; filter: blur(3px); transform: translateY(-4px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+/* --- living pictures: every figure on the page moves a little --- */
+
+/* A photograph breathes: a slow push in and drift, as if filmed. */
+.book-js .leaf .story-thumb {
+  border: 1px solid var(--paper-ink);
+  padding: 3px;
+  border-radius: 0;
+  background: var(--paper-hi);
+  filter: sepia(0.35) contrast(1.05);
+  animation: book-breathe 7s ease-in-out infinite alternate;
+}
+
+@keyframes book-breathe {
+  0%   { transform: scale(1) rotate(-0.6deg); filter: sepia(0.45) contrast(1.05) brightness(0.98); }
+  50%  { filter: sepia(0.25) contrast(1.1) brightness(1.03); }
+  100% { transform: scale(1.05) rotate(0.6deg); filter: sepia(0.35) contrast(1.05) brightness(1); }
+}
+
+/* The reel: a few seconds of black-and-white film under each headline.
+   book.js fills it with the story's own photograph or else its map;
+   the film itself flickers, weaves in the gate, carries grain and the odd
+   scratch, and darkens at the corners. */
+.book-js .book-reel {
+  max-width: 540px;
+  margin: 14px auto 4px;
+  padding: 4px;
+  border: 1px solid var(--paper-ink);
+  background: var(--paper-hi);
+}
+
+.book-js .book-reel-film {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper-hi) 70%, var(--paper-edge));
+  color: var(--paper-ink);
+  filter: grayscale(1) contrast(1.15);
+  animation: book-flicker 2.6s steps(13) infinite;
+}
+
+.book-js .book-reel-film > * {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  animation: book-weave 0.42s steps(3) infinite;
+}
+
+.book-js .book-reel-film svg { display: block; width: 100%; height: 100%; }
+
+/* Corners in shadow, grain drifting over everything, and a scratch. */
+.book-js .book-reel-film::before,
+.book-js .book-reel-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.book-js .book-reel-film::before {
+  background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgb(0 0 0 / 0.55));
+}
+
+.book-js .book-reel-film::after {
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgb(255 255 255 / 0.55) 50%, transparent 50.4%),
+    var(--grain);
+  background-size: 100% 100%, 180px 180px;
+  mix-blend-mode: multiply;
+  animation: book-reel-grain 0.8s steps(4) infinite, book-scratch 5s linear infinite;
+}
+
+@keyframes book-flicker {
+  0%, 100% { filter: grayscale(1) contrast(1.15) brightness(1); }
+  15% { filter: grayscale(1) contrast(1.2) brightness(0.9); }
+  30% { filter: grayscale(1) contrast(1.1) brightness(1.06); }
+  55% { filter: grayscale(1) contrast(1.18) brightness(0.95); }
+  80% { filter: grayscale(1) contrast(1.12) brightness(1.03); }
+}
+
+@keyframes book-weave {
+  0%   { transform: translate(0, 0); }
+  33%  { transform: translate(0.4px, -0.6px); }
+  66%  { transform: translate(-0.4px, 0.4px); }
+}
+
+@keyframes book-reel-grain {
+  0%   { background-position: 0 0, 0 0; }
+  25%  { background-position: 0 0, -30px 20px; }
+  50%  { background-position: 0 0, 25px -30px; }
+  75%  { background-position: 0 0, -20px -15px; }
+}
+
+@keyframes book-scratch {
+  0%, 60%  { background-position: -60% 0, 0 0; opacity: 0.6; }
+  61%      { background-position: 20% 0, 0 0; opacity: 0.9; }
+  75%      { background-position: 35% 0, 0 0; opacity: 0.7; }
+  76%, 100% { background-position: 160% 0, 0 0; opacity: 0.6; }
+}
+
+/* A photograph, filmed: a wide shot that drifts, a cut to a close shot,
+   a cut to another close shot, then back to the top. Each cut flashes
+   like a splice going through the gate. */
+.book-js .book-reel-photo {
+  object-fit: cover;
+  animation: book-weave 0.42s steps(3) infinite, book-shots 15s linear infinite;
+}
+
+@keyframes book-shots {
+  0%     { transform: scale(1.06) translate(-2.5%, 0); }
+  34%    { transform: scale(1.16) translate(2%, -0.5%); }
+  34.01% { transform: scale(1.55) translate(7%, 3%); }
+  66%    { transform: scale(1.68) translate(3%, 4%); }
+  66.01% { transform: scale(1.4) translate(-8%, -3%); }
+  100%   { transform: scale(1.5) translate(-4%, -1%); }
+}
+
+.book-js .book-reel-cut {
+  z-index: 1;
+  background: var(--paper-hi);
+  opacity: 0;
+  animation: book-cut 15s linear infinite;
+}
+
+@keyframes book-cut {
+  0%, 0.8%, 33.6%, 35%, 65.6%, 67%, 99.4%, 100% { opacity: 0; }
+  0.2%, 34%, 66% { opacity: 0.85; }
+}
+
+.book-js .book-reel-credit {
+  margin: 4px 2px 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+  color: color-mix(in srgb, var(--paper-ink) 70%, transparent);
+}
+
+/* The story's map: land closing in on the main place, which pulses. */
+.book-js .book-reel-map {
+  background: color-mix(in srgb, var(--paper-ink) 30%, var(--paper-hi));
+  animation: book-weave 0.42s steps(3) infinite, book-close-in 12s ease-in-out infinite alternate;
+}
+.book-js .book-reel-map svg { width: 100%; height: 100%; object-fit: cover; }
+.book-js .book-reel-map .map-land { fill: var(--paper-hi); stroke: var(--paper-ink); }
+.book-js .book-reel-map .map-borders { stroke: var(--paper-ink); }
+
+@keyframes book-close-in {
+  from { transform: scale(1); }
+  to   { transform: scale(1.8); }
+}
+
+.book-js .book-reel-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--paper-ink);
+  box-shadow: 0 0 0 0 var(--paper-ink);
+  animation: book-dot 1.6s ease-out infinite;
+}
+
+@keyframes book-dot {
+  from { box-shadow: 0 0 0 0 rgb(0 0 0 / 0.6); }
+  to   { box-shadow: 0 0 0 16px rgb(0 0 0 / 0); }
+}
+
+/* With a reel under the headline, the small thumbnail would only repeat it. */
+.book-js .leaf .hero .story-thumb { display: none; }
+
+/* Maps, charts and diagrams are printed like plates, and a film of grain
+   and light runs over them. */
+.book-js .leaf .scene:is(.scene--map, .scene--bar-chart, .scene--line-chart, .scene--scale,
+  .scene--breakdown, .scene--comparison, .scene--timeline, .scene--flow, .scene--hero)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  background: var(--grain), linear-gradient(100deg, transparent 30%, rgb(255 245 215 / 0.35) 48%, transparent 66%);
+  background-size: 180px 180px, 300% 100%;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  animation: book-grain 0.9s steps(5) infinite;
+}
+
+@keyframes book-grain {
+  0%   { background-position: 0 0, 100% 0; }
+  20%  { background-position: -40px 25px, 75% 0; }
+  40%  { background-position: 30px -35px, 50% 0; }
+  60%  { background-position: -25px -20px, 25% 0; }
+  80%  { background-position: 45px 30px, 0% 0; }
+  100% { background-position: 0 0, 100% 0; }
+}
+
+.book-js .leaf .map-canvas { border: 1px solid var(--paper-ink); border-radius: 0; }
+
+/* --- the front page --- */
+
+.book-js .leaf--cover .leaf-face { padding-top: 22px; }
+
+/* The nameplate: a heavy rule, the title, a thin rule. */
+.book-js .leaf .masthead {
+  max-width: none;
+  margin: 0;
+  padding: 12px 0 10px;
+  border-top: 4px solid var(--paper-ink);
+  border-bottom: 1px solid var(--paper-ink);
+  text-align: center;
+  animation-delay: 0.1s;
+}
+
+.book-js .leaf .masthead::before { display: none; }
+
+.book-js .leaf .masthead h1 {
+  font-family: var(--news-serif);
+  font-size: clamp(38px, 9cqi, 84px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  color: var(--paper-ink);
+  text-shadow: 0 0 1px rgb(0 0 0 / 0.35);
+}
+
+.book-js .leaf .masthead .dek {
+  margin: 10px auto 0;
+  max-width: 38em;
+  color: var(--paper-ink);
+  font-family: var(--news-serif);
+  font-size: 15px;
+  font-style: italic;
+}
+
+.book-js .leaf .masthead .byline { display: none; }
+
+/* The dateline band under the nameplate: the date and the story count. */
+.book-js .book-dateline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 5px 2px;
+  border-bottom: 3px double var(--paper-ink);
+  font-family: var(--news-serif);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+/* The lead: the first story's headline at front-page size, with a pointer
+   to its page. */
+.book-js .book-lead {
+  margin: 0 0 18px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--paper-ink);
+  text-align: center;
+}
+
+.book-js .book-lead-kicker {
+  margin: 0 0 6px;
+  color: var(--news-red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.book-js .book-lead-title {
+  margin: 0;
+  font-family: var(--news-serif);
+  font-size: clamp(28px, 6cqi, 48px);
+  font-weight: 900;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.book-js .book-lead-hook {
+  max-width: 34em;
+  margin: 10px auto 0;
+  font-family: var(--news-serif);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.book-js .book-see {
+  display: inline-block;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 10px 6px;
+  color: var(--news-red);
+  font-family: var(--news-serif);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+.book-js .book-see::after { content: " \2192"; }
+
+.book-js .book-hint {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-family: var(--news-serif);
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+}
+
+/* --- the index: on the front page, and on the left page of a spread --- */
+
+.book-js .book-contents-title {
+  margin: 0 0 10px;
+  padding: 0 0 6px;
+  border-bottom: 3px double var(--paper-ink);
+  font-family: var(--news-serif);
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.book-js .book-contents > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 220px;
+  column-gap: 26px;
+  column-rule: 1px solid var(--line);
+}
+
+.book-js .book-contents > ol > li { break-inside: avoid; }
+
+.book-js .book-contents ol ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-js .book-contents-section {
+  margin: 12px 0 2px;
+  color: var(--news-red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.book-js .book-contents a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--news-serif);
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background 0.3s;
+}
+
+/* A dotted leader runs from the headline to its page number. */
+.book-js .book-contents a .book-leader {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ink) 50%, transparent);
+  transform: translateY(-4px);
+}
+
+.book-js .book-contents a .book-pn {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.book-js .book-contents a:hover,
+.book-js .book-contents a:focus-visible { background: color-mix(in srgb, var(--paper-edge) 45%, transparent); }
+
+.book-js .book-contents a[aria-current="page"] {
+  background: color-mix(in srgb, var(--paper-edge) 60%, transparent);
+  box-shadow: inset 3px 0 0 var(--news-red);
+}
+
+/* --- a story page --- */
+
+/* The running head: section, the paper's name, the page. */
+.book-js .leaf-running {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0 0 5px;
+  border-bottom: 3px double var(--paper-ink);
+  font-family: var(--news-serif);
+  font-size: 12px;
+}
+
+.book-js .leaf-running > :nth-child(1) { font-weight: 800; letter-spacing: 0.1em; }
+.book-js .leaf-running > :nth-child(2) { font-style: italic; text-align: center; }
+.book-js .leaf-running > :nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+
+.book-js .leaf .story-card {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.book-js .leaf .story-card .banner { margin: 0 0 12px; border-radius: 0; }
+
+.book-js .leaf .hero {
+  margin: 0 0 16px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--paper-ink);
+  text-align: center;
+}
+
+.book-js .leaf .hero::after { display: none; }
+.book-js .leaf .hero--with-thumb { text-align: left; }
+
+.book-js .leaf .kicker {
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--news-red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.book-js .leaf .kicker::before { display: none; }
+
+.book-js .leaf .story-card .hero h3 {
+  font-family: var(--news-serif);
+  font-size: clamp(28px, 6.4cqi, 54px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.book-js .leaf .hook {
+  margin: 12px auto 0;
+  max-width: 36em;
+  padding: 0;
+  border: none;
+  font-family: var(--news-serif);
+  font-size: clamp(17px, 2.6cqi, 21px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.book-js .leaf .byline {
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.book-js .leaf .dek {
+  font-family: var(--news-serif);
+  color: var(--ink);
+  font-size: 17px;
+  text-align: justify;
+}
+
+/* The story's opening paragraph starts on a drop capital. */
+.book-js .leaf .leaf-cols > .fold-dek:first-child { margin: 0 0 16px; }
+
+.book-js .leaf .leaf-cols > .fold-dek:first-child::first-letter {
+  float: left;
+  margin: 4px 8px 0 0;
+  font-size: 3.2em;
+  font-weight: 900;
+  line-height: 0.8;
+}
+
+/* Columns: on a page wide enough, the story's scenes sit two to a row
+   like newspaper columns, packed tight; maps, games and anything wide
+   run across the whole page. */
+@container (min-width: 600px) {
+  .book-js .leaf .leaf-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: start;
+    column-gap: 28px;
+  }
+  .book-js .leaf .leaf-cols > :is(.fold-dek, .bottom-line, .scene--map, .scene--game,
+    .scene--reactive, .scene--flow, .scene--line-chart, .scene--hero, .animated-embed) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Scenes are articles in a column, not cards. */
+.book-js .leaf .scene,
+.book-js .leaf .bottom-line {
+  position: relative;
+  margin: 0 0 18px;
+  padding: 10px 0 0;
+  border: none;
+  border-top: 2px solid var(--paper-ink);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.book-js .leaf .scene:hover { transform: none; box-shadow: none; }
+.book-js .leaf .scene::after { content: none; }
+.book-js .leaf .scene::before,
+.book-js .leaf .bottom-line::before { display: none; }
+
+.book-js .leaf .scene-kind {
+  margin: 0 0 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--news-red);
+  font-size: 11px;
+}
+
+.book-js .leaf .scene :is(h4, h2),
+.book-js .leaf .bottom-line h4 {
+  margin: 0 0 10px;
+  padding: 0;
+  font-family: var(--news-serif);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.book-js .leaf .bottom-line {
+  padding: 12px 14px;
+  border: 1px solid var(--paper-ink);
+  outline: 1px solid var(--paper-ink);
+  outline-offset: 3px;
+  text-align: center;
+}
+
+.book-js .leaf .bottom-line p {
+  font-family: var(--news-serif);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.book-js .leaf .animated-embed {
+  width: 100%;
+  margin-left: 0;
+  transform: none;
+}
+
+.book-js .leaf .animated-embed iframe { border-radius: 0; border-color: var(--paper-ink); }
+
+.book-js .leaf-folio {
+  margin: 24px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--paper-ink);
+  font-family: var(--news-serif);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* --- the back page --- */
+
+.book-js .leaf--back .leaf-face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.book-js .book-end {
+  margin: 0 auto 16px;
+  padding: 6px 28px;
+  border-top: 4px solid var(--paper-ink);
+  border-bottom: 1px solid var(--paper-ink);
+  font-family: var(--news-serif);
+  font-size: clamp(26px, 6cqi, 40px);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+
+.book-js .leaf .colophon {
+  max-width: 32em;
+  margin: 0 auto;
+  padding: 0;
+  color: var(--muted);
+  font-family: var(--news-serif);
+}
+
+/* --- turning the page: corners, buttons and the page count --- */
+
+/* A dog-eared corner at each bottom corner of the page. */
+.book-js .book-corner {
+  position: absolute;
+  bottom: 0;
+  z-index: 5;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.book-js .book-corner::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  transition: width 0.3s var(--ease), height 0.3s var(--ease);
+  box-shadow: 0 0 8px rgb(30 20 5 / 0.35);
+}
+
+.book-js .book-corner--next { right: 0; }
+.book-js .book-corner--next::before {
+  right: 0;
+  background: linear-gradient(315deg, var(--desk) 50%, var(--paper-hi) 50%, var(--paper-edge));
+}
+
+.book-js .book-corner--prev { left: 0; }
+.book-js .book-corner--prev::before {
+  left: 0;
+  background: linear-gradient(45deg, var(--desk) 50%, var(--paper-hi) 50%, var(--paper-edge));
+}
+
+.book-js .book-corner:hover::before,
+.book-js .book-corner:focus-visible::before { width: 42px; height: 42px; }
+
+.book-js .book-corner:focus-visible { outline: 2px solid var(--news-red); outline-offset: -4px; }
+.book-js .book-corner[disabled] { display: none; }
+
+/* The page buttons stay at the foot of the window while a story scrolls. */
+.book-js .book-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--desk) 92%, transparent) 40%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom, 0px));
+}
+
+.book-js .book-bar button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 8%, transparent);
+  color: var(--paper);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+
+.book-js .book-bar button:hover:not([disabled]),
+.book-js .book-bar button:focus-visible { background: color-mix(in srgb, var(--paper) 20%, transparent); }
+.book-js .book-bar button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.book-js .book-bar button[disabled] { opacity: 0.3; cursor: default; }
+
+.book-js .book-count {
+  min-width: 8em;
+  color: var(--paper);
+  font-family: var(--news-serif);
+  font-size: 14px;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* --- dust in the lamplight over the desk --- */
+
+.book-js .book-motes {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.book-js .book-motes span {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--paper-hi);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--paper-hi) 50%, transparent);
+  opacity: 0;
+  animation: book-mote 14s linear infinite;
+}
+
+@keyframes book-mote {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  15%  { opacity: 0.55; }
+  85%  { opacity: 0.35; }
+  100% { opacity: 0; transform: translate(40px, -105vh); }
+}
+
+@media (max-width: 640px) {
+  .edition-page.book-js { padding-left: 6px; padding-right: 6px; }
+  .book-js .book-motes { display: none; }
+  .book-js .leaf .story-card .hero h3 { font-size: 28px; }
+  .book-js .leaf .scene { padding-top: 10px; }
+}
+
+/* A scene the reader hasn't scrolled to yet waits, frozen at its start. */
+.book-js .leaf .book-wait,
+.book-js .leaf .book-wait *,
+.book-js .leaf .book-wait::after {
+  animation-play-state: paused !important;
+}
+
+/* Reduced motion: the page changes at once, and nothing drifts, breathes
+   or flickers. (base.css already stops every animation and transition.) */
+@media (prefers-reduced-motion: reduce) {
+  .book-js .book-reel-film > * { inset: 0; width: 100%; height: 100%; }
+  .book-js .book-motes,
+  .book-js .leaf .scene::after { display: none; }
+}
+
+/* Printing: every page, one after another. */
+@media print {
+  .edition-page.book-js { min-height: 0; background: none; }
+  .book-js .book { display: block; width: auto; }
+  .book-js .book-verso, .book-js .book-bar, .book-js .book-corner, .book-js .book-motes,
+  .book-js .leaf-back, .book-js .leaf .scene::after { display: none; }
+  .book-js .book-stage { box-shadow: none; }
+  .book-js .leaf { position: static; display: block; transform: none; break-after: page; }
+  .book-js .leaf-face { min-height: 0; }
+  .book-js .leaf .book-wait,
+  .book-js .leaf .book-wait * { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="edition-page edition-page--book" lang="en" data-book data-label-name="newspaper" data-label-contents="Contents" data-label-prev="Previous page" data-label-next="Next page" data-label-page="Page {n} of {total}" data-label-folio="Page {n}" data-label-stories="{n} stories" data-label-see="See page {n}" data-label-hint="Swipe, tap a page corner or use the arrow keys to turn the page." data-label-end="The end">
+<header class="masthead">
+  <h1>it&#39;s news sample book</h1>
+  <p class="dek">Five fictional stories, bound as a book: a cover with the contents, one story a page, turned by swipe, corner, button or arrow key.</p>
+  <p class="byline">March 14, 2026</p>
+</header>
+<nav class="toc" aria-label="Sections">
+  <ul>
+    <li><a href="#travel"><span aria-hidden="true">🚆</span> Travel <span class="toc-n">1</span></a></li>
+    <li><a href="#local"><span aria-hidden="true">🏘️</span> Fallowfield <span class="toc-n">3</span></a></li>
+    <li><a href="#food"><span aria-hidden="true">🍞</span> Food <span class="toc-n">1</span></a></li>
+  </ul>
+</nav>
+<main class="edition">
+<section class="edition-section" id="travel" aria-labelledby="travel-title">
+  <h2 class="section-title" id="travel-title"><span aria-hidden="true">🚆</span> Travel</h2>
+<article class="story-card" id="story-1" data-topic="world">
+  <p class="banner" role="note">Fictional sample: this is not real news.</p>
+  <header class="hero">
+    <p class="kicker">World</p>
+    <h3>Night train to link Vienna and Barcelona</h3>
+    <p class="hook">Board after dinner in Vienna, wake up by the sea in Barcelona.</p>
+    <p class="byline">it&#39;s news sample desk · <span>2026-03-14</span></p>
+  </header>
+
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <p class="dek fold-dek">From April 9, a sleeper runs three nights a week: the first direct overnight link between the two cities since 2009.</p>
+  <section class="scene scene--list" style="--i: 0" aria-labelledby="story-1-q1">
+    <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
+    <h4 id="story-1-q1">What&#39;s the trip like?</h4>
+    <ul class="lst">
+  <li class="lst-row" style="--j: 0">
+    <span class="lst-text">Leaves Vienna at 7:40 pm and reaches Barcelona at 10:15 am the next day.</span>
+  </li>
+  <li class="lst-row" style="--j: 1">
+    <span class="lst-text">The sleeper runs three nights a week from April 9.</span>
+  </li>
+  <li class="lst-row" style="--j: 2">
+    <span class="lst-text">Fares start at €49, a couchette bed at €89, a private cabin for two at €259.</span>
+  </li>
+  <li class="lst-row" style="--j: 3">
+    <span class="lst-text">Tickets go on sale on March 20.</span>
+  </li>
+</ul>
+
+  </section>
+  <section class="scene scene--map" style="--i: 1" aria-labelledby="story-1-q2">
+    <p class="scene-kind"><span aria-hidden="true">📍</span> Map</p>
+    <h4 id="story-1-q2">Where does it run?</h4>
+    <figure class="map">
+  <div class="map-canvas">
+  <div class="map-stage" style="transform-origin: 77.16% 20.59%">
+    <svg viewBox="0 0 800 500" aria-hidden="true">
+      <path class="map-land" d="M125.2 -8l-2.4 1l-5.7 -1l-19.3 0l-5.6 0.5l-1.9 -0.5l-17.8 0l-2.7 1.4l-15.6 0.9l2.2 4.3l-2.5 1.3l-9.5 -1.8l-2.4 1.8l-10.7 -4.8l-6.8 -0.4l-12.2 3.9l-2.8 3.4l-2.7 9.9l-3.1 3.5l-3.3 0.4l-8.4 -4.7l0 -19.1zM39.5 47.7l-1.2 2.6l-3.1 -1.7l4.3 -0.9zM54.5 59l0.3 2.1l-7 0l0.6 -3.9l6.1 1.8zM80.2 202.6l-0.9 3.4l-4.9 -6.5l-0.6 -3.4l3.1 2.1l3.3 4.4zM83.6 -4l-5.5 4.3l-9.5 -3.4l7.6 -4.4l7.4 3.5zM160.7 503.6l-1.2 2.6l-5.8 -1.8l3.9 -7.7l6.5 -1.7l1.5 1.2l0.3 2.2l-5.2 5.2zM212.7 466.1l2.8 1.3l4.9 -0.9l1.5 0.9l0.3 2.5l-6.7 13.4l-5.2 3.9l-8.3 -3.9l-1.5 -5.2l-1.5 -1.3l-2.2 -0.8l-4 3.4l-3.9 -3.9l0 -1.7l16.2 -12.9l9.2 -2.2l-1.3 1.8l0.9 2.5l-1.2 3.1zM247.6 463.9l-12.8 -5.2l-1 -0.8l0.3 -3.5l6.5 -0.8l5.2 2.1l2.7 4.8l-0.9 3.4zM370 412.2l-1.2 2.1l-1.2 -0.4l1.8 -4.3l1.5 -0.9l0.6 0.9l-1.5 2.6zM375.8 497.1l-1.8 4.3l-1.8 -3l0 -2.6l3.6 1.3zM406.4 335.8l-0.9 6.5l2.5 4.7l0.6 18.1l-4.6 8.7l-0.9 10.8l-5.5 12.9l-8.9 -6l-2.8 -3.1l2.5 -4.7l-5.2 -2.6l1.2 -4.7l-0.6 -2.6l-3.7 0l0 -1.3l2.5 -3.5l0 -2.6l-3.4 -2.5l-0.6 -2.6l3.3 -2.6l-1.5 -2.6l-1.8 -0.9l4.3 -8.2l3 -2.6l7.1 -2.1l3 -3l4.6 1.7l0.6 -0.9l1.6 -13.3l1.8 0l1.2 1.7l0.6 7.3zM411 419.1l5.5 16.3l-5.2 10l2.2 10.7l-2.8 28.9l-1.8 7.8l-2.2 1.3l-7 -3.5l-3.4 0.9l-2.7 -1.7l-1.3 8.6l-1.5 3.5l-2.7 2.1l-7.1 -0.9l-7 -12l-0.6 -11.7l1.5 -3.4l0 -6.9l0.6 -1.3l2.2 0.8l0.3 -4.7l-1.6 -2.6l-2.7 -0.8l0 -5.2l1.8 -3.9l0 -6.9l-1.8 -2.6l-1.9 -6.5l-4.8 -6.4l-0.4 -5.2l1.3 -6l4.3 2.5l6.4 0l7.6 -4.3l5.5 -6.9l3.4 -1.3l2.1 -4.3l1.6 -0.8l1.5 2.6l5.5 2.1l2.5 4.3l2.4 1.3l-2.1 3.9l2.4 2.2zM434.6 333.7l0.9 2.6l-0.3 3.8l-2.5 -2.1l-6.4 0.8l-0.6 -2.1l0.6 -0.9l7.1 -0.4l1.2 -1.7zM542.9 426.4l-2.1 0l0 -2.2l2.7 0.9l-0.6 1.3zM559.7 256l-0.3 1.8l-1.8 -2.2l-3.4 -9.9l0.9 -5.2l-1.5 -5.2l1.2 -0.8l1 -0.5l0.9 6.1l2.4 2.6l-0.6 4.3l1.2 9zM569.5 242.2l-3.6 0.9l-2.5 -3l-3.1 -0.5l-2.1 -2.5l2.5 -2.2l1.5 -3l7.3 10.3zM570.1 251.7l1 2.2l-5.5 -2.6l-0.7 -1.3l1 -2.2l1.8 0.5l2.4 3.4zM581.2 288l0.3 0.8l-1.9 -0.4l-8.2 -11.2l9.8 10.8zM581.2 269.8l-1 1.3l-7.6 -7.7l-5.2 -9.1l15.3 15.1l-1.5 0.4zM582.4 281.9l0.6 1.3l-4 -2.6l-1.5 -3l4.9 4.3zM586.7 285.8l2.1 3l-2.1 -0.4l-3.1 -4.3l3.1 1.7zM625.8 327.6l13.5 1.8l3.1 1.7l-6.5 -0.5l-3.9 1.3l-4.6 -1.3l-1.6 -3zM630.1 316l-4.9 0l-6.4 -2.2l0.9 -3l4.6 0.4l7 1.3l1.9 1.8l-3.1 1.7zM642.4 322l-15.6 0.5l-9.2 -3.9l4.3 -0.9l4.2 0.9l1.3 1.7l15 1.7zM655.2 337.5l4 3.1l-12.3 -3.9l8.3 0.8zM808 -8l0 516l0 -61.3l-1 5.1l0.6 3.5l0.4 0.5l0 49.8l-1 0.1l1 0.4l0 1.9l-55.8 0l-0.3 -2.3l0.3 -2.6l3.4 -0.4l6.7 1.7l1.2 -0.8l-0.9 -4.8l-10.4 0.9l-2.1 -1.3l-7.4 -9.5l-5.2 -3l-3.3 -9.5l-5.9 -6.9l-1.2 -6.9l-3.3 -7.3l-11.4 -7.4l-2.4 -3l-2.5 -5.6l3.7 1.3l0.6 -1.3l-3.7 -10.8l3.7 -11.6l0.6 -13.4l-1.2 -7.7l1.8 -6.1l2.5 -3.4l0 -6.5l-3.4 -3l-4 -0.4l-4.5 -3.5l-2.2 -4.7l-7 -8.2l-8 -5.6l0.6 -2.6l-3.9 0.4l-21.5 -15.9l-7.3 -1.8l-9.8 -5.6l-6.4 -1.7l5.2 -0.9l15.3 7.8l-12 -11.2l-6.1 -4.3l-7 -7.8l-15.6 -6.5l-8 1.3l-4.3 -0.4l-1.5 -2.2l0 -3.8l-13.5 -10.8l-9.4 -11.2l-2.2 -3.9l4.9 -1.3l5.8 0.9l-6.1 -4.8l-8.9 -9.5l-2.4 -4.7l0.3 -11.2l-1.8 -4.8l-9.2 -9.5l-7.4 -1.7l-2.1 7.8l-8.3 13.8l-3.3 0l-7.1 -11.7l-3.3 -15.9l7.9 -6.5l-4.6 -6l-2.1 0l-2.8 2.6l-7.9 -2.6l-5.5 5.6l-16.3 7.7l-2.1 -0.4l3.4 -3l-1.6 -0.4l-6.7 4.3l-1.2 9l1.8 1.3l3.1 7.3l4 3.1l-1.9 5.1l-2.4 2.2l-3.1 -1.3l-0.9 4.8l1.5 12.5l3.1 9l8.9 9.9l6.7 3.1l11.9 9.9l8 5.1l7.3 16.9l6.4 21.1l5.2 7.8l11.1 11.6l10.1 8.2l9.1 5.2l7.1 0.8l17.1 -1.3l6.1 1.8l1 3.8l-1.3 2.2l-7.3 6l-0.3 4.8l3.3 3l16.6 9.1l16.8 7.3l11.3 9.5l14.7 7.7l2.8 4.4l8.8 8.1l4 6.5l0.9 5.2l-4.6 12.1l-3.6 -1.3l-4.3 -3.9l-6.4 -14.7l-14.4 -2.6l-4.3 -2.5l-2.4 -4.4l-4.6 -0.4l-3.1 2.2l-8 13.8l-4.2 12l-0.3 4.8l2.4 4.7l6.7 2.6l8.9 8.6l0.3 10.4l1.5 6l-2.1 3.5l-4.6 -0.9l-5.8 2.2l-3.5 3.1l-13.5 0l0.2 -5.3l-3.1 -3.4l-2.7 -14.3l-5.2 -12l-4.9 -15.6l-3.1 -2.6l-9.2 -0.8l-10.4 -7.3l-0.6 -3.1l1.8 -3l-1.2 -3.9l-3.4 -6.9l-2.1 -1.7l-13.2 3l3.7 -5.6l-4.6 -3.4l-8.2 0l0.3 -2.6l-5.8 -11.2l-4 -4.8l-1.9 -0.4l-3.6 0.9l-9.2 -2.6l-4.9 2.1l-7.3 -7.3l-6.8 -2.6l-16.8 -20.3l-8.3 -6l-5.2 -9.1l-10.4 -5.6l-4.9 1.3l-1.2 -1.3l2.4 -1.7l-0.3 -3.4l-7 -8.7l-4.3 -2.5l-2.7 -6.1l-6.2 -1.3l0.4 -9.9l-2.2 -7.3l-4 -6.1l-2.1 -14.6l-1.8 -4.3l-4.3 -3.1l-9.8 -3.4l-13.5 -9.5l-15.9 -4.3l-6.7 3l-16.9 20.3l-22.6 7.7l-16.5 14.3l-1.9 4.7l-2.7 2.6l-13.8 5.6l-2.7 -1.3l-6.8 0l-4.3 -3.4l-7.9 -2.2l-2.8 -4.7l-7.6 -1.3l-0.3 -3l-10.7 3l-15 -4.8l-5.2 -4.7l-4.3 1.3l-4 4.3l-15.9 11.6l-6.4 11.7l-0.3 3.4l1.5 10.8l6.7 12.9l-4.3 1.3l-0.6 4.4l2.8 3.4l0.3 6l-7.7 7.4l-21.1 12.9l-7 7.8l-32.2 9.9l-9.7 10.3l2.7 0.9l2.8 3.5l-5.2 3.8l-3.7 0.9l-7.4 12.5l-13.4 19l-7.7 15.5l0 4.3l4 15.5l5.2 7.4l5.5 3l0.1 0.1l-129 0l0 -200.3l5.3 -1.6l3.7 0.8l5.2 -1.7l16.8 6.5l5.2 -3.5l8.3 1.7l8.2 3.5l10.7 -0.9l11.1 -3.8l4.5 -5.2l4 -19.9l3.1 -23.2l2.4 -4.4l2.8 -1.3l-2.2 -3l-3 3.9l1.8 -21.1l3.4 -16l7.6 6.5l1.9 3l2.4 9.5l4.3 3.9l-2.8 -3.9l-2.7 -12.5l-1.8 -3.9l-12.6 -10.3l-0.3 -2.6l5.5 1.3l-2.1 -8.2l-1.6 -16.4l-7.3 -1.7l-12.2 -6.9l-9.2 -15.6l2.1 -7.3l-1.8 -3l-3.7 -2.2l1.5 -2.6l1.3 -1.7l2.4 -0.4l8.9 2.1l-7.4 -3.8l-11.3 1.2l-4.6 -1.2l-0.9 -3.1l3.1 -3.8l-3.7 -2.6l-6.7 0.8l-1 -1.3l2.2 -2.6l-1.8 -1.2l-5.2 1.2l-3.1 -0.8l-3.1 -3l-8.5 -0.9l-2.2 -1.7l-11.9 -3.9l-5 0.3l0 -37.8l0.1 0l10.7 0l7.3 -4.3l7.4 -1.3l7 2.1l9.5 10.8l7.4 -4.7l11.3 0l2.4 3l2.8 -5.2l2.7 3l13.5 -0.8l-3.1 -2.2l-2.7 -4.7l-0.3 -16.9l-7.1 -12.5l-1.8 -4.7l0.3 -3.5l8.3 0.5l6.7 -1.7l3.4 1.2l0.9 8.2l2.7 4.4l19 1.7l11 2.1l9.2 -4.3l8.6 -2.1l0.6 -0.9l-4.9 0.4l-4.6 -2.1l-0.6 -2.2l2.4 -6l13.2 -6.9l19.3 -6.1l4.9 -3.8l5.5 -6.9l-1.2 -1.8l0.9 -19.4l0.8 -1.8zM730.8 481.6l0.6 2.1l-6.7 -3.4l-2.2 -5.6l-4.9 -6.1l0 -1.7l5.9 -2.1l2.7 2.1l0.3 0.9l-2.7 3.4l1.5 2.2l1.8 6.5l3.7 1.7zM748.6 508l0.9 -1l0.5 1z"/>
+      <path class="map-borders" d="M160.1 344.9l0.6 6.9l8 -2.6M160.1 344.9l2.1 -1.7l6.5 1.7l0.9 1.7l-0.9 2.6M160.1 344.9l-2.5 -3.9l-1.8 -0.9l-18 -6l-1.6 2.2l-0.6 4.7l-11.3 0l-1.8 -1.3l-7.4 1.3l-7.9 -6l-8.9 1.3l-5.2 -6.1l-5.2 -0.4l-7.7 -3l-3.3 -1.8l-0.4 -1.7l-2.1 2.6l-2.7 -0.4l-0.7 -0.9l1.9 -3.4l0.3 -3.9l-9.2 -3l-2.4 -2.6l0 -1.8M168.7 349.2l6.7 3l1.8 3l1.3 0.5l5.2 -3.1l13.7 3.5l1.6 -3l5.8 -2.2l9.8 1.3M199.6 -8l1.2 1.4l2.4 1.7l8.3 -3l3.7 5.2l1.2 5.6l10.1 2.1l2.7 7.4l1.9 -1.3l6.1 0l2.8 0.8l3.9 3.1l-0.9 4.7l1.5 2.2l-1.5 3.8l0.3 1.3l6.8 1.3l5.5 -0.8l3.3 -1.8l1.6 -4.3l3.3 -2.1l1.3 0.4l-2.2 7.8l1.5 2.1l1 5.2l4.2 0.4l8.3 4.3l7 7.4l8.6 -1.3M293.5 45.6l6.7 3.9l5.2 -2.2l4.9 2.2M299.6 -6.6l7.7 6.5l-2.2 2.1l1 2.2l4.2 2.1l0.7 5.6l-5.6 3.9l-1.8 4.8M299.6 -6.6l-7.3 -0.4l-1.9 -0.5l-0.2 -0.5M303.6 20.6l-0.9 -1.3l-3.4 -0.9l-3.3 3.9l-4 6.9l-0.6 4.7l4.9 7.4l-2.8 4.3M310.3 49.5l1.3 -6.5l3 -4.7l0.3 -3.9l-5.2 -1.8l-3.6 -3.4l-2.8 -4.7l0.3 -3.9M310.3 49.5l3.7 0.4l2.2 2.2l6.4 9.9l4.6 -2.2l3.3 1.3l1.3 3l12.5 -1.7l2.5 2.6l2.4 1.3l15.9 3.9l0.3 3.4l-9.2 10.8l-3.9 15.5l-2.8 5.2l-1.2 4.3l0.9 2.6l-0.6 3.9l-1.8 10.3l1.2 2.6l1.5 0.9M331.1 201.3l-7.6 -10.4l1.5 -4.7l-1.8 -6.1l-10.1 -0.4l-6.1 4.3l1.2 3.5l-2.1 2.6l-5.9 2.1l-1.2 -0.4l0 -2.6l4 -3l0.6 -4.3l-1.8 -2.2l0.3 -1.3l2.7 -6.5l7.7 -6.4l1.5 -8.2l6.4 -3.5l10.1 -12.5l-3 -3l2.1 -2.6l5.2 -1.7l1.9 2.6l4.2 0l2.5 -1.3l2.1 -3.9l4 -1.7M331.1 201.3l3.4 2.1l12.6 -4.3l7.6 2.6l6.1 -4.3l4.3 -6.1l-0.9 -4.7l8.3 -7.8l1.5 0l1.2 8.7l5.5 6l5.5 1.3l-1.2 3.4l5.2 7.4l2.1 -0.9l1 -1.3l-1.6 -5.6l7.7 -12.1l0.3 -8.2l5.2 0l1.5 5.7l1.6 1.7l3.3 0.4l9.2 -2.6l3.1 5.2l2.7 0l-0.6 -5.2l-2.1 -5.2l1.5 -5.1l3.4 -0.9l2.1 2.6l4.9 0.4l0.3 -3l-1.2 -2.1l1.5 -8.2M300 -8l-0.4 1.4M344 295.3l-1.5 -0.9l-0.3 1.7M345.5 294.4l-0.3 -3.9l6.1 -9.4l-1.2 -3.5l-9.8 0.9l-10.7 -6.1l-2.1 -2.6l-0.9 -2.1l0.6 -1.7l-1.6 -3.5l3.7 -7.3l2.2 -1.7l-1.3 -4.8l-7.6 -3.9l-1.5 -4.3l-1.9 -2.1l0 -2.2l1.9 -0.9l4.5 0l7.4 -4.3l2.1 -6l-11 -15.5l0.3 -3.1l6.7 -5.1M407.7 132.7l-10.5 -6.5l-9.1 0.5l-1.6 -1.8l-3 0l-4.9 -3.4l-4 2.1l-1.2 1.8l1.5 1.7l3.7 0l-0.3 1.3l-3.4 0.8l-7.6 -0.4l-8.3 2.2l-9.5 -1.3M408 143.5l3 -8.6l-3.3 -2.2M409.5 152.5l0.9 -2.1l-2.4 -6.9M409.5 152.5l-2.8 0l-0.3 -4.7l1.6 -4.3M436.1 161.2l-1.2 -4.4l-1.9 -0.8l-6.7 5.6l-7.6 -3.9l-1 -3l-8.2 -2.2M436.1 161.2l7.4 0.4l4.2 3l4.9 0l4.3 -6.9l3.4 -1.7l16.5 -0.4l11.9 -3.9l1 0.8l-2.2 3.5l0.6 1.7l7.4 10.4l23.8 5.6l16.3 2.1M497 285.4l-1.2 2.1l0.9 1.7l1.8 -0.4l0.3 -3.9l-1.8 0.5M535.6 175.8l-0.7 2.6l-8.5 6l-0.6 2.6l1.2 2.2l6.4 1.3l-4.6 7.3l0.9 1.7l3.1 0.5l-0.9 6.4l4.3 2.2l4.6 6.5l-4.6 0.8M538.9 78.8l5.5 3.4l1.9 3.9l9.8 0.9l3.6 -2.2l6.2 1.3l0.6 -3l2.4 -3.4l0.9 -0.9l3.1 0l1.5 -9.1l3.1 -0.8l2.7 2.1l4.6 -0.8l12 4.7l3.9 0l7.1 4.8l9.5 0.4l3.3 -2.6l1.9 0l10.4 4.3l2.1 4.3M538.9 78.8l-7.9 -8.2l-4.6 -0.9l-3.4 -5.1l-4.6 -2.6l-6.7 -7.4l-3.4 0l-4 -3.4l-8.8 -14.2l3.6 -6.9l-9.1 -8.7l-3.7 -8.6l2.4 0.4l3.4 4.8l5.2 -7.3l3.1 -1.8l6.7 -1.7l5.2 0.9l2.5 -3.5l4.8 -0.8l1.9 -3.1l4 -1.7l2.1 0.9l3.7 -4.3l10.4 -2.6l2.3 -1M538.9 78.8l-0.6 7.8l-2.1 2.1l-1.3 0.9l-5.8 -2.6l-3.6 9.5l-14.4 6.9l-4.3 3.9l0 1.2l5.8 8.2l0 3.5l-1.5 3.9l4 0.8l0.6 1.8l-1.3 7.7l-6.1 -2.6l-1.2 -4.3l-2.4 -1.3l-6.5 1.3l-8.2 -3.4l-0.6 4.3l-14.4 1.7l-10.1 3.9l-2.8 3l-7.9 1.3l-1.9 -0.4l-3.3 -5.2l-13.2 -1.3l-2.1 7.8l-1.9 2.6l-4 1.2l0.7 -3.4l-4 -1.3l-0.3 -2.6l-2.8 -2.6l-6.7 -3l-3.1 2.2l-3.9 0.4M608.7 161.2l-3.4 2.5l-0.6 5.2l-5.8 -1.3l-4.3 0.5l-5.8 3l-6.7 -0.5l-10.1 1.3l-4 4.8l-6.4 4.3l-26 -5.2M608.7 161.2l4.9 -4.8l6.1 -1.7l1.2 -4.8l-1.5 -1.2l-0.6 -3.1l1.2 -2.1l-0.6 -5.6l5.5 -2.2l1.9 -3.9l-1.3 -3l-6.7 -2.6l5.2 -3.4l6.1 3l8.6 -1.3l-1.2 -5.6l1.8 -5.2l1.8 -2.1M621.9 176.7l-4.3 -6.1l0 -1.7l-1.3 -1.7l-1.8 -6l-5.8 0M621.9 176.7l-6.2 -1.3l-2.4 2.1l0.3 3.9l-0.6 0.9l-4.9 0l-4.3 3.9l-8.9 3.4l-1.5 2.6l2.4 3.9l-0.6 8.2l-11.3 5.6l2.2 3l-2.2 3.5l1.8 4.7l-3 1.3l-8.9 -2.6l-4.9 0.9l-6.7 -7.8l-6.1 7.8l-8.6 0l-3.1 -1.3l-3.3 3.4l-8 -2.1l-1.2 -1.8M635 86.1l3.4 -7.7l2.4 -2.6l1.6 -0.9l8.8 1.3l8.6 -2.6l4.6 -4.7l5.5 -3l2.1 -8.2l6.2 -3.5l7.3 -6.5l7 -0.8M641.1 111.6l-1.8 -1.3l-6.7 -15.1l-0.3 -2.2l2.7 -6.9M641.1 111.6l5.2 0.8l9.8 7.8l3.7 1.7l29.4 -0.8l1.8 -2.6l-0.9 -3.9l1.2 -2.6l3.7 -2.2l17.1 -2.5l2.8 -4.4l2.1 -0.4l8.3 3.9l1.5 -0.9l11.6 -6.4l4.9 -10l11.7 -0.8l6.1 1.7l11.6 -1.7l3.4 2.1l4.9 6.5l12.5 -2.6M680.6 346.6l2.5 5.6M680.6 346.6l-9.8 -5.6l-8.6 -6.9l-1.2 -2.2l-4 0M680.6 346.6l3.4 -3.4l-2.5 -6.1l-0.3 -9.5l4.9 -1.3l0 -3.8l1.5 -4.8l5.6 -5.2l2.4 0.5l1.5 2.1l1.6 0l0.3 -3l-3.1 -6l0.3 -1.3l7.4 0M692.5 46.9l3.4 0.4l0.9 4.3l5.5 0l3.1 -4.7l5.8 -3.9l5.8 8.2l4.3 1.7l0.6 4.3l-0.9 3l4.9 -0.8l4.3 1.7l3 -6l6.2 -3l7.9 0l7.7 3.4l3.9 -1.3l2.5 -3.4l17.1 0.4l7.7 3l2.4 1.7l1.6 3.9l15.9 6.1M692.5 46.9l-0.6 -4.3l-6.7 -6.5l-0.9 -5.2l-6.4 -2.1l-1.3 0.8l-8.5 -5.6l-4.9 3l-7.4 -6.4l-1.2 -1.8l3.7 -1.2l0.9 -1.8l-1.2 -3.4l-8.6 2.6l-8.3 -5.6l-8.2 -2.2l3.3 8.2l-10.7 6l-9.5 -11.6l-3.6 -2.2l4.6 -3.4l1.8 -3l-4.3 -3.9l-8.3 2.1l-1.8 -2.5l-6.7 -3.1l-7.1 -1.8M695 201.3l-7.4 0.8l-4.2 4.8l-5.2 2.1l-16.9 -1.7l-5.2 -3.4l-0.9 -1.8l-9.2 -3.9l-2.1 -3.4l-9.2 -7.3l-2.1 -3.9l-10.7 -6.9M698.1 247l-0.4 -1.3l2.8 -1.3l0.3 -1.7l-1.2 -7.4l2.1 -0.4l0.3 -2.2l4.9 1.3l2.8 0l0.3 -1.7l-2.2 -2.6l-7.3 -3l-2.8 -2.6l0.4 -3l1.5 -2.2l-4.3 -3.4l0.9 -2.6l-3.4 -7.8l1.6 -1.2l0.6 -2.6M703.6 304.8l0.9 3.4l5.8 4.8l6.1 7.3l10.1 3.9l10.1 6l2.2 2.2l0 2.6M703.6 304.8l3.3 -2.6l4.6 1.3l1.5 -3.5l-0.3 -2.6l-7.3 -11.6l10.1 -1.7l-0.9 -2.6l-6.5 -6.9l-5.8 -3l-0.9 -2.6l0.9 -7.4l4.3 -7.3l1.9 -7.8l-3.4 -1.2l-6.1 1.7l-6.2 -0.5l-1.5 -1.2l-1.2 -5.2l-2.8 -2.2l-11.6 -2.1l-8.6 -0.5l-3.9 2.6l-1.9 0l-4.9 -3.4l-4.6 1.7l-11.3 -2.2l-6.4 -4.7l-4 3.4l-7.9 -0.8l-7.4 9l-4 -2.5l-3.9 -5.2l-6.5 -0.5l-0.9 0.9l-1.5 17.7l11 10.8l3.4 12.9l2.7 4.3l8.9 9.1l3.7 5.6l11.3 11.2l5.8 3l0.6 6.1l11 12.9l-0.3 2.2l-1.5 0.8M728.3 469.5l4 2.2l3.7 -0.9l1.8 -5.2l2.2 0l-2.2 -7.7l3.1 -3.1l6.1 -1.2l1.5 -1.8l4.6 -14.2l4.3 -1.7l2.5 -5.6l-2.2 -6.9l0 -3.1M730.2 347l-8.3 3.1l-1.5 -2.2l-0.3 -4.3l-2.5 0l-11.3 19.8l2.5 4.3l-0.7 8.7M735.7 193.5l-2.5 -1.3l-16.8 -1.3l-2.4 0.4l-3.4 4.4l-4.3 2.5l-4 0.5l-1.8 -1.3l-2.1 2.6l-3.4 1.3M735.7 193.5l3.7 5.6l6.7 4.8l4 5.6l1.8 -0.5l0.6 12.1l7.1 6.5l12.5 5.6l1.8 1.7l-2.1 5.2l-2.1 0.8l5.5 4.8l-5.2 1.7l0 1.3M735.7 193.5l8.3 -2.6l3 1.7l3.1 -1.7l1.5 -3.4l8.6 0.4l2.4 -1.7l2.2 -4.8l2.1 -0.8l-0.3 -3.5l2.1 -5.2l5.5 -3.8l-0.3 -3.9l4.9 -7.4l0.3 -3.4l4 -4.3l2.5 -6.9l3.9 -4.3l0 -4.8l8.9 -9.5l6.1 -1.7l3.5 0M738.8 335l-3.7 1.3l-0.9 2.1l-4.3 -0.4l-0.6 1.3l1.8 4.3l-0.9 3.4M738.8 335l3.9 -1.3l0.3 -3.9l4.3 -3.5l1.2 -3l-1.2 -4.3l5.5 -2.6l1.3 3.9l6.7 3.4l4.9 5.7l0.6 2.1l4.9 3.5l-0.3 3.4l11 3.5l-4.3 12l-2.7 2.6l1.2 3.5M745.8 376.4l0.3 -6.1l-2.8 -9l-7.6 -5.2l-5.5 -9.1M757.7 420.3l-0.9 -2.1l-6.7 -1.3l-1.6 -5.6l-2.7 -3l-2.5 -6.1l0 -5.1l-1.2 -5.6l2.2 -2.2l-0.3 -6l1.8 -6.9M757.7 420.3l11 -0.8l2.5 -1.7l5.5 1.7l6.1 -3.5l4.6 -6.9l1.8 -0.8l5.9 -1.3l9.4 1.7l3.4 -0.9l0.1 0M770 248.7l4.9 1.7l3.6 3.5l8.3 1.7l3.7 2.2l1.8 3.4l3.4 -0.8l4.6 -5.2l4.5 -1.3l3.2 1.9M808 260.8l-1.6 0.4l-1.9 4.3l1.3 2.6l2.2 1.9M776.1 360l-5.2 1.3l-1.9 1.3l-1.2 3.8l-4.6 -3l-2.4 0l-8.6 4.3l-1.8 8.7l-4.6 0M793.5 94.3l0.3 -6.9l4.9 -5.2l2.8 -7.7l4.6 -8.6M800 357.4l-3.1 -2.2l-5.8 2.6l-4.6 -0.8l-10.4 3M800 357.4l2.4 -0.9l3.1 -4.7l0 -2.6l-1.6 -1.7l-0.9 -3.9l0.9 -5.2l-0.9 -1.7l0.9 -2.2l4.1 -0.9M808 309.3l-1.6 -1.1l-5.5 -14.2l0 -3.5l1.5 -6.4l5.5 -3l0.1 -0.5M806.1 65.9l1.9 0.5M808 106.5l-0.7 -0.1l-1.8 -3.5l-5.2 -2.1l-3.1 -6.5l-3.7 0M808 366.9l-0.7 -0.5l-7.3 -9"/>
+    </svg>
+    <span class="map-pin map-pin--main" style="left: 77.16%; top: 20.59%; --j: 0" aria-hidden="true">1</span>
+    <span class="map-pin" style="left: 47.21%; top: 27.75%; --j: 1" aria-hidden="true">2</span>
+    <span class="map-pin" style="left: 33.05%; top: 41.72%; --j: 2" aria-hidden="true">3</span>
+    <span class="map-pin" style="left: 22.84%; top: 79.41%; --j: 3" aria-hidden="true">4</span>
+    <span class="map-label" style="left: 51.07%; top: 15.73%;" aria-hidden="true">Liechtenstein</span>
+    <span class="map-label" style="left: 37.87%; top: 20.87%;" aria-hidden="true">Luxembourg</span>
+    <span class="map-label" style="left: 68.48%; top: 25.85%;" aria-hidden="true">Austria</span>
+    <span class="map-label" style="left: 23.72%; top: 34.47%;" aria-hidden="true">France</span>
+    <span class="map-label" style="left: 71.15%; top: 38.79%;" aria-hidden="true">Slovenia</span>
+    <span class="map-label" style="left: 45.91%; top: 46.75%;" aria-hidden="true">Switzerland</span>
+    <span class="map-label" style="left: 72.68%; top: 47.41%;" aria-hidden="true">Croatia</span>
+    <span class="map-label" style="left: 85.35%; top: 53.9%;" aria-hidden="true">Serbia</span>
+    <span class="map-label map-label--sea" style="left: 73.83%; top: 61.21%;" aria-hidden="true">Adriatic Sea</span>
+    <span class="map-label" style="left: 63.5%; top: 67.25%;" aria-hidden="true">Italy</span>
+    <span class="map-label" style="left: 86.12%; top: 68.98%;" aria-hidden="true">Kosovo</span>
+    <span class="map-label" style="left: 80.0%; top: 74.11%;" aria-hidden="true">Montenegro</span>
+    <span class="map-label" style="left: 82.29%; top: 81.91%;" aria-hidden="true">Albania</span>
+    <span class="map-scale" style="width: 9.69%" aria-hidden="true">200 km</span>
+  </div>
+  </div>
+  <figcaption>
+    <ol class="map-legend">
+      <li><span class="map-key" aria-hidden="true">1</span><span><b>Vienna</b><span class="map-note">Departs</span></span></li>
+      <li><span class="map-key" aria-hidden="true">2</span><span><b>Zurich</b><span class="map-note">Stop</span></span></li>
+      <li><span class="map-key" aria-hidden="true">3</span><span><b>Lyon</b><span class="map-note">Stop</span></span></li>
+      <li><span class="map-key" aria-hidden="true">4</span><span><b>Barcelona</b><span class="map-note">Arrives the next morning</span></span></li>
+    </ol>
+    <p class="note">Map data: Natural Earth</p>
+  </figcaption>
+</figure>
+
+  </section>
+  <section class="scene scene--comparison" style="--i: 2" aria-labelledby="story-1-q3">
+    <p class="scene-kind"><span aria-hidden="true">⚖️</span> Comparison</p>
+    <h4 id="story-1-q3">Train or plane?</h4>
+    <div class="cmp">
+  <div class="cmp-head" aria-hidden="true">
+    <span class="cmp-side cmp-side--l">Night train</span>
+    <span class="cmp-vs">vs</span>
+    <span class="cmp-side cmp-side--r">Plane</span>
+  </div>
+  <div class="cmp-row" style="--j: 0">
+    <p class="cmp-aspect">CO2 per passenger</p>
+    <div class="cmp-cells">
+      <p class="cmp-cell cmp-cell--l"><span class="sr-only">Night train: </span>About 18 kg</p>
+      <p class="cmp-cell cmp-cell--r"><span class="sr-only">Plane: </span>142 kg</p>
+    </div>
+  </div>
+  <div class="cmp-row" style="--j: 1">
+    <p class="cmp-aspect">Travel time</p>
+    <div class="cmp-cells">
+      <p class="cmp-cell cmp-cell--l"><span class="sr-only">Night train: </span>14 h 35 min, overnight</p>
+      <p class="cmp-cell cmp-cell--r"><span class="sr-only">Plane: </span>About five and a half hours door to door</p>
+    </div>
+  </div>
+</div>
+
+  </section>
+  <section class="scene scene--timeline" style="--i: 3" aria-labelledby="story-1-q4">
+    <p class="scene-kind"><span aria-hidden="true">🕒</span> Timeline</p>
+    <h4 id="story-1-q4">How did it come about, and what&#39;s next?</h4>
+    <ol class="tl">
+  <li class="tl-item tl-past" style="--j: 0">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">June 2025</p>
+    <p class="tl-what">Four countries&#39; rail managers agree to share night-train slots</p>
+  </li>
+  <li class="tl-item tl-past" style="--j: 1">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">September 2025</p>
+    <p class="tl-what">Nocturne Rail orders 24 sleeper carriages</p>
+  </li>
+  <li class="tl-item tl-now" style="--j: 2">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">Thursday <span class="tl-tag">Now</span></p>
+    <p class="tl-what">The route is announced</p>
+  </li>
+  <li class="tl-item tl-next" style="--j: 3">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">March 20 <span class="tl-tag">Ahead</span></p>
+    <p class="tl-what">Tickets go on sale</p>
+  </li>
+  <li class="tl-item tl-next" style="--j: 4">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">April 9 <span class="tl-tag">Ahead</span></p>
+    <p class="tl-what">First train runs</p>
+  </li>
+  <li class="tl-item tl-next" style="--j: 5">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">December <span class="tl-tag">Ahead</span></p>
+    <p class="tl-what">Could run every night, if the first season sells well</p>
+  </li>
+</ol>
+
+  </section>
+
+
+</details>
+</article>
+</section>
+<section class="edition-section" id="local" aria-labelledby="local-title">
+  <h2 class="section-title" id="local-title"><span aria-hidden="true">🏘️</span> Fallowfield</h2>
+<article class="story-card" id="story-2" data-topic="local">
+  <p class="banner" role="note">Fictional sample: this is not real news.</p>
+  <header class="hero">
+    <p class="kicker">Local</p>
+    <h3>Fallowfield&#39;s deepest day of snow</h3>
+    <p class="hook">A snow record that stood for 17 years fell in a single day.</p>
+    <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
+  </header>
+
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <p class="dek fold-dek">The most snow in a single day since records began in 1988.</p>
+  <section class="scene scene--game" style="--i: 0" aria-labelledby="story-2-q1">
+    <p class="scene-kind"><span aria-hidden="true">🎮</span> Game</p>
+    <h4 id="story-2-q1">How deep was the snow?</h4>
+    <div class="gm" data-kind="guess-number" data-answer="42" data-unit=" cm" data-unit-after="1" data-msg-exact="Exact! The answer is {answer}." data-msg-near-over="Close! The answer is {answer} — {diff} over." data-msg-near-under="Close! The answer is {answer} — {diff} under." data-msg-far-over="The answer is {answer} — {diff} over." data-msg-far-under="The answer is {answer} — {diff} under.">
+  <div class="gm-box">
+    <p class="gm-readout"><span class="gm-guess-value" aria-live="polite">—</span> <span class="gm-guess-label">Your guess?</span></p>
+    <div class="gm-row">
+      <input type="range" class="gm-slider" min="0" max="120" step="2.0" value="60" aria-label="Snow in 24 hours">
+      <button type="button" class="gm-reveal" data-reveal="Reveal" data-retry="Try again">Reveal</button>
+    </div>
+    <p class="gm-result" aria-live="polite" hidden></p>
+  </div>
+  <p class="gm-label">Snow in 24 hours</p>
+<script>
+(function () {
+  var root = document.currentScript.closest('[data-kind="guess-number"]');
+  if (!root || root.dataset.gmWired) return;
+  root.dataset.gmWired = '1';
+  var slider = root.querySelector('.gm-slider');
+  var guess = root.querySelector('.gm-guess-value');
+  var btn = root.querySelector('.gm-reveal');
+  var res = root.querySelector('.gm-result');
+  var ANSWER = parseFloat(root.dataset.answer);
+  var unit = root.dataset.unit || '';
+  var after = root.dataset.unitAfter === '1';
+  var dec = (root.dataset.answer.split('.')[1] || '').length;
+  /* Close means within 5% of the answer: a near miss, not a far one. */
+  var near = Math.abs(ANSWER) * 0.05;
+  function fmt(v) {
+    /* Thousands separators, like the big number shows: 1,087, not 1087. */
+    var parts = v.toFixed(dec).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var s = parts.join('.');
+    return after ? s + unit : unit + s;
+  }
+  function showGuess() { guess.textContent = fmt(parseFloat(slider.value)); }
+  slider.addEventListener('input', function () { if (!slider.disabled) showGuess(); });
+  btn.addEventListener('click', function () {
+    if (slider.disabled) {
+      slider.disabled = false;
+      res.hidden = true;
+      res.textContent = '';
+      res.className = 'gm-result';
+      btn.textContent = btn.dataset.reveal;
+      showGuess();
+      slider.focus();
+      return;
+    }
+    var g = parseFloat(slider.value);
+    var d = g - ANSWER;
+    var tpl;
+    if (Math.abs(d) < 1e-9) { tpl = root.dataset.msgExact; }
+    else if (Math.abs(d) <= near) { tpl = d > 0 ? root.dataset.msgNearOver : root.dataset.msgNearUnder; }
+    else { tpl = d > 0 ? root.dataset.msgFarOver : root.dataset.msgFarUnder; }
+    res.textContent = tpl.replace('{answer}', fmt(ANSWER)).replace('{diff}', fmt(Math.abs(d)));
+    res.className = Math.abs(d) < 1e-9 ? 'gm-result gm-good' : 'gm-result';
+    res.hidden = false;
+    slider.disabled = true;
+    btn.textContent = btn.dataset.retry;
+  });
+  showGuess();
+})();
+</script>
+</div>
+
+  </section>
+  <section class="scene scene--scale" style="--i: 1" aria-labelledby="story-2-q2">
+    <p class="scene-kind"><span aria-hidden="true">📏</span> Scale</p>
+    <h4 id="story-2-q2">How far past the old record did it go?</h4>
+    <p class="scl-value">42 cm <span class="scl-label">Snow in 24 hours</span></p>
+<div class="scl-axis">
+  <span class="scl-track" aria-hidden="true"></span>
+  <span class="scl-tick" style="left: 11.81%;" aria-hidden="true"></span>
+  <span class="scl-pointer" style="left: 88.19%;" aria-hidden="true"></span>
+  <ul class="scl-marks">
+    <li class="scl-mark" style="left: 18%;"><span class="scl-mark-value">31 cm</span> Previous record, 2009</li>
+  </ul>
+  <p class="scl-ends" aria-hidden="true"><span>29.3 cm</span><span>43.7 cm</span></p>
+</div>
+
+  </section>
+
+  <section class="bottom-line" style="--i: 2">
+    <h4>Follow-up question</h4>
+    <p>The council will review the plough rota in the spring — will 3 ploughs be enough if 42 cm falls again?</p>
+  </section>
+
+</details>
+</article>
+<article class="story-card" id="story-3" data-topic="local">
+  <p class="banner" role="note">Fictional sample: this is not real news.</p>
+  <header class="hero">
+    <p class="kicker">Local</p>
+    <h3>Council votes 7-2 to keep the pool open</h3>
+    <p class="hook">The Riverside Pool stays open this winter after all.</p>
+    <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
+  </header>
+
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <p class="dek fold-dek">Council votes 7-2 to keep the Riverside Pool open through the winter.</p>
+  <section class="scene scene--list" style="--i: 0" aria-labelledby="story-3-q1">
+    <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
+    <h4 id="story-3-q1">What did the council decide?</h4>
+    <ul class="lst">
+  <li class="lst-row" style="--j: 0">
+    <span class="lst-text">The council voted 7-2 to keep the pool open.</span>
+  </li>
+  <li class="lst-row" style="--j: 1">
+    <span class="lst-text">A trial winter opening costs $48,000.</span>
+  </li>
+  <li class="lst-row" style="--j: 2">
+    <span class="lst-text">Residents handed in a petition with 1,240 signatures.</span>
+  </li>
+  <li class="lst-row" style="--j: 3">
+    <span class="lst-text">The pool stays open from November to March.</span>
+  </li>
+</ul>
+
+  </section>
+  <section class="scene scene--timeline" style="--i: 1" aria-labelledby="story-3-q2">
+    <p class="scene-kind"><span aria-hidden="true">🕒</span> Timeline</p>
+    <h4 id="story-3-q2">How did we get here?</h4>
+    <ol class="tl">
+  <li class="tl-item tl-past" style="--j: 0">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">March</p>
+    <p class="tl-what">Council proposes closing the pool for the winter</p>
+  </li>
+  <li class="tl-item tl-past" style="--j: 1">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">June</p>
+    <p class="tl-what">Residents hand in a petition with 1,240 signatures</p>
+  </li>
+  <li class="tl-item tl-past" style="--j: 2">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">September</p>
+    <p class="tl-what">Trial winter opening costed at $48,000</p>
+  </li>
+  <li class="tl-item tl-now" style="--j: 3">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">Thursday <span class="tl-tag">Now</span></p>
+    <p class="tl-what">Council votes 7-2 to keep the pool open</p>
+  </li>
+  <li class="tl-item tl-next" style="--j: 4">
+    <span class="tl-dot" aria-hidden="true"></span>
+    <p class="tl-when">November 1 <span class="tl-tag">Ahead</span></p>
+    <p class="tl-what">Pool opens for the winter season</p>
+  </li>
+</ol>
+
+  </section>
+  <section class="scene scene--quote" style="--i: 2" aria-labelledby="story-3-q3">
+    <p class="scene-kind"><span aria-hidden="true">💬</span> Quote</p>
+    <h4 id="story-3-q3">Why keep it open?</h4>
+    <blockquote class="qt">
+  <p class="qt-text">The pool is where the town learns to swim. Closing it for four months every year was the wrong saving.</p>
+  <footer class="qt-by">
+    <b>Councillor Tom Adeyemi</b>
+    <span>Town councillor</span>
+  </footer>
+</blockquote>
+
+  </section>
+
+  <section class="bottom-line" style="--i: 3">
+    <h4>Follow-up question</h4>
+    <p>The trial winter opening costs $48,000 — will the council keep funding it after November 1?</p>
+  </section>
+
+</details>
+</article>
+<article class="story-card" id="story-4" data-topic="local">
+  <p class="banner" role="note">Fictional sample: this is not real news.</p>
+  <header class="hero">
+    <p class="kicker">Local</p>
+    <h3>The river gauge passes the flood threshold</h3>
+    <p class="dek dek--lead">Above the 4.0 m flood mark, but short of the 2009 high of 4.6 m.</p>
+    <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
+  </header>
+
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <section class="scene scene--scale" style="--i: 0" aria-labelledby="story-4-q1">
+    <p class="scene-kind"><span aria-hidden="true">📏</span> Scale</p>
+    <h4 id="story-4-q1">How high is the river?</h4>
+    <p class="scl-value">4.2 Metres <span class="scl-label">Willow Brook gauge at noon</span></p>
+<div class="scl-axis">
+  <span class="scl-track" aria-hidden="true"></span>
+  <span class="scl-tick" style="left: 12.5%;" aria-hidden="true"></span>
+  <span class="scl-tick" style="left: 87.5%;" aria-hidden="true"></span>
+  <span class="scl-pointer" style="left: 37.5%;" aria-hidden="true"></span>
+  <ul class="scl-marks">
+    <li class="scl-mark" style="left: 18%;"><span class="scl-mark-value">4 Metres</span> Flood threshold</li>
+    <li class="scl-mark" style="left: 82%;"><span class="scl-mark-value">4.6 Metres</span> Previous high, 2009</li>
+  </ul>
+  <p class="scl-ends" aria-hidden="true"><span>3.9 Metres</span><span>4.7 Metres</span></p>
+</div>
+
+  </section>
+  <section class="scene scene--quote" style="--i: 1" aria-labelledby="story-4-q2">
+    <p class="scene-kind"><span aria-hidden="true">💬</span> Quote</p>
+    <h4 id="story-4-q2">How does the town decide when to worry?</h4>
+    <blockquote class="qt">
+  <p class="qt-text">We watch the gauge, not the sky.</p>
+  <footer class="qt-by">
+    <b>Mara Ellison</b>
+    <span>the town&#39;s river warden</span>
+  </footer>
+</blockquote>
+
+  </section>
+
+  <section class="bottom-line" style="--i: 2">
+    <h4>Follow-up question</h4>
+    <p>The gauge read 4.2 m at noon, after rising 0.3 m since the morning — will it pass the 4.6 m record from 2009?</p>
+  </section>
+
+</details>
+</article>
+</section>
+<section class="edition-section" id="food" aria-labelledby="food-title">
+  <h2 class="section-title" id="food-title"><span aria-hidden="true">🍞</span> Food</h2>
+<article class="story-card" id="story-5" data-topic="local">
+  <p class="banner" role="note">Fictional sample: this is not real news.</p>
+  <header class="hero">
+    <p class="kicker">Local</p>
+    <h3>A record loaf at the Fallowfield bake-off</h3>
+    <p class="hook">Entries keep climbing, and the winning loaf weighed 4.6 kg.</p>
+    <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
+  </header>
+
+<details class="story-fold" data-fold>
+  <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
+  <p class="dek fold-dek">320 visitors, 58 loaves, and a winning loaf of 4.6 kg.</p>
+  <section class="scene scene--list" style="--i: 0" aria-labelledby="story-5-q1">
+    <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
+    <h4 id="story-5-q1">How big was the bake-off?</h4>
+    <ul class="lst">
+  <li class="lst-row" style="--j: 0">
+    <span class="lst-text">The winning loaf weighed 4.6 kg.</span>
+  </li>
+  <li class="lst-row" style="--j: 1">
+    <span class="lst-text">320 visitors came on Saturday.</span>
+  </li>
+</ul>
+
+  </section>
+  <section class="scene scene--line-chart" style="--i: 1" aria-labelledby="story-5-q2">
+    <p class="scene-kind"><span aria-hidden="true">📈</span> Line chart</p>
+    <h4 id="story-5-q2">Is the bake-off growing?</h4>
+    <p class="chart-unit">Loaves entered</p>
+<figure class="lc">
+  <svg viewBox="0 0 600 280" role="img" aria-label="2024: 34; 2025: 41; 2026: 58">
+    <defs>
+      <linearGradient id="lc-fill-12" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.28"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <line class="lc-base" x1="24" x2="576" y1="244" y2="244"/>
+    <path class="lc-area" d="M24.0 186.7 L300.0 149.6 L576.0 59.5 L576.0 244 L24.0 244 Z" fill="url(#lc-fill-12)"/>
+    <path class="lc-line" d="M24.0 186.7 L300.0 149.6 L576.0 59.5" pathLength="1"/>
+    <circle class="lc-dot lc-dot--key" cx="24.0" cy="186.7" r="5.5"/>
+    <text class="lc-label" x="24.0" y="212.7" text-anchor="start">34</text>
+    <circle class="lc-dot" cx="300.0" cy="149.6" r="3.5"/>
+    <circle class="lc-dot lc-dot--key" cx="576.0" cy="59.5" r="5.5"/>
+    <text class="lc-label" x="576.0" y="45.5" text-anchor="end">58</text>
+    <text class="lc-tick" x="24.0" y="270" text-anchor="start">2024</text>
+    <text class="lc-tick" x="300.0" y="270" text-anchor="middle">2025</text>
+    <text class="lc-tick" x="576.0" y="270" text-anchor="end">2026</text>
+  </svg>
+</figure>
+<p class="note">Loaves entered each year</p>
+
+  </section>
+  <section class="scene scene--quote" style="--i: 2" aria-labelledby="story-5-q3">
+    <p class="scene-kind"><span aria-hidden="true">💬</span> Quote</p>
+    <h4 id="story-5-q3">What is the secret?</h4>
+    <blockquote class="qt">
+  <p class="qt-text">I kneaded it for an hour. The secret is a slow rise.</p>
+  <footer class="qt-by">
+    <b>Priya Raman</b>
+    <span>Winning baker</span>
+  </footer>
+</blockquote>
+
+  </section>
+
+  <section class="bottom-line" style="--i: 3">
+    <h4>Follow-up question</h4>
+    <p>Entries grew from 34 loaves in 2024 to 58 in 2026 — can the bake-off raise more than $1,150 for the library next year?</p>
+  </section>
+
+</details>
+</article>
+</section>
+</main>
+<footer class="colophon">
+  <p class="edition-footer">That&#39;s the whole book. Every story is fictional.</p>
+  <p>Presented by <b>it's news</b>. Every figure and quote in these stories was checked against their articles.</p>
+</footer>
+<script>
+(function () {
+  var folds = document.querySelectorAll('.edition-page details[data-fold]');
+  if (!folds.length) return;
+  if (window.matchMedia && window.matchMedia('(min-width: 761px)').matches) {
+    Array.prototype.forEach.call(folds, function (d) { d.open = true; });
+  }
+  function openFor(hash) {
+    if (!hash || hash.length < 2) return;
+    var el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    var fold = el && el.closest ? el.closest('details[data-fold]') : null;
+    if (fold && !fold.open) {
+      fold.open = true;
+      el.scrollIntoView();
+    }
+  }
+  openFor(location.hash);
+  window.addEventListener('hashchange', function () { openFor(location.hash); });
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(folds, function (d) { d.open = true; });
+  });
+})();
+</script>
+<script>
+/* it's news: an edition as an old broadsheet, turned one page a story.
+   Inlined into editions with "layout": "book". It takes the edition the
+   page already holds (masthead, sections, story cards, colophon) and
+   rebinds it as a newspaper: a front page with the lead and the index,
+   one story a page set in columns, and a back page. The reader turns
+   pages by swiping, by tapping a page's dog-eared corner, with the
+   buttons under the paper or with the arrow keys.
+   Until this runs, and for a reader without JavaScript, the edition reads
+   as the usual long page. No network calls, no randomness. */
+(function () {
+  var page = document.querySelector('.edition-page[data-book]');
+  if (!page || page.classList.contains('book-js')) return;
+  var cards = page.querySelectorAll('.story-card');
+  if (!cards.length) return;
+
+  function label(key) { return page.getAttribute('data-label-' + key) || ''; }
+  function make(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var masthead = page.querySelector('.masthead');
+  var colophon = page.querySelector('.colophon');
+  var title = masthead && masthead.querySelector('h1');
+  var dateline = masthead && masthead.querySelector('.byline');
+
+  var book = make('div', 'book');
+  book.setAttribute('role', 'region');
+  book.setAttribute('aria-roledescription', label('name'));
+  if (title) book.setAttribute('aria-label', title.textContent);
+  var verso = make('aside', 'book-verso');
+  var stage = make('div', 'book-stage');
+  var leaves = [];
+  var pageOf = {};   // element id -> page index
+  var contents = []; // [{section: html, stories: [{title, page}]}]
+
+  function addLeaf(kind) {
+    var leaf = make('section', 'leaf leaf--' + kind);
+    var face = make('div', 'leaf-face');
+    face.tabIndex = -1;
+    leaf.appendChild(face);
+    leaf.appendChild(make('div', 'leaf-back'));
+    stage.appendChild(leaf);
+    leaves.push(leaf);
+    return face;
+  }
+
+  // The front page: the nameplate and its dateline band. The lead and
+  // the index are added once the story pages exist.
+  var cover = addLeaf('cover');
+  if (masthead) cover.appendChild(masthead);
+  var band = make('p', 'book-dateline');
+  band.appendChild(make('span', '', dateline ? dateline.textContent : ''));
+  band.appendChild(make('span', '', label('stories').replace('{n}', cards.length)));
+  cover.appendChild(band);
+
+  // A hook writes itself out: each character (or, in a spaced language,
+  // each word) becomes its own span with its place in line as --c.
+  var TOKEN = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/g;
+  function writeOut(el) {
+    var text = el.textContent;
+    el.textContent = '';
+    var c = 0;
+    (text.match(TOKEN) || []).forEach(function (token) {
+      if (/^\s+$/.test(token)) { el.appendChild(document.createTextNode(token)); return; }
+      var span = make('span', 'book-char', token);
+      span.style.setProperty('--c', c++);
+      el.appendChild(span);
+    });
+  }
+
+  // A story page: the hero across the top, then everything that was folded
+  // (the dek and the scenes) in newspaper columns.
+  function setInColumns(card) {
+    each(card.querySelectorAll('details[data-fold]'), function (d) {
+      while (d.firstChild) {
+        var child = d.firstChild;
+        if (child.nodeName === 'SUMMARY') d.removeChild(child);
+        else d.parentNode.insertBefore(child, d);
+      }
+      d.parentNode.removeChild(d);
+    });
+    var cols = make('div', 'leaf-cols');
+    each(card.querySelectorAll(':scope > .fold-dek, :scope > .scene, :scope > .bottom-line, :scope > .animated-embed'),
+      function (el) { cols.appendChild(el); });
+    var hero = card.querySelector(':scope > .hero');
+    card.insertBefore(cols, hero ? hero.nextSibling : card.firstChild);
+    // Scene timing restarts on every page, so a page's pictures move as it lands.
+    each(cols.querySelectorAll('.scene, .bottom-line'), function (el, k) { el.style.setProperty('--i', k); });
+    each(card.querySelectorAll('.hook'), writeOut);
+    addReel(card);
+  }
+
+  // A reel: a short black-and-white moving picture under each headline,
+  // like a few seconds of old newsreel. It films the story's own photo
+  // when the manifest gives one (else its thumbnail): the camera holds a
+  // wide shot, then cuts to two closer shots of the same picture. With no
+  // picture it films the land from the story's own map, closing in on the
+  // main place. With neither there is no reel: a made-up picture would say
+  // nothing about the news. The film is decoration, hidden from screen
+  // readers; the photo's credit, when given, is read like any caption.
+  function addReel(card) {
+    var h = card.querySelector('.hero h3');
+    if (!h) return;
+    var tpl = card.querySelector('template.story-reel');
+    var still = tpl && tpl.content ? tpl.content.querySelector('img') : null;
+    var thumb = card.querySelector('.story-thumb');
+    var land = card.querySelector('.scene--map .map-canvas svg');
+    var src = still ? still.getAttribute('src') : thumb ? thumb.getAttribute('src') : '';
+    if (!src && !land) return;
+    var fig = make('figure', 'book-reel');
+    var film = make('div', 'book-reel-film');
+    film.setAttribute('aria-hidden', 'true');
+    if (src) {
+      var img = make('img', 'book-reel-photo');
+      img.src = src;
+      img.alt = '';
+      film.appendChild(img);
+      film.appendChild(make('span', 'book-reel-cut'));
+    } else {
+      var mapFilm = make('div', 'book-reel-map');
+      mapFilm.appendChild(land.cloneNode(true));
+      var pin = card.querySelector('.scene--map .map-pin--main') || card.querySelector('.scene--map .map-pin');
+      if (pin) {
+        mapFilm.style.transformOrigin = pin.style.left + ' ' + pin.style.top;
+        var dot = make('span', 'book-reel-dot');
+        dot.style.left = pin.style.left;
+        dot.style.top = pin.style.top;
+        mapFilm.appendChild(dot);
+      }
+      film.appendChild(mapFilm);
+    }
+    fig.appendChild(film);
+    var credit = still && tpl.getAttribute('data-credit');
+    if (credit) fig.appendChild(make('figcaption', 'book-reel-credit', credit));
+    h.parentNode.insertBefore(fig, h.nextSibling);
+  }
+
+  // One page per story, under a running head: section, paper, page.
+  each(page.querySelectorAll('.edition-section'), function (section) {
+    var heading = section.querySelector('.section-title');
+    var group = { section: heading ? heading.innerHTML : '', stories: [] };
+    var first = true;
+    each(section.querySelectorAll('.story-card'), function (card) {
+      var face = addLeaf('story');
+      var n = leaves.length - 1;
+      var running = make('p', 'leaf-running');
+      var where = make('span');
+      if (heading) where.innerHTML = heading.innerHTML;
+      running.appendChild(where);
+      running.appendChild(make('span', '', title ? title.textContent : ''));
+      running.appendChild(make('span', '', label('folio').replace('{n}', n)));
+      face.appendChild(running);
+      face.appendChild(card);
+      face.appendChild(make('p', 'leaf-folio', '\u2014 ' + n + ' \u2014'));
+      setInColumns(card);
+      pageOf[card.id] = n;
+      if (first) { pageOf[section.id] = n; first = false; }
+      var h = card.querySelector('.hero h3');
+      group.stories.push({ title: h ? h.textContent : card.id, page: n, card: card });
+    });
+    contents.push(group);
+  });
+
+  // The back page: the colophon.
+  var back = addLeaf('back');
+  back.appendChild(make('p', 'book-end', label('end')));
+  if (colophon) back.appendChild(colophon);
+
+  function contentsList(extra) {
+    var nav = make('nav', 'book-contents ' + extra);
+    nav.setAttribute('aria-label', label('contents'));
+    nav.appendChild(make('p', 'book-contents-title', label('contents')));
+    var ol = make('ol');
+    contents.forEach(function (group) {
+      var li = make('li');
+      var head = make('p', 'book-contents-section');
+      head.innerHTML = group.section;
+      li.appendChild(head);
+      var inner = make('ol');
+      group.stories.forEach(function (story) {
+        var item = make('li');
+        var a = make('a');
+        a.href = '#' + leaves[story.page].querySelector('.story-card').id;
+        a.setAttribute('data-page', story.page);
+        a.appendChild(make('span', 'book-title', story.title));
+        a.appendChild(make('span', 'book-leader')).setAttribute('aria-hidden', 'true');
+        a.appendChild(make('span', 'book-pn', String(story.page)));
+        item.appendChild(a);
+        inner.appendChild(item);
+      });
+      li.appendChild(inner);
+      ol.appendChild(li);
+    });
+    nav.appendChild(ol);
+    return nav;
+  }
+  // The lead: the first story, front-page size, pointing to its page.
+  var first = contents[0] && contents[0].stories[0];
+  if (first) {
+    var lead = make('div', 'book-lead');
+    var kicker = first.card.querySelector('.kicker');
+    if (kicker) lead.appendChild(make('p', 'book-lead-kicker', kicker.textContent));
+    lead.appendChild(make('p', 'book-lead-title', first.title));
+    var line = first.card.querySelector('.hook') || first.card.querySelector('.hero .dek');
+    if (line) lead.appendChild(make('p', 'book-lead-hook', line.textContent));
+    var see = make('a', 'book-see', label('see').replace('{n}', first.page));
+    see.href = '#' + first.card.id;
+    see.setAttribute('data-page', first.page);
+    lead.appendChild(see);
+    cover.appendChild(lead);
+  }
+  cover.appendChild(contentsList('book-contents--cover'));
+  cover.appendChild(make('p', 'book-hint', label('hint')));
+  verso.appendChild(contentsList('book-contents--verso'));
+
+  // Folded corners on the page, buttons and the page count under it.
+  function button(cls, text, key) {
+    var b = make('button', cls, text);
+    b.type = 'button';
+    b.setAttribute('aria-label', label(key));
+    return b;
+  }
+  var cornerPrev = button('book-corner book-corner--prev', '', 'prev');
+  var cornerNext = button('book-corner book-corner--next', '', 'next');
+  stage.appendChild(cornerPrev);
+  stage.appendChild(cornerNext);
+  var bar = make('div', 'book-bar');
+  var prev = button('', '\u2039', 'prev');
+  var next = button('', '\u203a', 'next');
+  var count = make('span', 'book-count');
+  count.setAttribute('aria-live', 'polite');
+  bar.appendChild(prev);
+  bar.appendChild(count);
+  bar.appendChild(next);
+
+  book.appendChild(verso);
+  book.appendChild(stage);
+
+  // Drop what the book has rebound, keep the rest (scripts, host markup).
+  each(page.querySelectorAll('.toc, main.edition'), function (el) { el.parentNode.removeChild(el); });
+  page.insertBefore(bar, page.firstChild);
+  page.insertBefore(book, bar);
+  if (!reduce) {
+    var motes = make('div', 'book-motes');
+    motes.setAttribute('aria-hidden', 'true');
+    for (var m = 0; m < 14; m++) {
+      var dot = make('span');
+      dot.style.left = ((m * 37 + 11) % 100) + '%';
+      dot.style.animationDelay = -((m * 2.3) % 14).toFixed(1) + 's';
+      dot.style.animationDuration = (11 + (m * 5) % 8) + 's';
+      motes.appendChild(dot);
+    }
+    page.insertBefore(motes, page.firstChild);
+  }
+  page.classList.add('book-js');
+
+  var current = 0;
+  var turning = null;
+
+  // A scene further down a page waits, frozen, until the reader scrolls
+  // to it, so its map, timeline or list moves while it is being looked at.
+  var watcher = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.remove('book-wait');
+      watcher.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 }) : null;
+  function arm(leaf) {
+    if (!watcher || reduce) return;
+    each(leaf.querySelectorAll('.scene, .bottom-line'), function (el) {
+      el.classList.add('book-wait');
+      watcher.observe(el);
+    });
+  }
+
+  function update() {
+    var total = leaves.length;
+    count.textContent = label('page').replace('{n}', current + 1).replace('{total}', total);
+    prev.disabled = cornerPrev.disabled = current === 0;
+    next.disabled = cornerNext.disabled = current === total - 1;
+    each(book.querySelectorAll('.book-contents a'), function (a) {
+      if (Number(a.getAttribute('data-page')) === current) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    var card = leaves[current].querySelector('.story-card');
+    try {
+      history.replaceState(null, '', card ? '#' + card.id : location.pathname + location.search);
+    } catch (e) { /* a sandboxed frame may refuse; the book still works */ }
+  }
+
+  function settle() {
+    if (!turning) return;
+    var t = turning;
+    turning = null;
+    clearTimeout(t.timer);
+    t.from.classList.remove('is-current', 'is-under', 'is-dimming', 'is-turning-out', 'is-turning-in');
+    t.to.classList.remove('is-under', 'is-turning-out', 'is-turning-in');
+    t.to.classList.add('is-current');
+  }
+
+  function go(target, focus) {
+    target = Math.max(0, Math.min(leaves.length - 1, target));
+    settle();
+    if (target === current) return;
+    var from = leaves[current];
+    var to = leaves[target];
+    var forward = target > current;
+    // The new page starts at its top: bring the paper's top into view.
+    var top = book.getBoundingClientRect().top + window.pageYOffset - 10;
+    if (window.pageYOffset > top) window.scrollTo(0, top);
+    arm(to);
+    current = target;
+    if (reduce) {
+      from.classList.remove('is-current');
+      to.classList.add('is-current');
+    } else if (forward) {
+      // This page turns over to the left, the next one waits under it.
+      to.classList.add('is-under');
+      from.classList.add('is-turning-out');
+      turning = { from: from, to: to, leaf: from };
+    } else {
+      // The previous page swings back over this one.
+      from.classList.remove('is-current');
+      from.classList.add('is-under', 'is-dimming');
+      to.classList.add('is-current', 'is-turning-in');
+      turning = { from: from, to: to, leaf: to };
+    }
+    if (turning) turning.timer = setTimeout(settle, 1300);
+    update();
+    if (focus) to.querySelector('.leaf-face').focus({ preventScroll: true });
+  }
+
+  stage.addEventListener('animationend', function (e) {
+    if (turning && e.target === turning.leaf) settle();
+  });
+
+  function step(delta) {
+    return function () { go(current + delta, book.contains(document.activeElement)); };
+  }
+  prev.addEventListener('click', step(-1));
+  next.addEventListener('click', step(1));
+  cornerPrev.addEventListener('click', step(-1));
+  cornerNext.addEventListener('click', step(1));
+
+  book.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-page]');
+    if (!a) return;
+    e.preventDefault();
+    go(Number(a.getAttribute('data-page')), true);
+  });
+
+  // Arrow keys turn the page, except where they already do something:
+  // a field, a slider, a game or anything editable.
+  var KEEP = 'input, textarea, select, [contenteditable], [role="slider"]';
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target.closest && e.target.closest(KEEP)) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1, true); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1, true); }
+  });
+
+  // A sideways swipe (by touch or pen) turns the page; an upward or
+  // downward one scrolls it. A mouse turns pages by corner, button or key.
+  // Scenes the reader plays with (games, scratch and wipe) keep their swipes.
+  var OWN = 'input, textarea, select, button, a, summary, iframe, .scene--game, .scene--reactive, [data-noflip]';
+  var start = null;
+  stage.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || e.pointerType === 'mouse' || (e.target.closest && e.target.closest(OWN))) { start = null; return; }
+    start = { x: e.clientX, y: e.clientY, t: Date.now() };
+  });
+  stage.addEventListener('pointerup', function (e) {
+    if (!start) return;
+    var dx = e.clientX - start.x;
+    var dy = e.clientY - start.y;
+    var quick = Date.now() - start.t < 900;
+    start = null;
+    if (quick && Math.abs(dx) > 56 && Math.abs(dx) > 1.6 * Math.abs(dy)) go(current + (dx < 0 ? 1 : -1), false);
+  });
+  stage.addEventListener('pointercancel', function () { start = null; });
+
+  // A link to a story, a section or a scene opens the page that holds it.
+  function pageFor(hash) {
+    if (!hash || hash.length < 2) return null;
+    var id = decodeURIComponent(hash.slice(1));
+    if (id in pageOf) return { page: pageOf[id] };
+    var el = document.getElementById(id);
+    var leaf = el && el.closest ? el.closest('.leaf') : null;
+    var n = leaf ? leaves.indexOf(leaf) : -1;
+    return n < 0 ? null : { page: n, el: el };
+  }
+  window.addEventListener('hashchange', function () {
+    var found = pageFor(location.hash);
+    if (found && found.page !== current) go(found.page, false);
+  });
+
+  var opening = pageFor(location.hash);
+  current = opening ? opening.page : 0;
+  leaves[current].classList.add('is-current');
+  arm(leaves[current]);
+  update();
+  if (opening && opening.el) opening.el.scrollIntoView();
+})();
+</script>
+</div>
+</body>
+</html>

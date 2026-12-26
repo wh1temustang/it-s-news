@@ -12,7 +12,8 @@ render, edition and gallery scan the page before writing it (see scan.py):
 a page that would load anything from the network is not written.
 
 render, edition and gallery take --labels FILE to write the page's own
-words in another language (see labels.py).
+words in another language (see labels.py). edition takes --layout book
+to write the stories as a book to flip through, whatever the manifest says.
 
 An approach's own cli.py calls main() with its kit:
 
@@ -22,6 +23,7 @@ An approach's own cli.py calls main() with its kit:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -101,6 +103,8 @@ class _Commands:
         except edition_mod.EditionError as err:
             _report(err.errors, "Fix the manifest and run edition again.")
             return 1
+        if args.layout:
+            edition = dataclasses.replace(edition, layout=args.layout)
         errors = self.kit.check_edition(edition)
         if errors:
             _report(errors, "Fix the storyboards and run edition again.")
@@ -157,6 +161,8 @@ def main(kit: Kit, argv: list[str] | None = None, description: str = "") -> int:
     p.add_argument("manifest", help="the edition's manifest (.json)")
     p.add_argument("-o", "--output", help="where to write the page (default: output/<manifest>.html)")
     p.add_argument("--labels", help="a JSON file of the page's own words in another language")
+    p.add_argument("--layout", choices=["scroll", "book"],
+                   help="override the manifest's layout: one long page, or a book to flip through")
     p.set_defaults(func=commands.edition)
 
     p = sub.add_parser("gallery", help="render every template's example")

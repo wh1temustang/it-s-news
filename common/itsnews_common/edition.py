@@ -21,6 +21,11 @@ From the command line, an edition is a JSON manifest (edition.schema.json):
 reader taps, like a post in a feed: "phone" (the default) on narrow screens,
 "always", or "never".
 
+`layout` says how the reader moves through the stories: "scroll" (the
+default) is one long page, "book" turns the page into a book the reader
+flips through, one story a page. Kits whose edition template has no book
+ignore it and scroll.
+
 A story may also name an `animated` page: a self-contained animated
 explainer built for the same article (see the animated-explainer approach).
 The edition keeps the story's template scenes as the skimmable version and
@@ -82,6 +87,12 @@ class Story:
     # self-contained. "" means no thumbnail and the headline renders
     # exactly as it did before thumbnails existed.
     image: str = ""
+    # A wider picture for the book layout's reel, the short black-and-white
+    # film under the headline: the source article's own photo, embedded as
+    # a data URI like the thumbnail. "" means no photo. `photo_credit` names
+    # who took or published it, shown under the reel.
+    photo: str = ""
+    photo_credit: str = ""
 
 
 @dataclass(frozen=True)
@@ -104,6 +115,10 @@ class Edition:
     # "never" shows every scene. Kits whose edition template has no fold
     # ignore it.
     fold: str = "phone"
+    # How the reader moves through the stories: "scroll" (the default), one
+    # long page, or "book", a book flipped one story a page. Kits whose
+    # edition template has no book ignore it.
+    layout: str = "scroll"
 
     @property
     def stories(self) -> list[Story]:
@@ -174,34 +189,43 @@ def load(path: str | Path) -> Edition:
                 except OSError as err:
                     errors.append(f"{where}: can't read {err.filename}")
                     continue
-            image = ""
-            if files.get("image"):
+            pictures = {}
+            for key, what in (("image", "thumbnail"), ("photo", "photo")):
+                pictures[key] = ""
+                if not files.get(key):
+                    continue
                 try:
-                    raw = (path.parent / files["image"]).read_bytes()
+                    raw = (path.parent / files[key]).read_bytes()
                 except OSError as err:
                     errors.append(f"{where}: can't read {err.filename}")
-                    continue
+                    break
                 if len(raw) > MAX_IMAGE_BYTES:
                     errors.append(
-                        f"{where}: {files['image']} is {len(raw):,} bytes; keep a story "
-                        f"thumbnail under {MAX_IMAGE_BYTES:,} bytes — a 200-pixel square "
-                        "JPEG is about 25,000.")
-                    continue
-                image = _image_data_uri(raw)
-                if image is None:
+                        f"{where}: {files[key]} is {len(raw):,} bytes; keep a story "
+                        f"{what} under {MAX_IMAGE_BYTES:,} bytes — a 200-pixel square "
+                        "JPEG is about 25,000, a 720-pixel-wide photo about 50,000.")
+                    break
+                pictures[key] = _image_data_uri(raw)
+                if pictures[key] is None:
                     errors.append(
-                        f"{where}: {files['image']} is not a JPEG, PNG, GIF or WebP image. "
-                        "Name a square thumbnail file the agent prepared from the "
+                        f"{where}: {files[key]} is not a JPEG, PNG, GIF or WebP image. "
+                        f"Name a {what} file the agent prepared from the "
                         "source article's picture.")
-                    continue
+                    break
+            else:
+                pictures["ok"] = True
+            if not pictures.get("ok"):
+                continue
             stories.append(Story(article, storyboard, animated=animated,
                                  showpiece=bool(files.get("showpiece", False)),
-                                 image=image))
+                                 image=pictures["image"], photo=pictures["photo"],
+                                 photo_credit=files.get("photo_credit", "")))
         sections.append(Section(entry["id"], entry["title"], stories, entry.get("icon", "")))
     if errors:
         raise EditionError(errors)
     return Edition(data["title"], sections, data.get("dek", ""), data.get("date", ""),
-                   data.get("footer", ""), data.get("fold", "phone"))
+                   data.get("footer", ""), data.get("fold", "phone"),
+                   data.get("layout", "scroll"))
 
 
 def check(edition: Edition,
