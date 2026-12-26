@@ -7,6 +7,9 @@ public domain) and are clipped to the view, so a page carries only the
 coastline it shows. Reference names — countries and seas from
 data/labels.json, in English and Traditional Chinese — are laid out as HTML
 labels over the map, so a reader can always tell where the pin sits.
+Towns and cities from data/cities.json (GeoNames, CC BY 4.0) come with a
+zoom tier: the whole map names the main towns, and a reader who zooms in
+sees smaller places appear (see _city_spots).
 
 A frame that would show nothing a reader can place (no coastline, no
 border and no name, as inland at a tight zoom) is widened step by step
@@ -58,6 +61,29 @@ def _world() -> tuple[list[tuple[tuple, Ring]], list[tuple[tuple, Ring]]]:
         return (min(lngs), min(lats), max(lngs), max(lats)), points
 
     return [decode(r) for r in data["land"]], [decode(b) for b in data["borders"]]
+
+
+def _decoder(scale: int):
+    def decode(encoded: list[int]) -> tuple[tuple, Ring]:
+        x, y = encoded[0], encoded[1]
+        points = [(x / scale, y / scale)]
+        for i in range(2, len(encoded), 2):
+            x += encoded[i]
+            y += encoded[i + 1]
+            points.append((x / scale, y / scale))
+        lngs = [p[0] for p in points]
+        lats = [p[1] for p in points]
+        return (min(lngs), min(lats), max(lngs), max(lats)), points
+    return decode
+
+
+@lru_cache(maxsize=1)
+def _world_fine() -> dict[str, list[tuple[tuple, Ring]]]:
+    """Natural Earth 1:10m land, borders and province lines, for the
+    finer layers a map fades to as the reader zooms in."""
+    data = json.loads((DATA_DIR / "world-fine.json").read_text(encoding="utf-8"))
+    decode = _decoder(data["scale"])
+    return {key: [decode(r) for r in data[key]] for key in ("land", "borders", "provinces")}
 
 
 @lru_cache(maxsize=1)
@@ -178,6 +204,92 @@ def _label_spots(view: View, pins: list[dict]) -> list[dict]:
     for spot in kept:
         del spot["half_pct"], spot["centre_dist"]
     return kept
+
+
+@lru_cache(maxsize=1)
+def _cities() -> list[list]:
+    """Towns and cities of 20,000 people or more: name, lat, lng, population
+    in thousands, largest first (GeoNames, CC BY 4.0)."""
+    return json.loads((DATA_DIR / "cities.json").read_text(encoding="utf-8"))["cities"]
+
+
+# Zoom tiers for city names. A name of tier t shows once the reader has
+# zoomed in CITY_TIER_ZOOM[t] times (tier 0 shows on the whole map), so a
+# province view names the main towns and a city-level view names its
+# suburbs. The map's script switches tiers at the same zooms. Each tier
+# holds at most CITY_TIER_CAPS[t] new names.
+CITY_TIER_ZOOM = (1, 1.8, 3.5, 7, 13)
+CITY_TIER_CAPS = (5, 10, 20, 40, 60)
+_CITY_FONT_PX = 12
+_PIN_CLEAR_PX = 18
+_SAME_PLACE_KM = 5
+
+# Finer layers, like a web map's zoom levels: (shown from this zoom, drawn
+# sharp for that zoom). Each is made once, at render time, from the 1:10m
+# data: a closer coastline and the province or state lines. The page fades
+# to a layer as the reader zooms past its first number; the base layer
+# (1:50m) covers the whole map.
+MAP_LAYERS = ((3.0, 6.0), (9.0, 16.0))
+_LAYER_TOLERANCE_PX = 0.6
+_PROVINCE_TOLERANCE_PX = 2.0
+
+
+def _city_spots(view: View, pins: list[dict], labels: list[dict]) -> list[dict]:
+    """City names inside the view, each with the zoom tier it appears at.
+
+    Bigger places come first. Each is given the lowest tier at which its
+    name, drawn at its fixed screen size, clears every pin, every country
+    or sea name and every city name already shown at that zoom. A city
+    right under a pin never clears it, so a pinned place is not named twice.
+    """
+    unit = WIDTH / _NOMINAL_MAP_PX            # SVG units per CSS px at 1x
+    pin_xy = [(p["left"] / 100 * WIDTH, p["top"] / 100 * view.height) for p in pins]
+    fixed = []                                # country and sea names, shown at every zoom
+    for row in labels:
+        font = _LABEL_FONT_PX[row["kind"]]
+        half_w = max(len(row["en"]) * 0.76, len(row["zh"]) * 1.14) * font / 2 * unit
+        x, y = row["left"] / 100 * WIDTH, row["top"] / 100 * view.height
+        fixed.append((x, y, half_w, half_w, 9 * unit))
+    # A town this close to a pin is the pinned place itself, at any zoom.
+    same_place = _SAME_PLACE_KM / (2 * view.half_h * KM_PER_DEGREE) * view.height
+    west, south, east, north = view.bounds()
+    placed: list[tuple[int, float, float, float]] = []   # tier, x, y, width
+    counts = [0] * len(CITY_TIER_CAPS)
+    out = []
+    for name, lat, lng, _pop in _cities():
+        if not (west <= lng <= east and south <= lat <= north) or name.startswith("City of "):
+            continue
+        x, y = view.project(lng, lat)
+        if not (0.02 * WIDTH <= x <= 0.98 * WIDTH and 0.04 * view.height <= y <= 0.96 * view.height):
+            continue
+        width = (8 + len(name) * 0.6 * _CITY_FONT_PX) * unit
+        for tier, cap in enumerate(CITY_TIER_CAPS):
+            if counts[tier] >= cap:
+                continue
+            z = CITY_TIER_ZOOM[tier]
+            # In map units at this zoom, fixed screen sizes shrink by z.
+            w, h = width / z, 9 * unit / z
+            box = (x - 5 * unit / z, y - h, x + w, y + h)
+            clear = max(_PIN_CLEAR_PX * unit / z, same_place)
+            if any((x - px) ** 2 + (y - py) ** 2 < clear ** 2 for px, py in pin_xy):
+                continue
+            if any(box[0] < fx + fr / z and fx - fl / z < box[2]
+                   and box[1] < fy + fh / z and fy - fh / z < box[3]
+                   for fx, fy, fl, fr, fh in fixed):
+                continue
+            if any(t <= tier and box[0] < cx + cw / z and cx - 5 * unit / z < box[2]
+                   and abs(cy - y) < 2 * h
+                   for t, cx, cy, cw in placed):
+                continue
+            placed.append((tier, x, y, width))
+            counts[tier] += 1
+            out.append({"name": name, "tier": tier,
+                        "left": round(x / WIDTH * 100, 2),
+                        "top": round(y / view.height * 100, 2)})
+            break
+        if all(c >= cap for c, cap in zip(counts, CITY_TIER_CAPS)):
+            break
+    return out
 
 
 @dataclass(frozen=True)
@@ -332,6 +444,73 @@ def _n(tenths: int) -> str:
     return f"{sign}{whole}.{frac}" if frac else f"{sign}{whole}"
 
 
+def _simplify(points: Ring, tol: float) -> Ring:
+    """Douglas-Peucker on projected points; iterative for long coastlines."""
+    if tol <= 0 or len(points) < 3:
+        return points
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        start, end = stack.pop()
+        (x1, y1), (x2, y2) = points[start], points[end]
+        dx, dy = x2 - x1, y2 - y1
+        norm = math.hypot(dx, dy)
+        best, best_i = -1.0, -1
+        for i in range(start + 1, end):
+            px, py = points[i]
+            d = (math.hypot(px - x1, py - y1) if norm == 0
+                 else abs(dy * px - dx * py + x2 * y1 - y2 * x1) / norm)
+            if d > best:
+                best, best_i = d, i
+        if best > tol:
+            keep[best_i] = True
+            stack.append((start, best_i))
+            stack.append((best_i, end))
+    return [p for p, k in zip(points, keep) if k]
+
+
+def _shapes(view: View, shapes, rect, bounds, close: bool, tol: float = 0.0) -> list[str]:
+    """Paths for the shapes inside the view, projected, simplified, clipped."""
+    out = []
+    for bbox, points in shapes:
+        if not _overlaps(bbox, bounds):
+            continue
+        projected = _simplify([view.project(*p) for p in points], tol)
+        if close:
+            path = _path(_clip_polygon(projected, *rect), close=True)
+            if path:
+                out.append(path)
+        else:
+            out += [_path(run, close=False) for run in _clip_line(projected, *rect)]
+    return [p for p in out if p]
+
+
+def _layers(view: View, rect, bounds) -> list[dict]:
+    fine = _world_fine()
+    unit = WIDTH / _NOMINAL_MAP_PX
+    out = []
+    for i, (shown_from, drawn_for) in enumerate(MAP_LAYERS):
+        tol = _LAYER_TOLERANCE_PX * unit / drawn_for
+        # Province and state lines (large federations only) are a hint,
+        # drawn thin and dotted: only on the closest layer.
+        closest = i == len(MAP_LAYERS) - 1
+        out.append({
+            "from": shown_from,
+            "land": "".join(_shapes(view, fine["land"], rect, bounds, True, tol)),
+            "borders": "".join(_shapes(view, fine["borders"], rect, bounds, False, tol)),
+            "provinces": "".join(_shapes(view, fine["provinces"], rect, bounds, False,
+                                         _PROVINCE_TOLERANCE_PX * unit / drawn_for))
+                         if closest else "",
+        })
+        # Where the data has no more detail to give, a closer layer would
+        # only repeat the one before it: keep one.
+        if len(out) > 1 and all(out[-1][key] == out[-2][key] for key in ("land", "borders")):
+            out[-2]["provinces"] = out[-1]["provinces"]
+            out.pop()
+    return out
+
+
 def _overlaps(bbox, bounds) -> bool:
     w, s, e, n = bounds
     return not (bbox[2] < w or bbox[0] > e or bbox[3] < s or bbox[1] > n)
@@ -425,6 +604,7 @@ def _draw_view(view: View, places: list[tuple[float, float]],
             "main": i == 0,
         })
 
+    labels = _label_spots(view, pins)
     return {
         "width": WIDTH,
         "height": view.height,
@@ -432,6 +612,8 @@ def _draw_view(view: View, places: list[tuple[float, float]],
         "coast": coast,
         "borders": "".join(borders),
         "pins": pins,
-        "labels": _label_spots(view, pins),
+        "labels": labels,
+        "cities": [] if scope == "world" else _city_spots(view, pins, labels),
+        "layers": [] if scope == "world" else _layers(view, rect, bounds),
         "scale": None if scope == "world" else _scale_bar(view),
     }

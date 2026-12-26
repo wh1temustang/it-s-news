@@ -8,6 +8,15 @@
       <path class="map-land" d="{{ data.land }}"/>
       <path class="map-borders" d="{{ data.borders }}"/>
     </svg>
+    {#- Finer layers, faded in as the reader zooms past each one's level. #}
+    {% for layer in data.layers %}
+    <svg class="map-layer" data-level="{{ loop.index }}" data-from="{{ layer.from }}" viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
+      <rect class="map-water" width="{{ data.width }}" height="{{ data.height }}"/>
+      <path class="map-land" d="{{ layer.land }}"/>
+      <path class="map-provinces" d="{{ layer.provinces }}"/>
+      <path class="map-borders" d="{{ layer.borders }}"/>
+    </svg>
+    {% endfor %}
     {% if data.route is defined %}
     <svg class="map-route-svg" viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
       <path class="map-route" d="{{ data.route.d }}"/>
@@ -19,6 +28,9 @@
     {% endfor %}
     {% for label in data.labels %}
     <span class="map-label{% if label.kind == "sea" %} map-label--sea{% endif %}" style="left: {{ label.left }}%; top: {{ label.top }}%;" aria-hidden="true">{{ label.zh if t.lang.startswith("zh") else label.en }}</span>
+    {% endfor %}
+    {% for city in data.cities %}
+    <span class="map-label map-label--city" data-tier="{{ city.tier }}" style="left: {{ city.left }}%; top: {{ city.top }}%;" aria-hidden="true">{{ city.name }}</span>
     {% endfor %}
     {% if data.scale %}
     <span class="map-scale" style="width: {{ data.scale.pct }}%" aria-hidden="true">{{ data.scale.label }}</span>
@@ -33,4 +45,160 @@
     </ol>
     <p class="note">{{ t("map.credit") }}</p>
   </figcaption>
+  {# Zoom: hidden until the script below wires it, so a reader without
+     JavaScript sees no buttons that do nothing. #}
+  <div class="map-tools" hidden>
+    <button type="button" class="map-tool" data-zoom="in" aria-label="{{ t("map.zoom_in") }}" title="{{ t("map.zoom_in") }}">+</button>
+    <button type="button" class="map-tool" data-zoom="out" aria-label="{{ t("map.zoom_out") }}" title="{{ t("map.zoom_out") }}">&minus;</button>
+    <button type="button" class="map-tool map-tool--reset" data-zoom="reset" hidden>{{ t("map.zoom_reset") }}</button>
+  </div>
+  <p class="note map-hint" hidden>{{ t("map.zoom_hint") }}</p>
+<script>
+/* Zoom and pan, scoped to this map through document.currentScript.
+   A plain wheel or one finger still scrolls the page: the map zooms with
+   a trackpad pinch, Ctrl or Cmd with the wheel, two fingers, a double
+   click or the buttons, and drags only once it is zoomed in. Pins and
+   labels keep their size and the land is redrawn, not stretched, so it
+   stays sharp; smaller towns' names fade in as the reader
+   zooms closer (each name carries the zoom tier it shows at). No network
+   calls. */
+(function () {
+  var fig = document.currentScript.closest('.map');
+  if (!fig || fig.dataset.zoomWired) return;
+  fig.dataset.zoomWired = '1';
+  var canvas = fig.querySelector('.map-canvas');
+  var tools = fig.querySelector('.map-tools');
+  var hint = fig.querySelector('.map-hint');
+  if (!canvas || !tools) return;
+  canvas.setAttribute('data-noflip', '');
+  tools.hidden = false;
+  if (hint) hint.hidden = false;
+  var reset = tools.querySelector('[data-zoom="reset"]');
+  var k = 1, x = 0, y = 0, MAX = 16;
+  // The map comes in ready-made layers, like a web map's zoom levels: the
+  // whole-map layer, then finer ones with a closer coastline and province
+  // lines, each faded in past its level. Zooming only moves the window onto
+  // them (each layer's viewBox narrows to the part in view), so they stay
+  // sharp vectors; pins and names move to where their places now fall.
+  var layers = Array.prototype.map.call(canvas.querySelectorAll('svg'), function (svg) {
+    var v = svg.viewBox.baseVal;
+    return { svg: svg, w: v.width, h: v.height };
+  });
+  var spots = Array.prototype.map.call(canvas.querySelectorAll('.map-pin, .map-label'), function (el) {
+    return { el: el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) };
+  });
+  var levels = Array.prototype.map.call(canvas.querySelectorAll('.map-layer'), function (svg) {
+    return parseFloat(svg.getAttribute('data-from'));
+  });
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tween = 0, shownNow = { k: 1, x: 0, y: 0 };
+
+  function draw(k, x, y) {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    var fx = w ? -x / (w * k) : 0, fy = h ? -y / (h * k) : 0;
+    layers.forEach(function (layer) {
+      layer.svg.setAttribute('viewBox', [fx * layer.w, fy * layer.h, layer.w / k, layer.h / k].join(' '));
+    });
+    spots.forEach(function (s) {
+      var l = (s.l / 100 - fx) * k * 100, t = (s.t / 100 - fy) * k * 100;
+      s.el.style.left = l + '%';
+      s.el.style.top = t + '%';
+      s.el.style.visibility = l < -10 || l > 110 || t < -10 || t > 110 ? 'hidden' : '';
+    });
+  }
+  function apply(smooth) {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    x = Math.min(0, Math.max(w - w * k, x));
+    y = Math.min(0, Math.max(h - h * k, y));
+    canvas.style.setProperty('--map-k', k);
+    canvas.classList.toggle('is-zoomed', k > 1);
+    canvas.setAttribute('data-zoom-tier', k >= 13 ? 4 : k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
+    canvas.setAttribute('data-zoom-level', levels.filter(function (from) { return k >= from; }).length);
+    if (reset) reset.hidden = k === 1;
+    cancelAnimationFrame(tween);
+    var shown = shownNow;
+    var to = { k: k, x: x, y: y };
+    if (!smooth || still) { shownNow = to; draw(k, x, y); return; }
+    var start = null;
+    tween = requestAnimationFrame(function step(now) {
+      if (start === null) start = now;
+      var p = Math.min(1, (now - start) / 320), e = 1 - Math.pow(1 - p, 3);
+      // Ease the zoom in log space so it feels even at every level.
+      var kk = Math.exp(Math.log(shown.k) + (Math.log(to.k) - Math.log(shown.k)) * e);
+      var mx = shown.x + (to.x - shown.x) * e, my = shown.y + (to.y - shown.y) * e;
+      shownNow = { k: kk, x: mx, y: my };
+      draw(kk, mx, my);
+      if (p < 1) tween = requestAnimationFrame(step);
+    });
+  }
+  function zoomAt(next, cx, cy, smooth) {
+    next = Math.max(1, Math.min(MAX, next));
+    x = cx - (cx - x) * next / k;
+    y = cy - (cy - y) * next / k;
+    k = next;
+    apply(smooth);
+  }
+  function local(e) {
+    var r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  tools.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-zoom]');
+    if (!b) return;
+    var cx = canvas.clientWidth / 2, cy = canvas.clientHeight / 2;
+    var how = b.getAttribute('data-zoom');
+    if (how === 'in') zoomAt(k * 1.6, cx, cy, true);
+    else if (how === 'out') zoomAt(k / 1.6, cx, cy, true);
+    else { k = 1; x = 0; y = 0; apply(true); }
+  });
+  canvas.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    var p = local(e);
+    zoomAt(k * Math.exp(-e.deltaY * 0.01), p[0], p[1], false);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', function (e) {
+    var p = local(e);
+    zoomAt(k * 2, p[0], p[1], true);
+  });
+
+  var points = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    points[e.pointerId] = local(e);
+    if (Object.keys(points).length > 1 || k > 1) {
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!(e.pointerId in points)) return;
+    var p = local(e), ids = Object.keys(points);
+    if (ids.length >= 2) {
+      var a = points[ids[0]], b = points[ids[1]];
+      points[e.pointerId] = p;
+      var a2 = points[ids[0]], b2 = points[ids[1]];
+      var before = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      var after = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
+      var mx = (a2[0] + b2[0]) / 2, my = (a2[1] + b2[1]) / 2;
+      x += mx - (a[0] + b[0]) / 2;
+      y += my - (a[1] + b[1]) / 2;
+      if (before > 0) zoomAt(k * after / before, mx, my, false);
+      else apply(false);
+    } else if (k > 1) {
+      var q = points[e.pointerId];
+      x += p[0] - q[0];
+      y += p[1] - q[1];
+      points[e.pointerId] = p;
+      apply(false);
+    } else {
+      points[e.pointerId] = p;
+    }
+  });
+  function lift(e) { delete points[e.pointerId]; }
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  window.addEventListener('resize', function () { apply(false); });
+})();
+</script>
 </figure>

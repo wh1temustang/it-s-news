@@ -1,7 +1,7 @@
 
 /* --- map --- */
 
-.map { margin: 0; }
+.map { position: relative; margin: 0; }
 
 .map-canvas {
   position: relative;
@@ -40,6 +40,37 @@
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
   animation: map-march 6s linear infinite;
+}
+
+/* Finer layers, made at render time from 1:10m data, lie over the base
+   map and fade in as the reader zooms past each one's level: a closer
+   coastline, and province or state lines. */
+.map-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.map-canvas[data-zoom-level="1"] .map-layer[data-level="1"],
+.map-canvas[data-zoom-level="2"] .map-layer:is([data-level="1"], [data-level="2"]) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s;
+}
+
+/* A layer's own water hides the coarser coastline beneath it. */
+.map-water { fill: var(--water); }
+
+.map-provinces {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 0.75;
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 /* Pins are HTML so they stay the same size however small the map gets. */
@@ -214,3 +245,88 @@
   from { opacity: 0.8; transform: scale(0.6); }
   to   { opacity: 0; transform: scale(1.5); }
 }
+
+/* --- zoom and pan (wired by the map's own script) --- */
+
+/* One finger scrolls the page until the map is zoomed in; two fingers
+   pinch. Zoomed in, a finger or the mouse drags the map. */
+.map-canvas { touch-action: pan-y; }
+.map-canvas.is-zoomed { touch-action: none; cursor: grab; }
+.map-canvas.is-zoomed:active { cursor: grabbing; }
+
+/* The script redraws the land at each zoom (no stretched picture, so it
+   stays sharp) and moves pins and names, which keep their size. A layer
+   that animates its own transform, such as the book layout's map stage,
+   holds still while zoomed so nothing is drawn as a scaled bitmap. */
+.map-canvas.is-zoomed > .map-stage { animation: none; transform: none; }
+
+/* Town and city names: a dot on the place, the name beside it. The main
+   towns show on the whole map; smaller places fade in as the reader zooms
+   closer (data-tier 1 to 4 show from about 2x, 3.5x, 7x and 13x). */
+.map-label--city {
+  transform: translate(-5px, -50%);
+  transform-origin: 5px 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: opacity 0.35s ease;
+}
+
+.map-label--city::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.map-label--city:not([data-tier="0"]) { opacity: 0; }
+
+.map-canvas[data-zoom-tier="1"] .map-label--city[data-tier="1"],
+.map-canvas[data-zoom-tier="2"] .map-label--city:is([data-tier="1"], [data-tier="2"]),
+.map-canvas[data-zoom-tier="3"] .map-label--city:is([data-tier="1"], [data-tier="2"], [data-tier="3"]),
+.map-canvas[data-zoom-tier="4"] .map-label--city:not([data-tier="0"]) { opacity: 1; }
+
+/* The scale bar only measures the whole view. */
+.map-canvas.is-zoomed .map-scale { display: none; }
+
+.map-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.map-tools[hidden],
+.map-tool[hidden],
+.map-hint[hidden] { display: none; }
+
+.map-tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: 700 18px/1 var(--sans);
+  cursor: pointer;
+}
+
+.map-tool--reset { font-size: 13px; }
+
+.map-tool:hover { border-color: var(--accent); }
+.map-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.map-hint { margin-top: 4px; }
