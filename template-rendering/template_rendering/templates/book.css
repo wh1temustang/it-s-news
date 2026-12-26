@@ -25,12 +25,11 @@
   /* Film grain: a tile of noise, drawn inline so nothing loads. */
   --grain: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27180%27%20height=%27180%27%3E%3Cfilter%20id=%27g%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%20.12%200%200%200%200%20.09%200%200%200%200%20.05%200%200%200%20.32%200%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23g%29%27/%3E%3C/svg%3E);
 
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  overflow: hidden;
+  /* The page itself scrolls, as any web page does: a long story reads
+     with the wheel, the trackpad or a finger, and nothing is clipped. */
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: max(14px, env(safe-area-inset-top, 0px)) 12px 0;
   background:
     radial-gradient(ellipse 70% 60% at 50% 40%, var(--desk-glow), transparent 72%),
@@ -83,12 +82,11 @@
 .book-js .book {
   position: relative;
   z-index: 1;
-  justify-self: center;
-  align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   width: min(760px, 100%);
-  height: 100%;
+  margin: 0 auto;
   perspective: 2400px;
 }
 
@@ -112,8 +110,12 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: min(1480px, 100%);
   }
+  /* The index stays in view beside the story as the page scrolls. */
   .book-js .book-verso {
     display: block;
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 90px);
     overflow-y: auto;
     padding: 30px clamp(24px, 3.5vw, 52px);
     border-radius: 3px 0 0 3px;
@@ -126,55 +128,51 @@
 
 .book-js .book-stage {
   position: relative;
-  transform-style: preserve-3d;
   border-radius: 0 3px 3px 0;
   box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.65);
 }
 
 /* --- a leaf: one sheet, with a front and a back --- */
 
+/* The current sheet sits in the page's flow, as tall as its story; a
+   sheet underneath during a turn lies on top of the stack. Nothing scrolls
+   inside a sheet, and the 3D needed to turn one is only switched on while
+   it turns (some browsers won't scroll through a 3D context). */
 .book-js .leaf {
-  position: absolute;
-  inset: 0;
   display: none;
   transform-origin: left center;
-  transform-style: preserve-3d;
 }
 
-.book-js .leaf.is-current,
-.book-js .leaf.is-under { display: block; }
-
-.book-js .leaf.is-under { z-index: 1; }
-.book-js .leaf.is-current { z-index: 2; }
+.book-js .leaf.is-current { display: block; position: relative; z-index: 2; }
+.book-js .leaf.is-under { display: block; position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
 .book-js .leaf.is-turning-out,
-.book-js .leaf.is-turning-in { z-index: 3; }
-
-.book-js .leaf-face,
-.book-js .leaf-back {
-  position: absolute;
-  inset: 0;
-  border-radius: 0 3px 3px 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow: inset 26px 0 30px -24px var(--spine);
-}
+.book-js .leaf.is-turning-in { z-index: 3; transform-style: preserve-3d; }
 
 .book-js .leaf-face {
+  position: relative;
+  min-height: calc(100dvh - 90px);
   container-type: inline-size;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset 26px 0 30px -24px var(--spine);
   touch-action: pan-y;
   padding: 18px clamp(14px, 4.5vw, 48px) 72px;
   outline: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--paper-ink) transparent;
 }
 
 /* The back of a turning sheet: the other side of the newsprint. */
 .book-js .leaf-back {
+  display: none;
+  position: absolute;
+  inset: 0;
   transform: rotateY(180deg);
   border-radius: 3px 0 0 3px;
   box-shadow: inset -26px 0 30px -24px var(--spine);
+}
+
+.book-js .leaf:is(.is-turning-out, .is-turning-in) .leaf-back { display: block; }
+.book-js .leaf:is(.is-turning-out, .is-turning-in) :is(.leaf-face, .leaf-back) {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Turning: the sheet lifts off the spine, sags a little in the middle of
@@ -733,9 +731,12 @@
 .book-js .book-corner:focus-visible { outline: 2px solid var(--news-red); outline-offset: -4px; }
 .book-js .book-corner[disabled] { display: none; }
 
+/* The page buttons stay at the foot of the window while a story scrolls. */
 .book-js .book-bar {
-  position: relative;
-  z-index: 1;
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--desk) 92%, transparent) 40%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -777,7 +778,7 @@
 /* --- dust in the lamplight over the desk --- */
 
 .book-js .book-motes {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
@@ -826,13 +827,13 @@
 
 /* Printing: every page, one after another. */
 @media print {
-  .edition-page.book-js { position: static; display: block; overflow: visible; background: none; }
-  .book-js .book { display: block; width: auto; height: auto; }
+  .edition-page.book-js { min-height: 0; background: none; }
+  .book-js .book { display: block; width: auto; }
   .book-js .book-verso, .book-js .book-bar, .book-js .book-corner, .book-js .book-motes,
   .book-js .leaf-back, .book-js .leaf .scene::after { display: none; }
   .book-js .book-stage { box-shadow: none; }
   .book-js .leaf { position: static; display: block; transform: none; break-after: page; }
-  .book-js .leaf-face { position: static; overflow: visible; }
+  .book-js .leaf-face { min-height: 0; }
   .book-js .leaf .book-wait,
   .book-js .leaf .book-wait * { animation: none !important; }
 }

@@ -265,7 +265,9 @@
     var from = leaves[current];
     var to = leaves[target];
     var forward = target > current;
-    to.querySelector('.leaf-face').scrollTop = 0;
+    // The new page starts at its top: bring the paper's top into view.
+    var top = book.getBoundingClientRect().top + window.pageYOffset - 10;
+    if (window.pageYOffset > top) window.scrollTo(0, top);
     arm(to);
     current = target;
     if (reduce) {
