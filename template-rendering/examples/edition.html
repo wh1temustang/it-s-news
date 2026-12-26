@@ -1205,7 +1205,7 @@ a {
 
 /* --- map --- */
 
-.map { margin: 0; }
+.map { position: relative; margin: 0; }
 
 .map-canvas {
   position: relative;
@@ -1418,6 +1418,63 @@ a {
   from { opacity: 0.8; transform: scale(0.6); }
   to   { opacity: 0; transform: scale(1.5); }
 }
+
+/* --- zoom and pan (wired by the map's own script) --- */
+
+/* One finger scrolls the page until the map is zoomed in; two fingers
+   pinch. Zoomed in, a finger or the mouse drags the map. */
+.map-canvas { touch-action: pan-y; }
+.map-canvas.is-zoomed { touch-action: none; cursor: grab; }
+.map-canvas.is-zoomed:active { cursor: grabbing; }
+
+.map-pan {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.map-pan--smooth { transition: transform 0.35s var(--ease); }
+
+/* Pins and labels keep their size as the land grows under them. */
+.map-pan .map-pin,
+.map-pan .map-label { scale: calc(1 / var(--map-k, 1)); }
+
+/* The scale bar only measures the whole view. */
+.map-canvas.is-zoomed .map-scale { display: none; }
+
+.map-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.map-tools[hidden],
+.map-tool[hidden],
+.map-hint[hidden] { display: none; }
+
+.map-tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: 700 18px/1 var(--sans);
+  cursor: pointer;
+}
+
+.map-tool--reset { font-size: 13px; }
+
+.map-tool:hover { border-color: var(--accent); }
+.map-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.map-hint { margin-top: 4px; }
 
 /* --- quote --- */
 
@@ -1693,6 +1750,116 @@ a {
     </ol>
     <p class="note">Map data: Natural Earth</p>
   </figcaption>
+  <div class="map-tools" hidden>
+    <button type="button" class="map-tool" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" class="map-tool" data-zoom="out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+    <button type="button" class="map-tool map-tool--reset" data-zoom="reset" hidden>Reset</button>
+  </div>
+  <p class="note map-hint" hidden>Pinch, or hold Ctrl or Cmd and scroll, to zoom the map. Zoomed in, drag to move around.</p>
+<script>
+/* Zoom and pan, scoped to this map through document.currentScript.
+   A plain wheel or one finger still scrolls the page: the map zooms with
+   a trackpad pinch, Ctrl or Cmd with the wheel, two fingers, a double
+   click or the buttons, and drags only once it is zoomed in. Pins and
+   labels keep their size. No network calls. */
+(function () {
+  var fig = document.currentScript.closest('.map');
+  if (!fig || fig.dataset.zoomWired) return;
+  fig.dataset.zoomWired = '1';
+  var canvas = fig.querySelector('.map-canvas');
+  var tools = fig.querySelector('.map-tools');
+  var hint = fig.querySelector('.map-hint');
+  if (!canvas || !tools) return;
+  var pan = document.createElement('div');
+  pan.className = 'map-pan';
+  while (canvas.firstChild) pan.appendChild(canvas.firstChild);
+  canvas.appendChild(pan);
+  canvas.setAttribute('data-noflip', '');
+  tools.hidden = false;
+  if (hint) hint.hidden = false;
+  var reset = tools.querySelector('[data-zoom="reset"]');
+  var k = 1, x = 0, y = 0, MAX = 5;
+
+  function apply(smooth) {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    x = Math.min(0, Math.max(w - w * k, x));
+    y = Math.min(0, Math.max(h - h * k, y));
+    pan.classList.toggle('map-pan--smooth', !!smooth);
+    pan.style.transform = k === 1 ? '' : 'translate(' + x + 'px, ' + y + 'px) scale(' + k + ')';
+    canvas.style.setProperty('--map-k', k);
+    canvas.classList.toggle('is-zoomed', k > 1);
+    if (reset) reset.hidden = k === 1;
+  }
+  function zoomAt(next, cx, cy, smooth) {
+    next = Math.max(1, Math.min(MAX, next));
+    x = cx - (cx - x) * next / k;
+    y = cy - (cy - y) * next / k;
+    k = next;
+    apply(smooth);
+  }
+  function local(e) {
+    var r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  tools.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-zoom]');
+    if (!b) return;
+    var cx = canvas.clientWidth / 2, cy = canvas.clientHeight / 2;
+    var how = b.getAttribute('data-zoom');
+    if (how === 'in') zoomAt(k * 1.6, cx, cy, true);
+    else if (how === 'out') zoomAt(k / 1.6, cx, cy, true);
+    else { k = 1; x = 0; y = 0; apply(true); }
+  });
+  canvas.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    var p = local(e);
+    zoomAt(k * Math.exp(-e.deltaY * 0.01), p[0], p[1], false);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', function (e) {
+    var p = local(e);
+    zoomAt(k * 2, p[0], p[1], true);
+  });
+
+  var points = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    points[e.pointerId] = local(e);
+    if (Object.keys(points).length > 1 || k > 1) {
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!(e.pointerId in points)) return;
+    var p = local(e), ids = Object.keys(points);
+    if (ids.length >= 2) {
+      var a = points[ids[0]], b = points[ids[1]];
+      points[e.pointerId] = p;
+      var a2 = points[ids[0]], b2 = points[ids[1]];
+      var before = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      var after = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
+      var mx = (a2[0] + b2[0]) / 2, my = (a2[1] + b2[1]) / 2;
+      x += mx - (a[0] + b[0]) / 2;
+      y += my - (a[1] + b[1]) / 2;
+      if (before > 0) zoomAt(k * after / before, mx, my, false);
+      else apply(false);
+    } else if (k > 1) {
+      var q = points[e.pointerId];
+      x += p[0] - q[0];
+      y += p[1] - q[1];
+      points[e.pointerId] = p;
+      apply(false);
+    } else {
+      points[e.pointerId] = p;
+    }
+  });
+  function lift(e) { delete points[e.pointerId]; }
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  window.addEventListener('resize', function () { apply(false); });
+})();
+</script>
 </figure>
 
   </section>

@@ -15,7 +15,7 @@ from itsnews_common.article import load as load_article
 from itsnews_common.schema import validate
 from itsnews_common.storyboard import load as load_storyboard
 from template_rendering import rules
-from template_rendering.kit import KIT
+from template_rendering.kit import KIT, PACKAGE_DIR
 
 TEMPLATES = KIT.load_templates()
 
@@ -489,6 +489,43 @@ class MapRouteTests(unittest.TestCase):
         data = self._data()
         data["route"] = [{"lat": 25.2, "lng": 57.8}]
         self.assertTrue(validate(data, TEMPLATES["map"].schema))
+
+
+
+class MapZoomTests(unittest.TestCase):
+    """Zoom and pan: wired by the map's own script, words from the labels."""
+
+    def _html(self, labels=None):
+        env = KIT.environment()
+        storyboard = {"headline": {"title": "T", "dek": "D", "topic": "world"},
+                      "scenes": [{"template": "map", "question": "Where?",
+                                  "data": TEMPLATES["map"].example["data"]}]}
+        view = KIT.story_view(env, TEMPLATES, storyboard, Article(body=""),
+                              labels or KIT.labels())
+        return view["scenes"][0]["html"]
+
+    def test_the_controls_start_hidden_and_the_script_wires_them(self):
+        html = self._html()
+        self.assertIn('<div class="map-tools" hidden>', html)
+        self.assertIn('<p class="note map-hint" hidden>', html)
+        self.assertIn('aria-label="Zoom in"', html)
+        self.assertIn("document.currentScript.closest('.map')", html)
+
+    def test_a_plain_wheel_still_scrolls_the_page(self):
+        # Only a pinch (which a trackpad sends as Ctrl + wheel) or Ctrl/Cmd
+        # with the wheel zooms; anything else is left to the page.
+        html = self._html()
+        self.assertIn("if (!e.ctrlKey && !e.metaKey) return;", html)
+
+    def test_the_zoom_script_makes_no_network_calls(self):
+        html = self._html()
+        for call in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "Math.random"):
+            self.assertNotIn(call, html)
+
+    def test_traditional_chinese_words_reach_the_controls(self):
+        from template_rendering.labels import load_labels
+        html = self._html(load_labels(PACKAGE_DIR.parent / "labels" / "zh-Hant.json"))
+        self.assertIn('aria-label="放大"', html)
 
 
 if __name__ == "__main__":

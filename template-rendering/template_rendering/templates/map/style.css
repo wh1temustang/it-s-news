@@ -1,7 +1,7 @@
 
 /* --- map --- */
 
-.map { margin: 0; }
+.map { position: relative; margin: 0; }
 
 .map-canvas {
   position: relative;
@@ -214,3 +214,60 @@
   from { opacity: 0.8; transform: scale(0.6); }
   to   { opacity: 0; transform: scale(1.5); }
 }
+
+/* --- zoom and pan (wired by the map's own script) --- */
+
+/* One finger scrolls the page until the map is zoomed in; two fingers
+   pinch. Zoomed in, a finger or the mouse drags the map. */
+.map-canvas { touch-action: pan-y; }
+.map-canvas.is-zoomed { touch-action: none; cursor: grab; }
+.map-canvas.is-zoomed:active { cursor: grabbing; }
+
+.map-pan {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.map-pan--smooth { transition: transform 0.35s var(--ease); }
+
+/* Pins and labels keep their size as the land grows under them. */
+.map-pan .map-pin,
+.map-pan .map-label { scale: calc(1 / var(--map-k, 1)); }
+
+/* The scale bar only measures the whole view. */
+.map-canvas.is-zoomed .map-scale { display: none; }
+
+.map-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+
+.map-tools[hidden],
+.map-tool[hidden],
+.map-hint[hidden] { display: none; }
+
+.map-tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: 700 18px/1 var(--sans);
+  cursor: pointer;
+}
+
+.map-tool--reset { font-size: 13px; }
+
+.map-tool:hover { border-color: var(--accent); }
+.map-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.map-hint { margin-top: 4px; }
