@@ -43,6 +43,26 @@ cover number (its hero scene) above the fold.
 Give every story a `hook` (see [agent/writing.md](agent/writing.md));
 without one, the dek takes its place.
 
+### The book layout
+
+`"layout": "book"` in the manifest (or `--layout book` on the edition
+command, which overrides the manifest) binds the same edition as a book
+the reader flips through: a cover with the masthead and the contents,
+one story a page under its section's running head, and a back page
+with the colophon. On a wide screen the book opens as a spread, the
+contents on the left-hand page. Pages turn by swipe (touch or pen), by
+a page's folded corner, by the buttons under the book or by the arrow
+keys; a link to a story, section or scene opens its page. With reduced
+motion the page changes at once, without the turn.
+
+Nothing about the stories changes. The page renders as the usual
+edition, then `templates/book.js` rebinds it in the browser (styles in
+`templates/book.css`, words through the `book.*` labels), so a reader
+without JavaScript, a search engine and a printer all get every story.
+A book shows each story's folded scenes open — a page already holds one
+story, which is what the fold was for. `examples/book-edition.json` is
+a sample; its page is committed beside it, like the other examples.
+
 ### Which stories get an animation
 
 By default an edition is templates throughout. One story may also carry an
@@ -104,7 +124,8 @@ storyboards.
   renderer or an example, render them again with
   `.venv/bin/python -m template_rendering render examples/<name>.md examples/<name>.storyboard.json -o examples/<name>.html`,
   and the example edition with
-  `.venv/bin/python -m template_rendering edition examples/edition.json -o examples/edition.html`.
+  `.venv/bin/python -m template_rendering edition examples/edition.json -o examples/edition.html`
+  (and the same for `english-edition.json` and `book-edition.json`).
   A test fails while they're stale.
 - Rendering must stay deterministic: no timestamps, randomness or network
   access in `template_rendering/` or `../common/`.

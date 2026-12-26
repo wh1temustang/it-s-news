@@ -193,6 +193,12 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   thumbnail, never a placeholder or a substitute picture. The file must
   sit beside the manifest; the edition command refuses one over 256 KiB
   or one that is not a JPEG, PNG, GIF or WebP.
+- Layout: `"layout": "book"` in the manifest (or `--layout book` on the
+  edition command) binds the edition as a book to flip through — a
+  cover with the contents, one story a page, a back page. Storyboards
+  don't change; the book is built in the browser from the same markup,
+  so without JavaScript the reader still gets the long page. Leave it
+  out (`"scroll"`) for the usual long page.
 - Ordering: lead with the scene answering the main question; then where
   (`map`) and when (`timeline`); then reaction (`voices`, `quote`,
   `cause-effect`). Ties: `game`, `scale`, `flow`, `breakdown`, `list`,
@@ -253,7 +259,7 @@ page.
 ```sh
 .venv/bin/python -m template_rendering check <article.md> <storyboard.json>
 .venv/bin/python -m template_rendering render <article.md> <storyboard.json> -o <out.html>
-.venv/bin/python -m template_rendering edition <manifest.json> -o <out.html> --labels <file.json>
+.venv/bin/python -m template_rendering edition <manifest.json> -o <out.html> --labels <file.json> [--layout book]
 .venv/bin/python -m template_rendering scan <out.html>
 ```
 

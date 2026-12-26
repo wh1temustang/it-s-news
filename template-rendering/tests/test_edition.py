@@ -431,5 +431,103 @@ class TraditionalChineseLabelsTests(unittest.TestCase):
         self.assertIn(">看詳情<", html)
 
 
+class BookLayoutTests(unittest.TestCase):
+    """"layout": "book": the same edition, bound as a book to flip through."""
+
+    BOOK = EXAMPLES / "book-edition.json"
+    TEMPLATES = PACKAGE_DIR / "templates"
+
+    def _edition(self, layout="book"):
+        a, sb = NIGHT_TRAIN
+        return edition.Edition("T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])],
+                               layout=layout)
+
+    def test_a_book_carries_its_script_style_and_words(self):
+        html = edition.render(self._edition())
+        self.assertIn('<div class="edition-page edition-page--book" lang="en" data-book', html)
+        self.assertIn('data-label-page="Page {n} of {total}"', html)
+        self.assertIn(".book-js .leaf", html)
+        self.assertIn("page.classList.add('book-js')", html)
+
+    def test_a_scrolling_edition_carries_none_of_it(self):
+        html = edition.render(self._edition("scroll"))
+        self.assertIn('<div class="edition-page" lang="en">', html)
+        self.assertNotIn("data-book", html)
+        self.assertNotIn("book-js", html)
+
+    def test_without_javascript_the_book_still_holds_every_story(self):
+        # The book is built in the browser from the usual edition markup,
+        # so a reader without JavaScript gets the long page.
+        ed = edition.load(self.BOOK)
+        html = edition.render(ed)
+        for n in range(1, len(ed.stories) + 1):
+            self.assertIn(f'id="story-{n}"', html)
+        for section in ed.sections:
+            self.assertIn(f'<a href="#{section.id}">', html)
+
+    def test_the_book_loads_nothing_from_elsewhere(self):
+        self.assertEqual(external_loads(edition.render(edition.load(self.BOOK))), [])
+
+    def test_the_book_files_hold_no_template_syntax(self):
+        # They are inlined with {% include %}; Jinja syntax in them would be run.
+        for name in ("book.css", "book.js"):
+            text = (self.TEMPLATES / name).read_text(encoding="utf-8")
+            for mark in ("{{", "{%", "{#"):
+                self.assertNotIn(mark, text, name)
+
+    def test_book_colours_are_tokens(self):
+        # The book has a palette of its own, set as custom properties for
+        # light and dark mode; rules use the tokens, never raw colours.
+        css = (self.TEMPLATES / "book.css").read_text(encoding="utf-8")
+        for line in css.splitlines():
+            if re.search(r"#[0-9a-fA-F]{3,8}\b", line):
+                self.assertRegex(line.strip(), r"^--[\w-]+:", line)
+
+    def test_the_book_script_turns_no_page_into_a_network_call(self):
+        js = (self.TEMPLATES / "book.js").read_text(encoding="utf-8")
+        for call in ("fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "Math.random"):
+            self.assertNotIn(call, js)
+
+    def test_the_manifest_sets_the_layout_and_rejects_unknown_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("night-train.md", "night-train.storyboard.json"):
+                (Path(tmp) / name).write_text((EXAMPLES / name).read_text(encoding="utf-8"),
+                                              encoding="utf-8")
+            manifest = {"title": "T", "sections": [{"id": "travel", "title": "Travel",
+                        "stories": [{"article": "night-train.md",
+                                     "storyboard": "night-train.storyboard.json"}]}]}
+            path = Path(tmp) / "e.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(edition.load(path).layout, "scroll")
+            path.write_text(json.dumps({**manifest, "layout": "book"}), encoding="utf-8")
+            self.assertEqual(edition.load(path).layout, "book")
+            path.write_text(json.dumps({**manifest, "layout": "scroll-book"}), encoding="utf-8")
+            with self.assertRaises(edition.EditionError):
+                edition.load(path)
+
+    def test_the_command_line_can_bind_any_edition_as_a_book(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "book.html"
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = cli.main(["edition", str(MANIFEST), "-o", str(target), "--layout", "book"])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertIn("data-book", target.read_text(encoding="utf-8"))
+
+    def test_the_committed_example_book_matches_a_fresh_render(self):
+        committed = (EXAMPLES / "book-edition.html").read_text(encoding="utf-8")
+        self.assertEqual(committed, edition.render(edition.load(self.BOOK)),
+                         "examples/book-edition.html is stale: render it again with "
+                         "python -m template_rendering edition examples/book-edition.json "
+                         "-o examples/book-edition.html")
+
+    def test_traditional_chinese_words_reach_the_book(self):
+        from template_rendering.labels import load_labels
+        html = edition.render(self._edition(),
+                              labels=load_labels(PACKAGE_DIR.parent / "labels" / "zh-Hant.json"))
+        self.assertIn('data-label-contents="目錄"', html)
+        self.assertIn('data-label-page="第 {n} 頁，共 {total} 頁"', html)
+
+
 if __name__ == "__main__":
     unittest.main()
