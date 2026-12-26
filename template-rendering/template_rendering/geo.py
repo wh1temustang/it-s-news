@@ -63,6 +63,29 @@ def _world() -> tuple[list[tuple[tuple, Ring]], list[tuple[tuple, Ring]]]:
     return [decode(r) for r in data["land"]], [decode(b) for b in data["borders"]]
 
 
+def _decoder(scale: int):
+    def decode(encoded: list[int]) -> tuple[tuple, Ring]:
+        x, y = encoded[0], encoded[1]
+        points = [(x / scale, y / scale)]
+        for i in range(2, len(encoded), 2):
+            x += encoded[i]
+            y += encoded[i + 1]
+            points.append((x / scale, y / scale))
+        lngs = [p[0] for p in points]
+        lats = [p[1] for p in points]
+        return (min(lngs), min(lats), max(lngs), max(lats)), points
+    return decode
+
+
+@lru_cache(maxsize=1)
+def _world_fine() -> dict[str, list[tuple[tuple, Ring]]]:
+    """Natural Earth 1:10m land, borders and province lines, for the
+    finer layers a map fades to as the reader zooms in."""
+    data = json.loads((DATA_DIR / "world-fine.json").read_text(encoding="utf-8"))
+    decode = _decoder(data["scale"])
+    return {key: [decode(r) for r in data[key]] for key in ("land", "borders", "provinces")}
+
+
 @lru_cache(maxsize=1)
 def _labels() -> list[dict]:
     """Reference names: countries and seas, each with an anchor (lat, lng).
@@ -200,6 +223,15 @@ CITY_TIER_CAPS = (5, 10, 20, 40, 60)
 _CITY_FONT_PX = 12
 _PIN_CLEAR_PX = 18
 _SAME_PLACE_KM = 5
+
+# Finer layers, like a web map's zoom levels: (shown from this zoom, drawn
+# sharp for that zoom). Each is made once, at render time, from the 1:10m
+# data: a closer coastline and the province or state lines. The page fades
+# to a layer as the reader zooms past its first number; the base layer
+# (1:50m) covers the whole map.
+MAP_LAYERS = ((3.0, 6.0), (9.0, 16.0))
+_LAYER_TOLERANCE_PX = 0.6
+_PROVINCE_TOLERANCE_PX = 2.0
 
 
 def _city_spots(view: View, pins: list[dict], labels: list[dict]) -> list[dict]:
@@ -412,6 +444,73 @@ def _n(tenths: int) -> str:
     return f"{sign}{whole}.{frac}" if frac else f"{sign}{whole}"
 
 
+def _simplify(points: Ring, tol: float) -> Ring:
+    """Douglas-Peucker on projected points; iterative for long coastlines."""
+    if tol <= 0 or len(points) < 3:
+        return points
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        start, end = stack.pop()
+        (x1, y1), (x2, y2) = points[start], points[end]
+        dx, dy = x2 - x1, y2 - y1
+        norm = math.hypot(dx, dy)
+        best, best_i = -1.0, -1
+        for i in range(start + 1, end):
+            px, py = points[i]
+            d = (math.hypot(px - x1, py - y1) if norm == 0
+                 else abs(dy * px - dx * py + x2 * y1 - y2 * x1) / norm)
+            if d > best:
+                best, best_i = d, i
+        if best > tol:
+            keep[best_i] = True
+            stack.append((start, best_i))
+            stack.append((best_i, end))
+    return [p for p, k in zip(points, keep) if k]
+
+
+def _shapes(view: View, shapes, rect, bounds, close: bool, tol: float = 0.0) -> list[str]:
+    """Paths for the shapes inside the view, projected, simplified, clipped."""
+    out = []
+    for bbox, points in shapes:
+        if not _overlaps(bbox, bounds):
+            continue
+        projected = _simplify([view.project(*p) for p in points], tol)
+        if close:
+            path = _path(_clip_polygon(projected, *rect), close=True)
+            if path:
+                out.append(path)
+        else:
+            out += [_path(run, close=False) for run in _clip_line(projected, *rect)]
+    return [p for p in out if p]
+
+
+def _layers(view: View, rect, bounds) -> list[dict]:
+    fine = _world_fine()
+    unit = WIDTH / _NOMINAL_MAP_PX
+    out = []
+    for i, (shown_from, drawn_for) in enumerate(MAP_LAYERS):
+        tol = _LAYER_TOLERANCE_PX * unit / drawn_for
+        # Province and state lines (large federations only) are a hint,
+        # drawn thin and dotted: only on the closest layer.
+        closest = i == len(MAP_LAYERS) - 1
+        out.append({
+            "from": shown_from,
+            "land": "".join(_shapes(view, fine["land"], rect, bounds, True, tol)),
+            "borders": "".join(_shapes(view, fine["borders"], rect, bounds, False, tol)),
+            "provinces": "".join(_shapes(view, fine["provinces"], rect, bounds, False,
+                                         _PROVINCE_TOLERANCE_PX * unit / drawn_for))
+                         if closest else "",
+        })
+        # Where the data has no more detail to give, a closer layer would
+        # only repeat the one before it: keep one.
+        if len(out) > 1 and all(out[-1][key] == out[-2][key] for key in ("land", "borders")):
+            out[-2]["provinces"] = out[-1]["provinces"]
+            out.pop()
+    return out
+
+
 def _overlaps(bbox, bounds) -> bool:
     w, s, e, n = bounds
     return not (bbox[2] < w or bbox[0] > e or bbox[3] < s or bbox[1] > n)
@@ -515,5 +614,6 @@ def _draw_view(view: View, places: list[tuple[float, float]],
         "pins": pins,
         "labels": labels,
         "cities": [] if scope == "world" else _city_spots(view, pins, labels),
+        "layers": [] if scope == "world" else _layers(view, rect, bounds),
         "scale": None if scope == "world" else _scale_bar(view),
     }

@@ -511,6 +511,14 @@ class MapZoomTests(unittest.TestCase):
         self.assertIn('aria-label="Zoom in"', html)
         self.assertIn("document.currentScript.closest('.map')", html)
 
+    def test_zooming_moves_a_window_onto_vector_layers_never_stretches_them(self):
+        # A CSS scale on the map turns it into a blurry bitmap; the script
+        # narrows each layer's viewBox instead and fades finer layers in.
+        html = self._html()
+        self.assertIn("setAttribute('viewBox'", html)
+        self.assertIn("data-zoom-level", html)
+        self.assertNotIn("scale(' + k", html)
+
     def test_a_plain_wheel_still_scrolls_the_page(self):
         # Only a pinch (which a trackpad sends as Ctrl + wheel) or Ctrl/Cmd
         # with the wheel zooms; anything else is left to the page.

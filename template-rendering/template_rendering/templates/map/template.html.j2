@@ -8,6 +8,14 @@
       <path class="map-land" d="{{ data.land }}"/>
       <path class="map-borders" d="{{ data.borders }}"/>
     </svg>
+    {#- Finer layers, faded in as the reader zooms past each one's level. #}
+    {% for layer in data.layers %}
+    <svg class="map-layer" data-level="{{ loop.index }}" data-from="{{ layer.from }}" viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
+      <path class="map-land" d="{{ layer.land }}"/>
+      <path class="map-provinces" d="{{ layer.provinces }}"/>
+      <path class="map-borders" d="{{ layer.borders }}"/>
+    </svg>
+    {% endfor %}
     {% if data.route is defined %}
     <svg class="map-route-svg" viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
       <path class="map-route" d="{{ data.route.d }}"/>
@@ -66,15 +74,20 @@
   if (hint) hint.hidden = false;
   var reset = tools.querySelector('[data-zoom="reset"]');
   var k = 1, x = 0, y = 0, MAX = 16;
-  // Zooming redraws the map rather than stretching a picture of it, so it
-  // stays sharp: each layer's viewBox narrows to the part in view, and the
-  // pins and names move to where their places now fall, at their own size.
+  // The map comes in ready-made layers, like a web map's zoom levels: the
+  // whole-map layer, then finer ones with a closer coastline and province
+  // lines, each faded in past its level. Zooming only moves the window onto
+  // them (each layer's viewBox narrows to the part in view), so they stay
+  // sharp vectors; pins and names move to where their places now fall.
   var layers = Array.prototype.map.call(canvas.querySelectorAll('svg'), function (svg) {
     var v = svg.viewBox.baseVal;
     return { svg: svg, w: v.width, h: v.height };
   });
   var spots = Array.prototype.map.call(canvas.querySelectorAll('.map-pin, .map-label'), function (el) {
     return { el: el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) };
+  });
+  var levels = Array.prototype.map.call(canvas.querySelectorAll('.map-layer'), function (svg) {
+    return parseFloat(svg.getAttribute('data-from'));
   });
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var tween = 0, shownNow = { k: 1, x: 0, y: 0 };
@@ -99,6 +112,7 @@
     canvas.style.setProperty('--map-k', k);
     canvas.classList.toggle('is-zoomed', k > 1);
     canvas.setAttribute('data-zoom-tier', k >= 13 ? 4 : k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
+    canvas.setAttribute('data-zoom-level', levels.filter(function (from) { return k >= from; }).length);
     if (reset) reset.hidden = k === 1;
     cancelAnimationFrame(tween);
     var shown = shownNow;

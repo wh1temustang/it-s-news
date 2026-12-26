@@ -181,6 +181,26 @@ def _on_land(lng: float, lat: float) -> bool:
     return inside
 
 
+class MapLayerTests(unittest.TestCase):
+    """Ready-made layers per zoom level: a closer coastline as the reader zooms."""
+
+    def test_a_region_map_carries_finer_layers_in_zoom_order(self):
+        drawn = geo.draw([(49.28, -123.12), (55.94, -129.99)], "region")
+        layers = drawn["layers"]
+        self.assertGreaterEqual(len(layers), 1)
+        self.assertEqual([l["from"] for l in layers], sorted(l["from"] for l in layers))
+        self.assertGreater(layers[0]["from"], 1)
+        # The closer coastline has more to it than the whole-map one.
+        self.assertGreater(len(layers[-1]["land"]), len(drawn["land"]))
+
+    def test_province_lines_show_only_on_the_closest_layer(self):
+        layers = geo.draw([(49.28, -123.12), (50.67, -120.33)], "region")["layers"]
+        self.assertTrue(all(l["provinces"] == "" for l in layers[:-1]))
+
+    def test_a_world_map_has_no_layers(self):
+        self.assertEqual(geo.draw([(49.28, -123.12)], "world")["layers"], [])
+
+
 class CityTierTests(unittest.TestCase):
     """Town names by zoom tier: main towns on the whole map, suburbs closer in."""
 
