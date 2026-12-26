@@ -540,11 +540,26 @@ class BookLayoutTests(unittest.TestCase):
         self.assertIn("if (!src && !land) return;", js)
         self.assertNotIn("SCENES", js)
 
+    def test_the_book_opens_on_the_lead_story(self):
+        # No index page: the front page is the nameplate over the first story.
+        js = (self.TEMPLATES / "book.js").read_text(encoding="utf-8")
+        self.assertIn("addLeaf(n === 0 ? 'front' : 'story')", js)
+        self.assertNotIn("addLeaf('cover')", js)
+        self.assertNotIn("book-contents", js)
+        self.assertNotIn("book-verso", js)
+
+    def test_the_film_over_figures_holds_still(self):
+        # A moving film over timelines and charts flashed; it must not move.
+        css = (self.TEMPLATES / "book.css").read_text(encoding="utf-8")
+        self.assertNotIn("book-grain", css)
+        self.assertNotIn("book-verso", css)
+
     def test_traditional_chinese_words_reach_the_book(self):
         from template_rendering.labels import load_labels
         html = edition.render(self._edition(),
                               labels=load_labels(PACKAGE_DIR.parent / "labels" / "zh-Hant.json"))
-        self.assertIn('data-label-contents="目錄"', html)
+        self.assertIn('data-label-name=', html)
+        self.assertNotIn('data-label-contents', html)
         self.assertIn('data-label-page="第 {n} 頁，共 {total} 頁"', html)
 
 

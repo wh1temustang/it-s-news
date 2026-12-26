@@ -47,11 +47,12 @@ without one, the dek takes its place.
 
 `"layout": "book"` in the manifest (or `--layout book` on the edition
 command, which overrides the manifest) binds the same edition as an old
-broadsheet the reader turns page by page: a front page with the
-nameplate, the first story as the lead and the index, one story a page
-under a running head with its scenes set two to a row, and a back page
-with the colophon. On a wide screen it opens as a spread, the index on
-the left-hand page. A scene further down a page holds its motion until
+broadsheet the reader turns page by page. It opens straight on the
+lead: the front page is the nameplate over the first story, with no
+index page in front of it. Then comes one story a page under a running
+head, its scenes set two to a row, and a back page with the colophon.
+Maps, charts and timelines sit under a still film of grain: nothing
+behind them flashes. A scene further down a page holds its motion until
 the reader scrolls to it. Pages turn by swipe (touch or pen), by
 a page's folded corner, by the buttons under the book or by the arrow
 keys; a link to a story, section or scene opens its page. With reduced

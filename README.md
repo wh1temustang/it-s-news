@@ -21,11 +21,11 @@ page, where the pictures move and the headlines print themselves in.
 Add `"layout": "book"` to an edition's manifest (or `--layout book` on the
 `edition` command) and the same stories are bound as a newspaper:
 
-- **Turned, not scrolled.** A front page with the nameplate, the lead
-  story and the contents; one story a page on aged newsprint, set in
-  columns under a running head; a back page. Pages turn with a swipe, a
-  folded corner, the buttons under the paper or the arrow keys, and on a
-  wide screen the paper opens as a spread.
+- **Turned, not scrolled.** It opens straight on the lead story, under
+  the nameplate, with no index page first; then one story a page on aged
+  newsprint, set in columns under a running head; a back page. Pages turn
+  with a swipe, a folded corner, the buttons under the paper or the arrow
+  keys.
 - **A reel under every headline.** A few seconds of flickering
   black-and-white film made from the story's own news photo: a wide shot,
   then two cuts to closer shots, with the photo's credit underneath. With
