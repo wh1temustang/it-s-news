@@ -11,6 +11,7 @@
     {#- Finer layers, faded in as the reader zooms past each one's level. #}
     {% for layer in data.layers %}
     <svg class="map-layer" data-level="{{ loop.index }}" data-from="{{ layer.from }}" viewBox="0 0 {{ data.width }} {{ data.height }}" aria-hidden="true">
+      <rect class="map-water" width="{{ data.width }}" height="{{ data.height }}"/>
       <path class="map-land" d="{{ layer.land }}"/>
       <path class="map-provinces" d="{{ layer.provinces }}"/>
       <path class="map-borders" d="{{ layer.borders }}"/>

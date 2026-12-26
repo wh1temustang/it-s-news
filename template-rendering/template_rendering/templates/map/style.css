@@ -61,6 +61,9 @@
   transition: opacity 0.35s ease, visibility 0s;
 }
 
+/* A layer's own water hides the coarser coastline beneath it. */
+.map-water { fill: var(--water); }
+
 .map-provinces {
   fill: none;
   stroke: var(--border);
