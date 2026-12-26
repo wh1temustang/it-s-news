@@ -833,4 +833,6 @@
   .book-js .book-stage { box-shadow: none; }
   .book-js .leaf { position: static; display: block; transform: none; break-after: page; }
   .book-js .leaf-face { position: static; overflow: visible; }
+  .book-js .leaf .book-wait,
+  .book-js .leaf .book-wait * { animation: none !important; }
 }
