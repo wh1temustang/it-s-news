@@ -229,6 +229,7 @@ class Kit:
         return env.get_template("edition.html.j2").render(
             edition=edition,
             fold=edition.fold,
+            layout=edition.layout,
             sections=sections,
             showpiece=any(s.showpiece for s in edition.stories),
             css=self.stylesheet(templates, [s.storyboard for s in edition.stories], "edition.css"),

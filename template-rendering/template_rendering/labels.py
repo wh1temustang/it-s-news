@@ -30,6 +30,16 @@ DEFAULTS: dict[str, str] = {
     # An edition story's fold: the button that shows or hides its scenes.
     "details.open": "Show details",
     "details.close": "Hide details",
+    # An edition with "layout": "book": the book's name for screen readers,
+    # its contents, its buttons, its page count ({n} and {total} are
+    # filled in as the reader turns), the hint on the cover and the last page.
+    "book.name": "book",
+    "book.contents": "Contents",
+    "book.prev": "Previous page",
+    "book.next": "Next page",
+    "book.page": "Page {n} of {total}",
+    "book.hint": "Swipe, tap a page corner or use the arrow keys to turn the page.",
+    "book.end": "The end",
     "timeline.now": "Now",
     "timeline.next": "Ahead",
     "comparison.vs": "vs",

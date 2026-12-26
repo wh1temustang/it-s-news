@@ -32,6 +32,11 @@
       "enum": ["phone", "always", "never"],
       "description": "Optional: whether each story shows only its headline and hook until the reader taps, like a post in a feed. \"phone\" (the default) folds on narrow screens and opens everything on wide ones; \"always\" folds everywhere; \"never\" shows every scene. The showpiece keeps its cover number above the fold."
     },
+    "layout": {
+      "type": "string",
+      "enum": ["scroll", "book"],
+      "description": "Optional: how the reader moves through the stories. \"scroll\" (the default) is one long page; \"book\" is a book the reader flips through, with a cover, one story a page and a back page. Flipping works by swipe, by tapping a page corner, by the page buttons or by the arrow keys; without JavaScript, when printing or with reduced motion the book still reads in full."
+    },
     "sections": {
       "type": "array",
       "minItems": 1,
