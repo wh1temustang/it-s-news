@@ -1,9 +1,10 @@
-/* it's news: an edition as a book, flipped one story a page.
+/* it's news: an edition as an old broadsheet, turned one page a story.
    Inlined into editions with "layout": "book". It takes the edition the
    page already holds (masthead, sections, story cards, colophon) and
-   rebinds it as a book: a cover with the contents, one story a page, and
-   a back page. The reader turns pages by swiping, by tapping a page's
-   folded corner, with the buttons under the book or with the arrow keys.
+   rebinds it as a newspaper: a front page with the lead and the index,
+   one story a page set in columns, and a back page. The reader turns
+   pages by swiping, by tapping a page's dog-eared corner, with the
+   buttons under the paper or with the arrow keys.
    Until this runs, and for a reader without JavaScript, the edition reads
    as the usual long page. No network calls, no randomness. */
 (function () {
@@ -25,6 +26,7 @@
   var masthead = page.querySelector('.masthead');
   var colophon = page.querySelector('.colophon');
   var title = masthead && masthead.querySelector('h1');
+  var dateline = masthead && masthead.querySelector('.byline');
 
   var book = make('div', 'book');
   book.setAttribute('role', 'region');
@@ -47,12 +49,52 @@
     return face;
   }
 
-  // The cover: masthead and contents, framed.
+  // The front page: the nameplate and its dateline band. The lead and
+  // the index are added once the story pages exist.
   var cover = addLeaf('cover');
-  for (var s = 0; s < 4; s++) cover.appendChild(make('span', 'book-star', '\u2726')).setAttribute('aria-hidden', 'true');
   if (masthead) cover.appendChild(masthead);
+  var band = make('p', 'book-dateline');
+  band.appendChild(make('span', '', dateline ? dateline.textContent : ''));
+  band.appendChild(make('span', '', label('stories').replace('{n}', cards.length)));
+  cover.appendChild(band);
 
-  // One page per story, under its section's running head.
+  // A hook writes itself out: each character (or, in a spaced language,
+  // each word) becomes its own span with its place in line as --c.
+  var TOKEN = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/g;
+  function writeOut(el) {
+    var text = el.textContent;
+    el.textContent = '';
+    var c = 0;
+    (text.match(TOKEN) || []).forEach(function (token) {
+      if (/^\s+$/.test(token)) { el.appendChild(document.createTextNode(token)); return; }
+      var span = make('span', 'book-char', token);
+      span.style.setProperty('--c', c++);
+      el.appendChild(span);
+    });
+  }
+
+  // A story page: the hero across the top, then everything that was folded
+  // (the dek and the scenes) in newspaper columns.
+  function setInColumns(card) {
+    each(card.querySelectorAll('details[data-fold]'), function (d) {
+      while (d.firstChild) {
+        var child = d.firstChild;
+        if (child.nodeName === 'SUMMARY') d.removeChild(child);
+        else d.parentNode.insertBefore(child, d);
+      }
+      d.parentNode.removeChild(d);
+    });
+    var cols = make('div', 'leaf-cols');
+    each(card.querySelectorAll(':scope > .fold-dek, :scope > .scene, :scope > .bottom-line, :scope > .animated-embed'),
+      function (el) { cols.appendChild(el); });
+    var hero = card.querySelector(':scope > .hero');
+    card.insertBefore(cols, hero ? hero.nextSibling : card.firstChild);
+    // Scene timing restarts on every page, so a page's pictures move as it lands.
+    each(cols.querySelectorAll('.scene, .bottom-line'), function (el, k) { el.style.setProperty('--i', k); });
+    each(card.querySelectorAll('.hook'), writeOut);
+  }
+
+  // One page per story, under a running head: section, paper, page.
   each(page.querySelectorAll('.edition-section'), function (section) {
     var heading = section.querySelector('.section-title');
     var group = { section: heading ? heading.innerHTML : '', stories: [] };
@@ -60,18 +102,20 @@
     each(section.querySelectorAll('.story-card'), function (card) {
       var face = addLeaf('story');
       var n = leaves.length - 1;
-      if (heading) {
-        var running = make('p', 'leaf-running');
-        running.innerHTML = heading.innerHTML;
-        face.appendChild(running);
-      }
+      var running = make('p', 'leaf-running');
+      var where = make('span');
+      if (heading) where.innerHTML = heading.innerHTML;
+      running.appendChild(where);
+      running.appendChild(make('span', '', title ? title.textContent : ''));
+      running.appendChild(make('span', '', label('folio').replace('{n}', n)));
+      face.appendChild(running);
       face.appendChild(card);
       face.appendChild(make('p', 'leaf-folio', '\u2014 ' + n + ' \u2014'));
-      each(card.querySelectorAll('details[data-fold]'), function (d) { d.open = true; });
+      setInColumns(card);
       pageOf[card.id] = n;
       if (first) { pageOf[section.id] = n; first = false; }
       var h = card.querySelector('.hero h3');
-      group.stories.push({ title: h ? h.textContent : card.id, page: n });
+      group.stories.push({ title: h ? h.textContent : card.id, page: n, card: card });
     });
     contents.push(group);
   });
@@ -108,6 +152,21 @@
     });
     nav.appendChild(ol);
     return nav;
+  }
+  // The lead: the first story, front-page size, pointing to its page.
+  var first = contents[0] && contents[0].stories[0];
+  if (first) {
+    var lead = make('div', 'book-lead');
+    var kicker = first.card.querySelector('.kicker');
+    if (kicker) lead.appendChild(make('p', 'book-lead-kicker', kicker.textContent));
+    lead.appendChild(make('p', 'book-lead-title', first.title));
+    var line = first.card.querySelector('.hook') || first.card.querySelector('.hero .dek');
+    if (line) lead.appendChild(make('p', 'book-lead-hook', line.textContent));
+    var see = make('a', 'book-see', label('see').replace('{n}', first.page));
+    see.href = '#' + first.card.id;
+    see.setAttribute('data-page', first.page);
+    lead.appendChild(see);
+    cover.appendChild(lead);
   }
   cover.appendChild(contentsList('book-contents--cover'));
   cover.appendChild(make('p', 'book-hint', label('hint')));
@@ -224,7 +283,7 @@
   cornerNext.addEventListener('click', step(1));
 
   book.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('.book-contents a[data-page]');
+    var a = e.target.closest && e.target.closest('a[data-page]');
     if (!a) return;
     e.preventDefault();
     go(Number(a.getAttribute('data-page')), true);

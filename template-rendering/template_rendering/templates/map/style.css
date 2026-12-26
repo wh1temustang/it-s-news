@@ -12,6 +12,19 @@
 
 .map-canvas svg { display: block; width: 100%; height: auto; }
 
+/* The camera: the map opens close in on the main place, slightly soft,
+   and pulls back to the whole view; then it keeps a slow drift, so the
+   map stays alive while it's read. Pins drop once the camera settles. */
+.map-stage {
+  position: relative;
+  animation:
+    map-fly 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) both,
+    map-breathe 14s ease-in-out infinite alternate;
+  animation-delay:
+    calc(var(--i, 0) * 90ms + 150ms),
+    calc(var(--i, 0) * 90ms + 1750ms);
+}
+
 .map-land {
   fill: var(--land);
   stroke: var(--coast);
@@ -26,6 +39,7 @@
   stroke-width: 1;
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
+  animation: map-march 6s linear infinite;
 }
 
 /* Pins are HTML so they stay the same size however small the map gets. */
@@ -41,8 +55,8 @@
   font: 700 13px/21px var(--sans);
   text-align: center;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
-  animation: map-drop 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 120ms + 350ms);
+  animation: map-drop 0.55s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 160ms + 1100ms);
 }
 
 .map-pin--main {
@@ -83,6 +97,7 @@
   stroke-dasharray: 6 6;
   vector-effect: non-scaling-stroke;
   opacity: 0.8;
+  animation: map-march 1.2s linear infinite;
 }
 
 .map-route-dot {
@@ -113,6 +128,8 @@
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
+  animation: map-label-in 0.8s ease both;
+  animation-delay: calc(var(--i, 0) * 90ms + 1300ms);
 }
 
 .map-label--sea {
@@ -139,6 +156,8 @@
   white-space: nowrap;
   height: 18px;
   opacity: 0.75;
+  animation: map-label-in 0.8s ease both;
+  animation-delay: calc(var(--i, 0) * 90ms + 1500ms);
 }
 
 .map-legend {
@@ -170,6 +189,25 @@
 @keyframes map-drop {
   from { opacity: 0; transform: translateY(-14px) scale(0.6); }
   to   { opacity: 1; transform: none; }
+}
+
+@keyframes map-fly {
+  from { opacity: 0.2; filter: blur(3px); transform: scale(1.7); }
+  60%  { opacity: 1; filter: blur(0); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes map-breathe {
+  from { transform: none; }
+  to   { transform: scale(1.04); }
+}
+
+@keyframes map-march {
+  to { stroke-dashoffset: -24; }
+}
+
+@keyframes map-label-in {
+  from { opacity: 0; letter-spacing: 0.4em; }
 }
 
 @keyframes map-ping {
