@@ -216,6 +216,23 @@
   var current = 0;
   var turning = null;
 
+  // A scene further down a page waits, frozen, until the reader scrolls
+  // to it, so its map, timeline or list moves while it is being looked at.
+  var watcher = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.remove('book-wait');
+      watcher.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 }) : null;
+  function arm(leaf) {
+    if (!watcher || reduce) return;
+    each(leaf.querySelectorAll('.scene, .bottom-line'), function (el) {
+      el.classList.add('book-wait');
+      watcher.observe(el);
+    });
+  }
+
   function update() {
     var total = leaves.length;
     count.textContent = label('page').replace('{n}', current + 1).replace('{total}', total);
@@ -249,6 +266,7 @@
     var to = leaves[target];
     var forward = target > current;
     to.querySelector('.leaf-face').scrollTop = 0;
+    arm(to);
     current = target;
     if (reduce) {
       from.classList.remove('is-current');
@@ -336,6 +354,7 @@
   var opening = pageFor(location.hash);
   current = opening ? opening.page : 0;
   leaves[current].classList.add('is-current');
+  arm(leaves[current]);
   update();
   if (opening && opening.el) opening.el.scrollIntoView();
 })();

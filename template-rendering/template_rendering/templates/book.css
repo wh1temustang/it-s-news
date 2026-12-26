@@ -810,6 +810,13 @@
   .book-js .leaf .scene { padding-top: 10px; }
 }
 
+/* A scene the reader hasn't scrolled to yet waits, frozen at its start. */
+.book-js .leaf .book-wait,
+.book-js .leaf .book-wait *,
+.book-js .leaf .book-wait::after {
+  animation-play-state: paused !important;
+}
+
 /* Reduced motion: the page changes at once, and nothing drifts, breathes
    or flickers. (base.css already stops every animation and transition.) */
 @media (prefers-reduced-motion: reduce) {
