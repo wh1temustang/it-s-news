@@ -58,3 +58,33 @@
   line-height: 1.3;
   letter-spacing: -0.005em;
 }
+
+/* The quote floats up to the surface: it rises from below, out of a blur,
+   as if through water, overshoots a little and settles. The big mark
+   fades in behind it, and the speaker's name surfaces last. */
+.qt-text {
+  animation: qt-surface 1.8s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+}
+
+.qt-by {
+  animation: qt-surface 1.4s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 1300ms);
+}
+
+.qt::before {
+  animation: qt-mark 1.6s ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+
+@keyframes qt-surface {
+  0%   { opacity: 0; filter: blur(8px); transform: translateY(34px) scale(0.96); }
+  55%  { opacity: 1; filter: blur(1px); transform: translateY(-5px) scale(1.005); }
+  78%  { transform: translateY(2px); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes qt-mark {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 0.12; transform: none; }
+}

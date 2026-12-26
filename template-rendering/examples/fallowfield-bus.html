@@ -582,7 +582,7 @@ a {
   display: grid;
   gap: 2px;
   animation: lst-float 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 250ms);
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 420ms + 250ms);
 }
 
 .lst-text {
@@ -598,7 +598,34 @@ a {
   font-weight: 800;
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
   animation: lst-dot 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 200ms);
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 420ms + 200ms);
+}
+
+/* The sentence is read once, whole, by screen readers and search (.lst-sr);
+   the words that fly in are only drawn (.lst-words). */
+.lst-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lst-words { min-width: 0; }
+
+/* The words fly in one by one, each from a little up and to the right,
+   tilted and larger, landing in place in reading order. */
+.lst-w {
+  display: inline-block;
+  animation: lst-fly 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 420ms + var(--w, 0) * 55ms + 300ms);
+}
+
+@keyframes lst-fly {
+  from { opacity: 0; filter: blur(3px); transform: translate(36px, -18px) rotate(10deg) scale(1.5); }
+  70%  { opacity: 1; filter: none; }
+  to   { opacity: 1; filter: none; transform: none; }
 }
 
 @keyframes lst-float {
@@ -719,17 +746,13 @@ a {
     <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
     <h2 id="q1">What is the trial?</h2>
     <ul class="lst">
-  <li class="lst-row" style="--j: 0">
-    <span class="lst-text">The council approved the trial 7-2.</span>
+  <li class="lst-row" style="--j: 0">    <span class="lst-text"><span class="lst-sr">The council approved the trial 7-2.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">The</span> <span class="lst-w" style="--w: 1">council</span> <span class="lst-w" style="--w: 2">approved</span> <span class="lst-w" style="--w: 3">the</span> <span class="lst-w" style="--w: 4">trial</span> <span class="lst-w" style="--w: 5">7-2.</span></span></span>
   </li>
-  <li class="lst-row" style="--j: 1">
-    <span class="lst-text">A single fare costs $2.</span>
+  <li class="lst-row" style="--j: 1">    <span class="lst-text"><span class="lst-sr">A single fare costs $2.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">A</span> <span class="lst-w" style="--w: 1">single</span> <span class="lst-w" style="--w: 2">fare</span> <span class="lst-w" style="--w: 3">costs</span> <span class="lst-w" style="--w: 4">$2.</span></span></span>
   </li>
-  <li class="lst-row" style="--j: 2">
-    <span class="lst-text">Buses run every 30 minutes.</span>
+  <li class="lst-row" style="--j: 2">    <span class="lst-text"><span class="lst-sr">Buses run every 30 minutes.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">Buses</span> <span class="lst-w" style="--w: 1">run</span> <span class="lst-w" style="--w: 2">every</span> <span class="lst-w" style="--w: 3">30</span> <span class="lst-w" style="--w: 4">minutes.</span></span></span>
   </li>
-  <li class="lst-row" style="--j: 3">
-    <span class="lst-text">Buses run from 11 pm to 3 am.</span>
+  <li class="lst-row" style="--j: 3">    <span class="lst-text"><span class="lst-sr">Buses run from 11 pm to 3 am.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">Buses</span> <span class="lst-w" style="--w: 1">run</span> <span class="lst-w" style="--w: 2">from</span> <span class="lst-w" style="--w: 3">11</span> <span class="lst-w" style="--w: 4">pm</span> <span class="lst-w" style="--w: 5">to</span> <span class="lst-w" style="--w: 6">3</span> <span class="lst-w" style="--w: 7">am.</span></span></span>
   </li>
 </ul>
 

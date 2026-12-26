@@ -582,7 +582,7 @@ a {
   display: grid;
   gap: 2px;
   animation: lst-float 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 250ms);
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 420ms + 250ms);
 }
 
 .lst-text {
@@ -598,7 +598,34 @@ a {
   font-weight: 800;
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
   animation: lst-dot 0.4s cubic-bezier(0.3, 1.5, 0.6, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 220ms + 200ms);
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 420ms + 200ms);
+}
+
+/* The sentence is read once, whole, by screen readers and search (.lst-sr);
+   the words that fly in are only drawn (.lst-words). */
+.lst-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lst-words { min-width: 0; }
+
+/* The words fly in one by one, each from a little up and to the right,
+   tilted and larger, landing in place in reading order. */
+.lst-w {
+  display: inline-block;
+  animation: lst-fly 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 420ms + var(--w, 0) * 55ms + 300ms);
+}
+
+@keyframes lst-fly {
+  from { opacity: 0; filter: blur(3px); transform: translate(36px, -18px) rotate(10deg) scale(1.5); }
+  70%  { opacity: 1; filter: none; }
+  to   { opacity: 1; filter: none; transform: none; }
 }
 
 @keyframes lst-float {
@@ -671,25 +698,56 @@ a {
   letter-spacing: -0.005em;
 }
 
+/* The quote floats up to the surface: it rises from below, out of a blur,
+   as if through water, overshoots a little and settles. The big mark
+   fades in behind it, and the speaker's name surfaces last. */
+.qt-text {
+  animation: qt-surface 1.8s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+}
+
+.qt-by {
+  animation: qt-surface 1.4s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 1300ms);
+}
+
+.qt::before {
+  animation: qt-mark 1.6s ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+
+@keyframes qt-surface {
+  0%   { opacity: 0; filter: blur(8px); transform: translateY(34px) scale(0.96); }
+  55%  { opacity: 1; filter: blur(1px); transform: translateY(-5px) scale(1.005); }
+  78%  { transform: translateY(2px); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes qt-mark {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 0.12; transform: none; }
+}
+
 /* --- timeline --- */
 
 .tl { margin: 0; padding: 0; list-style: none; }
 
-/* Each moment arrives in turn: its dot pops, its words float in from
-   the rail, then the rail draws down to the next moment. */
+/* Each moment arrives slowly, one after another: its dot swells in, its
+   date and words rise out of a soft blur, then the rail draws down to
+   the next moment before that one appears. */
 .tl-item {
   position: relative;
   padding: 0 0 20px 32px;
-  --tl-at: calc(var(--i, 0) * 90ms + var(--j, 0) * 260ms + 250ms);
+  --tl-at: calc(var(--i, 0) * 90ms + var(--j, 0) * 1100ms + 300ms);
 }
 
 .tl-when,
 .tl-what {
-  animation: tl-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--tl-at) + 80ms);
+  animation: tl-in 1.2s cubic-bezier(0.16, 0.8, 0.24, 1) both;
+  animation-delay: calc(var(--tl-at) + 150ms);
 }
 
-.tl-what { animation-delay: calc(var(--tl-at) + 180ms); }
+.tl-what { animation-delay: calc(var(--tl-at) + 380ms); }
 
 .tl-item:last-child { padding-bottom: 0; }
 
@@ -704,8 +762,8 @@ a {
   background: var(--accent);
   opacity: 0.35;
   transform-origin: top;
-  animation: tl-rail 0.5s ease-in both;
-  animation-delay: calc(var(--tl-at) + 220ms);
+  animation: tl-rail 0.7s ease-in-out both;
+  animation-delay: calc(var(--tl-at) + 650ms);
 }
 
 .tl-item:last-child::before { display: none; }
@@ -724,15 +782,15 @@ a {
   border: 3px solid var(--accent);
   border-radius: 50%;
   background: var(--accent);
-  animation: tl-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  animation: tl-pop 0.8s cubic-bezier(0.3, 1.4, 0.6, 1) both;
   animation-delay: var(--tl-at);
 }
 
 .tl-now .tl-dot {
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
   animation:
-    tl-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) var(--tl-at) both,
-    tl-pulse 2.2s ease-out calc(var(--tl-at) + 450ms) infinite;
+    tl-pop 0.8s cubic-bezier(0.3, 1.4, 0.6, 1) var(--tl-at) both,
+    tl-pulse 2.2s ease-out calc(var(--tl-at) + 800ms) infinite;
 }
 
 .tl-next .tl-dot {
@@ -778,7 +836,8 @@ a {
 }
 
 @keyframes tl-in {
-  from { opacity: 0; filter: blur(3px); transform: translateX(-12px); }
+  from { opacity: 0; filter: blur(6px); transform: translate(-16px, 10px); }
+  60%  { opacity: 1; filter: blur(0.5px); }
   to   { opacity: 1; filter: none; transform: none; }
 }
 
@@ -814,17 +873,13 @@ a {
     <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
     <h2 id="q1">What did the council decide?</h2>
     <ul class="lst">
-  <li class="lst-row" style="--j: 0">
-    <span class="lst-text">The council voted 7-2 to keep the pool open.</span>
+  <li class="lst-row" style="--j: 0">    <span class="lst-text"><span class="lst-sr">The council voted 7-2 to keep the pool open.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">The</span> <span class="lst-w" style="--w: 1">council</span> <span class="lst-w" style="--w: 2">voted</span> <span class="lst-w" style="--w: 3">7-2</span> <span class="lst-w" style="--w: 4">to</span> <span class="lst-w" style="--w: 5">keep</span> <span class="lst-w" style="--w: 6">the</span> <span class="lst-w" style="--w: 7">pool</span> <span class="lst-w" style="--w: 8">open.</span></span></span>
   </li>
-  <li class="lst-row" style="--j: 1">
-    <span class="lst-text">A trial winter opening costs $48,000.</span>
+  <li class="lst-row" style="--j: 1">    <span class="lst-text"><span class="lst-sr">A trial winter opening costs $48,000.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">A</span> <span class="lst-w" style="--w: 1">trial</span> <span class="lst-w" style="--w: 2">winter</span> <span class="lst-w" style="--w: 3">opening</span> <span class="lst-w" style="--w: 4">costs</span> <span class="lst-w" style="--w: 5">$48,000.</span></span></span>
   </li>
-  <li class="lst-row" style="--j: 2">
-    <span class="lst-text">Residents handed in a petition with 1,240 signatures.</span>
+  <li class="lst-row" style="--j: 2">    <span class="lst-text"><span class="lst-sr">Residents handed in a petition with 1,240 signatures.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">Residents</span> <span class="lst-w" style="--w: 1">handed</span> <span class="lst-w" style="--w: 2">in</span> <span class="lst-w" style="--w: 3">a</span> <span class="lst-w" style="--w: 4">petition</span> <span class="lst-w" style="--w: 5">with</span> <span class="lst-w" style="--w: 6">1,240</span> <span class="lst-w" style="--w: 7">signatures.</span></span></span>
   </li>
-  <li class="lst-row" style="--j: 3">
-    <span class="lst-text">The pool stays open from November to March.</span>
+  <li class="lst-row" style="--j: 3">    <span class="lst-text"><span class="lst-sr">The pool stays open from November to March.</span><span class="lst-words" aria-hidden="true"><span class="lst-w" style="--w: 0">The</span> <span class="lst-w" style="--w: 1">pool</span> <span class="lst-w" style="--w: 2">stays</span> <span class="lst-w" style="--w: 3">open</span> <span class="lst-w" style="--w: 4">from</span> <span class="lst-w" style="--w: 5">November</span> <span class="lst-w" style="--w: 6">to</span> <span class="lst-w" style="--w: 7">March.</span></span></span>
   </li>
 </ul>
 

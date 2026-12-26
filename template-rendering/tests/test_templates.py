@@ -159,6 +159,21 @@ class ListRules(unittest.TestCase):
         self.assertNotIn("lst-label", html)
         self.assertNotIn("{{", html)
 
+    def test_key_point_words_fly_in_but_read_once(self):
+        # Each word is its own span so it can fly in; the whole sentence is
+        # still there once, for screen readers and search.
+        sb = self._storyboard([{"text": "Frozen for 2 weeks."},
+                               {"text": "雪下咗兩星期"}])
+        env = KIT.environment()
+        html = KIT.story_view(env, TEMPLATES, sb, Article(body=""),
+                              KIT.labels())["scenes"][0]["html"]
+        self.assertIn('<span class="lst-w" style="--w: 3">weeks.</span>', html)
+        self.assertIn('<span class="lst-w" style="--w: 0">雪</span>', html)
+        self.assertIn('<span class="lst-sr">Frozen for 2 weeks.</span>', html)
+        self.assertIn('class="lst-words" aria-hidden="true"', html)
+        css = (TEMPLATES["list"].dir / "style.css").read_text(encoding="utf-8")
+        self.assertIn("@keyframes lst-fly", css)
+
     def test_every_list_class_the_template_emits_has_a_css_rule(self):
         # A class with no CSS rule silently does nothing: the scene
         # template did exactly this once — it emitted sc-fall while the
@@ -538,3 +553,17 @@ class MapZoomTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MotionRules(unittest.TestCase):
+    """The motion Marco asked for: timeline moments arrive slowly, one at a
+    time, and a quote floats up to the surface."""
+
+    def test_timeline_moments_arrive_slowly_one_by_one(self):
+        css = (TEMPLATES["timeline"].dir / "style.css").read_text(encoding="utf-8")
+        self.assertIn("var(--j, 0) * 1100ms", css)
+
+    def test_the_quote_floats_up_to_the_surface(self):
+        css = (TEMPLATES["quote"].dir / "style.css").read_text(encoding="utf-8")
+        self.assertIn("@keyframes qt-surface", css)
+        self.assertIn("animation: qt-surface", css)
