@@ -93,7 +93,7 @@ writes the story:
   article and every quote must match it word for word, or the page doesn't
   render.
 
-All of it is covered by 301 tests that run on every change.
+All of it is covered by 314 tests that run on every change.
 
 ### 2. Any news text becomes a beautiful page
 
@@ -106,6 +106,11 @@ All of it is covered by 301 tests that run on every change.
   The details open with a tap. Wide screens open everything.
 - **More than a dozen templates**, from maps and timelines to games you play and
   numbers you scratch to reveal (table below).
+- **Maps you can zoom.** Pinch, or Ctrl or Cmd and scroll, and the map
+  fades to closer layers made for that zoom: a finer coastline, then
+  province and state lines in large countries. Town names fill in as you
+  go, so a map of the province names its main towns and a close look at
+  one city names its suburbs.
 - **One file, no network.** Each page is a single HTML file with light and
   dark themes. Send it, host it, or open it offline.
 - **Any language.** The page's own words (headings, buttons, credits) live
