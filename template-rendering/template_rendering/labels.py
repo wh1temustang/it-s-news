@@ -50,7 +50,7 @@ DEFAULTS: dict[str, str] = {
     "timeline.now": "Now",
     "timeline.next": "Ahead",
     "comparison.vs": "vs",
-    "map.credit": "Map data: Natural Earth",
+    "map.credit": "Map data: Natural Earth, GeoNames",
     "map.zoom_in": "Zoom in",
     "map.zoom_out": "Zoom out",
     "map.zoom_reset": "Reset",

@@ -20,6 +20,9 @@
     {% for label in data.labels %}
     <span class="map-label{% if label.kind == "sea" %} map-label--sea{% endif %}" style="left: {{ label.left }}%; top: {{ label.top }}%;" aria-hidden="true">{{ label.zh if t.lang.startswith("zh") else label.en }}</span>
     {% endfor %}
+    {% for city in data.cities %}
+    <span class="map-label map-label--city" data-tier="{{ city.tier }}" style="left: {{ city.left }}%; top: {{ city.top }}%;" aria-hidden="true">{{ city.name }}</span>
+    {% endfor %}
     {% if data.scale %}
     <span class="map-scale" style="width: {{ data.scale.pct }}%" aria-hidden="true">{{ data.scale.label }}</span>
     {% endif %}
@@ -46,7 +49,9 @@
    A plain wheel or one finger still scrolls the page: the map zooms with
    a trackpad pinch, Ctrl or Cmd with the wheel, two fingers, a double
    click or the buttons, and drags only once it is zoomed in. Pins and
-   labels keep their size. No network calls. */
+   labels keep their size, and smaller towns' names fade in as the reader
+   zooms closer (each name carries the zoom tier it shows at). No network
+   calls. */
 (function () {
   var fig = document.currentScript.closest('.map');
   if (!fig || fig.dataset.zoomWired) return;
@@ -63,7 +68,7 @@
   tools.hidden = false;
   if (hint) hint.hidden = false;
   var reset = tools.querySelector('[data-zoom="reset"]');
-  var k = 1, x = 0, y = 0, MAX = 5;
+  var k = 1, x = 0, y = 0, MAX = 8;
 
   function apply(smooth) {
     var w = canvas.clientWidth, h = canvas.clientHeight;
@@ -73,6 +78,7 @@
     pan.style.transform = k === 1 ? '' : 'translate(' + x + 'px, ' + y + 'px) scale(' + k + ')';
     canvas.style.setProperty('--map-k', k);
     canvas.classList.toggle('is-zoomed', k > 1);
+    canvas.setAttribute('data-zoom-tier', k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
     if (reset) reset.hidden = k === 1;
   }
   function zoomAt(next, cx, cy, smooth) {

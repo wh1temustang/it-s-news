@@ -1438,6 +1438,38 @@ a {
 .map-pan .map-pin,
 .map-pan .map-label { scale: calc(1 / var(--map-k, 1)); }
 
+/* Town and city names: a dot on the place, the name beside it. The main
+   towns show on the whole map; smaller places fade in as the reader zooms
+   closer (data-tier 1, 2, 3 show at about 2x, 4x and 8x). */
+.map-label--city {
+  transform: translate(-5px, -50%);
+  transform-origin: 5px 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: opacity 0.35s ease;
+}
+
+.map-label--city::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.map-label--city:not([data-tier="0"]) { opacity: 0; }
+
+.map-canvas[data-zoom-tier="1"] .map-label--city[data-tier="1"],
+.map-canvas[data-zoom-tier="2"] .map-label--city:is([data-tier="1"], [data-tier="2"]),
+.map-canvas[data-zoom-tier="3"] .map-label--city:not([data-tier="0"]) { opacity: 1; }
+
 /* The scale bar only measures the whole view. */
 .map-canvas.is-zoomed .map-scale { display: none; }
 
@@ -1738,6 +1770,81 @@ a {
     <span class="map-label" style="left: 86.12%; top: 68.98%;" aria-hidden="true">Kosovo</span>
     <span class="map-label" style="left: 80.0%; top: 74.11%;" aria-hidden="true">Montenegro</span>
     <span class="map-label" style="left: 82.29%; top: 81.91%;" aria-hidden="true">Albania</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 62.39%; top: 75.1%;" aria-hidden="true">Rome</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 23.53%; top: 15.07%;" aria-hidden="true">Paris</span>
+    <span class="map-label map-label--city" data-tier="0" style="left: 87.37%; top: 26.71%;" aria-hidden="true">Budapest</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 58.84%; top: 21.19%;" aria-hidden="true">Munich</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 49.69%; top: 44.31%;" aria-hidden="true">Milan</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 92.84%; top: 50.0%;" aria-hidden="true">Belgrade</span>
+    <span class="map-label map-label--city" data-tier="0" style="left: 69.7%; top: 4.37%;" aria-hidden="true">Prague</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 69.13%; top: 84.07%;" aria-hidden="true">Naples</span>
+    <span class="map-label map-label--city" data-tier="0" style="left: 35.12%; top: 62.94%;" aria-hidden="true">Marseille</span>
+    <span class="map-label map-label--city" data-tier="0" style="left: 13.09%; top: 95.97%;" aria-hidden="true">Valencia</span>
+    <span class="map-label map-label--city" data-tier="0" style="left: 90.81%; top: 4.63%;" aria-hidden="true">Kraków</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 84.77%; top: 58.19%;" aria-hidden="true">Sarajevo</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 11.18%; top: 77.08%;" aria-hidden="true">Zaragoza</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 75.67%; top: 41.29%;" aria-hidden="true">Zagreb</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 47.74%; top: 4.11%;" aria-hidden="true">Frankfurt am Main</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 48.74%; top: 53.45%;" aria-hidden="true">Genoa</span>
+    <span class="map-label map-label--city" data-tier="1" style="left: 95.52%; top: 68.37%;" aria-hidden="true">Pristina</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 56.92%; top: 9.89%;" aria-hidden="true">Nuremberg</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 20.05%; top: 60.35%;" aria-hidden="true">Toulouse</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 96.51%; top: 74.15%;" aria-hidden="true">Skopje</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 24.68%; top: 95.11%;" aria-hidden="true">Palma</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 79.99%; top: 21.11%;" aria-hidden="true">Bratislava</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 90.35%; top: 79.93%;" aria-hidden="true">Tirana</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 57.92%; top: 52.67%;" aria-hidden="true">Bologna</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 78.08%; top: 12.05%;" aria-hidden="true">Brno</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 57.57%; top: 58.8%;" aria-hidden="true">Florence</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 3.33%; top: 63.28%;" aria-hidden="true">Bilbao</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 42.35%; top: 59.49%;" aria-hidden="true">Nice</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 8.61%; top: 29.13%;" aria-hidden="true">Nantes</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 79.07%; top: 81.74%;" aria-hidden="true">Bari</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 46.94%; top: 9.55%;" aria-hidden="true">Mannheim</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 73.6%; top: 30.42%;" aria-hidden="true">Graz</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 56.23%; top: 19.21%;" aria-hidden="true">Augsburg</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 46.67%; top: 13.69%;" aria-hidden="true">Karlsruhe</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 84.46%; top: 6.62%;" aria-hidden="true">Ostrava</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 44.19%; top: 17.4%;" aria-hidden="true">Strasbourg</span>
+    <span class="map-label map-label--city" data-tier="2" style="left: 12.32%; top: 49.65%;" aria-hidden="true">Bordeaux</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 56.58%; top: 44.48%;" aria-hidden="true">Verona</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 4.33%; top: 66.82%;" aria-hidden="true">Gasteiz / Vitoria</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 95.75%; top: 41.81%;" aria-hidden="true">Timişoara</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 29.38%; top: 60.26%;" aria-hidden="true">Montpellier</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 44.57%; top: 22.4%;" aria-hidden="true">Freiburg</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 88.21%; top: 70.36%;" aria-hidden="true">Podgorica</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 8.15%; top: 21.45%;" aria-hidden="true">Rennes</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 95.86%; top: 16.28%;" aria-hidden="true">Košice</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 46.21%; top: 5.32%;" aria-hidden="true">Mainz</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 80.37%; top: 50.17%;" aria-hidden="true">Banja Luka</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 22.27%; top: 77.86%;" aria-hidden="true">Terrassa</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 90.43%; top: 46.12%;" aria-hidden="true">Novi Sad</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 69.2%; top: 19.73%;" aria-hidden="true">Linz</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 67.25%; top: 42.67%;" aria-hidden="true">Trieste</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 60.02%; top: 44.74%;" aria-hidden="true">Padua</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 38.07%; top: 37.92%;" aria-hidden="true">Geneva</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 97.24%; top: 26.45%;" aria-hidden="true">Debrecen</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 53.6%; top: 43.62%;" aria-hidden="true">Brescia</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 80.52%; top: 87.43%;" aria-hidden="true">Taranto</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 54.05%; top: 50.0%;" aria-hidden="true">Parma</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 29.96%; top: 11.45%;" aria-hidden="true">Reims</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 14.96%; top: 9.55%;" aria-hidden="true">Le Havre</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 7.01%; top: 62.85%;" aria-hidden="true">Donostia / San Sebastián</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 56.35%; top: 51.29%;" aria-hidden="true">Modena</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 41.36%; top: 11.79%;" aria-hidden="true">Saarbrücken</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 22.5%; top: 13.43%;" aria-hidden="true">Cergy-Pontoise</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 43.5%; top: 26.19%;" aria-hidden="true">Basel</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 87.41%; top: 6.7%;" aria-hidden="true">Bielsko-Biala</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 31.33%; top: 44.57%;" aria-hidden="true">Saint-Étienne</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 14.35%; top: 91.49%;" aria-hidden="true">Castelló de la Plana</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 93.87%; top: 72.34%;" aria-hidden="true">Prizren</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 65.72%; top: 7.31%;" aria-hidden="true">Pilsen</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 37.22%; top: 64.49%;" aria-hidden="true">Toulon</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 96.09%; top: 38.1%;" aria-hidden="true">Arad</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 12.44%; top: 26.97%;" aria-hidden="true">Angers</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 47.63%; top: 6.27%;" aria-hidden="true">Darmstadt</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 83.01%; top: 55.18%;" aria-hidden="true">Zenica</span>
+    <span class="map-label map-label--city" data-tier="3" style="left: 91.62%; top: 37.49%;" aria-hidden="true">Szeged</span>
     <span class="map-scale" style="width: 9.69%" aria-hidden="true">200 km</span>
   </div>
   </div>
@@ -1748,7 +1855,7 @@ a {
       <li><span class="map-key" aria-hidden="true">3</span><span><b>Lyon</b><span class="map-note">Stop</span></span></li>
       <li><span class="map-key" aria-hidden="true">4</span><span><b>Barcelona</b><span class="map-note">Arrives the next morning</span></span></li>
     </ol>
-    <p class="note">Map data: Natural Earth</p>
+    <p class="note">Map data: Natural Earth, GeoNames</p>
   </figcaption>
   <div class="map-tools" hidden>
     <button type="button" class="map-tool" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
@@ -1761,7 +1868,9 @@ a {
    A plain wheel or one finger still scrolls the page: the map zooms with
    a trackpad pinch, Ctrl or Cmd with the wheel, two fingers, a double
    click or the buttons, and drags only once it is zoomed in. Pins and
-   labels keep their size. No network calls. */
+   labels keep their size, and smaller towns' names fade in as the reader
+   zooms closer (each name carries the zoom tier it shows at). No network
+   calls. */
 (function () {
   var fig = document.currentScript.closest('.map');
   if (!fig || fig.dataset.zoomWired) return;
@@ -1778,7 +1887,7 @@ a {
   tools.hidden = false;
   if (hint) hint.hidden = false;
   var reset = tools.querySelector('[data-zoom="reset"]');
-  var k = 1, x = 0, y = 0, MAX = 5;
+  var k = 1, x = 0, y = 0, MAX = 8;
 
   function apply(smooth) {
     var w = canvas.clientWidth, h = canvas.clientHeight;
@@ -1788,6 +1897,7 @@ a {
     pan.style.transform = k === 1 ? '' : 'translate(' + x + 'px, ' + y + 'px) scale(' + k + ')';
     canvas.style.setProperty('--map-k', k);
     canvas.classList.toggle('is-zoomed', k > 1);
+    canvas.setAttribute('data-zoom-tier', k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
     if (reset) reset.hidden = k === 1;
   }
   function zoomAt(next, cx, cy, smooth) {

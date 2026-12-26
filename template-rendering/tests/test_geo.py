@@ -181,6 +181,35 @@ def _on_land(lng: float, lat: float) -> bool:
     return inside
 
 
+class CityTierTests(unittest.TestCase):
+    """Town names by zoom tier: main towns on the whole map, suburbs closer in."""
+
+    def setUp(self):
+        # A pin on Kamloops, framed to take in southern BC.
+        self.drawn = geo.draw([(50.67, -120.33), (49.28, -123.12)], "region")
+        self.tiers = {c["name"]: c["tier"] for c in self.drawn["cities"]}
+
+    def test_the_whole_map_names_main_towns_and_zooming_names_suburbs(self):
+        self.assertEqual(self.tiers.get("Victoria"), 0)
+        self.assertGreater(self.tiers.get("Burnaby", 0), 0)
+        self.assertGreater(self.tiers.get("Surrey", 0), 0)
+
+    def test_every_tier_stays_within_its_cap(self):
+        for tier, cap in enumerate(geo.CITY_TIER_CAPS):
+            self.assertLessEqual(sum(1 for t in self.tiers.values() if t == tier), cap)
+
+    def test_a_pinned_place_is_not_named_again(self):
+        self.assertNotIn("Vancouver", self.tiers)
+        self.assertNotIn("Kamloops", self.tiers)
+
+    def test_names_sit_inside_the_frame(self):
+        for city in self.drawn["cities"]:
+            self.assertTrue(0 <= city["left"] <= 100 and 0 <= city["top"] <= 100, city)
+
+    def test_a_world_map_names_no_towns(self):
+        self.assertEqual(geo.draw([(49.28, -123.12)], "world")["cities"], [])
+
+
 class ArticleTests(unittest.TestCase):
     def test_front_matter_and_title(self):
         a = parse("---\ntitle: \"Quoted\"\nfictional: yes\n---\n# Heading\nBody\n")
