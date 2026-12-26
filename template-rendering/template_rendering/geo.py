@@ -191,12 +191,15 @@ def _cities() -> list[list]:
 
 
 # Zoom tiers for city names. A name of tier t shows once the reader has
-# zoomed in 2**t times (tier 0 shows on the whole map), so the province
-# view names the main towns and a city-level view names its suburbs.
-# Each tier holds at most this many new names.
-CITY_TIER_CAPS = (5, 10, 20, 40)
+# zoomed in CITY_TIER_ZOOM[t] times (tier 0 shows on the whole map), so a
+# province view names the main towns and a city-level view names its
+# suburbs. The map's script switches tiers at the same zooms. Each tier
+# holds at most CITY_TIER_CAPS[t] new names.
+CITY_TIER_ZOOM = (1, 1.8, 3.5, 7, 13)
+CITY_TIER_CAPS = (5, 10, 20, 40, 60)
 _CITY_FONT_PX = 12
 _PIN_CLEAR_PX = 18
+_SAME_PLACE_KM = 5
 
 
 def _city_spots(view: View, pins: list[dict], labels: list[dict]) -> list[dict]:
@@ -215,6 +218,8 @@ def _city_spots(view: View, pins: list[dict], labels: list[dict]) -> list[dict]:
         half_w = max(len(row["en"]) * 0.76, len(row["zh"]) * 1.14) * font / 2 * unit
         x, y = row["left"] / 100 * WIDTH, row["top"] / 100 * view.height
         fixed.append((x, y, half_w, half_w, 9 * unit))
+    # A town this close to a pin is the pinned place itself, at any zoom.
+    same_place = _SAME_PLACE_KM / (2 * view.half_h * KM_PER_DEGREE) * view.height
     west, south, east, north = view.bounds()
     placed: list[tuple[int, float, float, float]] = []   # tier, x, y, width
     counts = [0] * len(CITY_TIER_CAPS)
@@ -229,12 +234,12 @@ def _city_spots(view: View, pins: list[dict], labels: list[dict]) -> list[dict]:
         for tier, cap in enumerate(CITY_TIER_CAPS):
             if counts[tier] >= cap:
                 continue
-            z = 2 ** tier
+            z = CITY_TIER_ZOOM[tier]
             # In map units at this zoom, fixed screen sizes shrink by z.
             w, h = width / z, 9 * unit / z
             box = (x - 5 * unit / z, y - h, x + w, y + h)
-            if any((x - px) ** 2 + (y - py) ** 2 < (_PIN_CLEAR_PX * unit / z) ** 2
-                   for px, py in pin_xy):
+            clear = max(_PIN_CLEAR_PX * unit / z, same_place)
+            if any((x - px) ** 2 + (y - py) ** 2 < clear ** 2 for px, py in pin_xy):
                 continue
             if any(box[0] < fx + fr / z and fx - fl / z < box[2]
                    and box[1] < fy + fh / z and fy - fh / z < box[3]

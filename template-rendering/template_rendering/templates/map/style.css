@@ -236,7 +236,7 @@
 
 /* Town and city names: a dot on the place, the name beside it. The main
    towns show on the whole map; smaller places fade in as the reader zooms
-   closer (data-tier 1, 2, 3 show at about 2x, 4x and 8x). */
+   closer (data-tier 1 to 4 show from about 2x, 3.5x, 7x and 13x). */
 .map-label--city {
   transform: translate(-5px, -50%);
   transform-origin: 5px 50%;
@@ -264,7 +264,8 @@
 
 .map-canvas[data-zoom-tier="1"] .map-label--city[data-tier="1"],
 .map-canvas[data-zoom-tier="2"] .map-label--city:is([data-tier="1"], [data-tier="2"]),
-.map-canvas[data-zoom-tier="3"] .map-label--city:not([data-tier="0"]) { opacity: 1; }
+.map-canvas[data-zoom-tier="3"] .map-label--city:is([data-tier="1"], [data-tier="2"], [data-tier="3"]),
+.map-canvas[data-zoom-tier="4"] .map-label--city:not([data-tier="0"]) { opacity: 1; }
 
 /* The scale bar only measures the whole view. */
 .map-canvas.is-zoomed .map-scale { display: none; }

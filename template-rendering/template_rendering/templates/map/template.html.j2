@@ -68,7 +68,7 @@
   tools.hidden = false;
   if (hint) hint.hidden = false;
   var reset = tools.querySelector('[data-zoom="reset"]');
-  var k = 1, x = 0, y = 0, MAX = 8;
+  var k = 1, x = 0, y = 0, MAX = 16;
 
   function apply(smooth) {
     var w = canvas.clientWidth, h = canvas.clientHeight;
@@ -78,7 +78,7 @@
     pan.style.transform = k === 1 ? '' : 'translate(' + x + 'px, ' + y + 'px) scale(' + k + ')';
     canvas.style.setProperty('--map-k', k);
     canvas.classList.toggle('is-zoomed', k > 1);
-    canvas.setAttribute('data-zoom-tier', k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
+    canvas.setAttribute('data-zoom-tier', k >= 13 ? 4 : k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
     if (reset) reset.hidden = k === 1;
   }
   function zoomAt(next, cx, cy, smooth) {
