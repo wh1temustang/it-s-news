@@ -1,7 +1,14 @@
 <ul class="lst">
 {% for row in data.rows %}
   <li class="lst-row" style="--j: {{ loop.index0 }}">
-    <span class="lst-text">{{ row.text }}</span>
+    {#- Each word (each character, in a language written without spaces)
+        is its own span, so it can fly in on its own. -#}
+    {%- set spaced = " " in row.text %}
+    <span class="lst-text"><span class="lst-sr">{{ row.text }}</span><span class="lst-words" aria-hidden="true">
+      {%- for word in (row.text.split(" ") if spaced else row.text | list) -%}
+      <span class="lst-w" style="--w: {{ loop.index0 }}">{{ word }}</span>{% if spaced and not loop.last %} {% endif %}
+      {%- endfor -%}
+    </span></span>
   </li>
 {% endfor %}
 </ul>
