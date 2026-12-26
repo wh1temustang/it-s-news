@@ -260,6 +260,158 @@
   100% { transform: scale(1.05) rotate(0.6deg); filter: sepia(0.35) contrast(1.05) brightness(1); }
 }
 
+/* The reel: a few seconds of black-and-white film under each headline.
+   book.js fills it with the story's photograph, its map or a drawn scene;
+   the film itself flickers, weaves in the gate, carries grain and the odd
+   scratch, and darkens at the corners. */
+.book-js .book-reel {
+  max-width: 540px;
+  margin: 14px auto 4px;
+  padding: 4px;
+  border: 1px solid var(--paper-ink);
+  background: var(--paper-hi);
+}
+
+.book-js .book-reel-film {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper-hi) 70%, var(--paper-edge));
+  color: var(--paper-ink);
+  filter: grayscale(1) contrast(1.15);
+  animation: book-flicker 2.6s steps(13) infinite;
+}
+
+.book-js .book-reel-film > * {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  animation: book-weave 0.42s steps(3) infinite;
+}
+
+.book-js .book-reel-film svg { display: block; width: 100%; height: 100%; }
+
+/* Corners in shadow, grain drifting over everything, and a scratch. */
+.book-js .book-reel-film::before,
+.book-js .book-reel-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.book-js .book-reel-film::before {
+  background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgb(0 0 0 / 0.55));
+}
+
+.book-js .book-reel-film::after {
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgb(255 255 255 / 0.55) 50%, transparent 50.4%),
+    var(--grain);
+  background-size: 100% 100%, 180px 180px;
+  mix-blend-mode: multiply;
+  animation: book-reel-grain 0.8s steps(4) infinite, book-scratch 5s linear infinite;
+}
+
+@keyframes book-flicker {
+  0%, 100% { filter: grayscale(1) contrast(1.15) brightness(1); }
+  15% { filter: grayscale(1) contrast(1.2) brightness(0.9); }
+  30% { filter: grayscale(1) contrast(1.1) brightness(1.06); }
+  55% { filter: grayscale(1) contrast(1.18) brightness(0.95); }
+  80% { filter: grayscale(1) contrast(1.12) brightness(1.03); }
+}
+
+@keyframes book-weave {
+  0%   { transform: translate(0, 0); }
+  33%  { transform: translate(0.4px, -0.6px); }
+  66%  { transform: translate(-0.4px, 0.4px); }
+}
+
+@keyframes book-reel-grain {
+  0%   { background-position: 0 0, 0 0; }
+  25%  { background-position: 0 0, -30px 20px; }
+  50%  { background-position: 0 0, 25px -30px; }
+  75%  { background-position: 0 0, -20px -15px; }
+}
+
+@keyframes book-scratch {
+  0%, 60%  { background-position: -60% 0, 0 0; opacity: 0.6; }
+  61%      { background-position: 20% 0, 0 0; opacity: 0.9; }
+  75%      { background-position: 35% 0, 0 0; opacity: 0.7; }
+  76%, 100% { background-position: 160% 0, 0 0; opacity: 0.6; }
+}
+
+/* A photograph: slowly panned and pushed in, as if filmed. */
+.book-js .book-reel-photo {
+  object-fit: cover;
+  animation: book-weave 0.42s steps(3) infinite, book-pan 16s ease-in-out infinite alternate;
+}
+
+@keyframes book-pan {
+  from { transform: scale(1.05) translate(-2%, -1%); }
+  to   { transform: scale(1.22) translate(2%, 1.5%); }
+}
+
+/* The story's map: land closing in on the main place, which pulses. */
+.book-js .book-reel-map { animation: book-weave 0.42s steps(3) infinite, book-close-in 12s ease-in-out infinite alternate; }
+.book-js .book-reel-map svg { width: 100%; height: 100%; object-fit: cover; }
+.book-js .book-reel-map .map-land { fill: color-mix(in srgb, var(--paper-ink) 18%, var(--paper-hi)); stroke: var(--paper-ink); }
+.book-js .book-reel-map .map-borders { stroke: var(--paper-ink); }
+
+@keyframes book-close-in {
+  from { transform: scale(1); }
+  to   { transform: scale(1.8); }
+}
+
+.book-js .book-reel-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--paper-ink);
+  box-shadow: 0 0 0 0 var(--paper-ink);
+  animation: book-dot 1.6s ease-out infinite;
+}
+
+@keyframes book-dot {
+  from { box-shadow: 0 0 0 0 rgb(0 0 0 / 0.6); }
+  to   { box-shadow: 0 0 0 16px rgb(0 0 0 / 0); }
+}
+
+/* Drawn scenes, in ink on the film. */
+.book-js .book-reel .reel-ink { fill: currentColor; }
+.book-js .book-reel .reel-paper { fill: var(--paper-hi); }
+.book-js .book-reel .reel-stroke { stroke: currentColor; stroke-width: 2; }
+.book-js .book-reel .reel-line,
+.book-js .book-reel .reel-line path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.book-js .book-reel .reel-thick { stroke-width: 3; }
+.book-js .book-reel .reel-dash { stroke-dasharray: 4 6; animation: map-march 1.2s linear infinite; }
+.book-js .book-reel .reel-drift { animation: book-drift 9s ease-in-out infinite alternate; }
+.book-js .book-reel .reel-pass { animation: book-pass 6s linear infinite; }
+.book-js .book-reel .reel-win { animation: book-win 3.2s steps(1) infinite; }
+.book-js .book-reel .reel-bar { transform-box: fill-box; transform-origin: bottom; animation: book-bar 3.2s ease-in-out infinite alternate; }
+.book-js .book-reel .reel-draw { stroke-dasharray: 1; animation: book-trace 3s ease-in-out infinite; }
+.book-js .book-reel .reel-wave { animation: book-wave 2.1s ease-out infinite; }
+.book-js .book-reel .reel-rain { animation: book-rain 0.9s linear infinite; }
+.book-js .book-reel .reel-bounce { transform-box: fill-box; transform-origin: bottom; animation: book-bounce 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+.book-js .book-reel .reel-shadow { transform-box: fill-box; transform-origin: center; animation: book-shadow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
+
+@keyframes book-drift { from { transform: translateX(-12px); } to { transform: translateX(14px); } }
+@keyframes book-pass { from { transform: translateX(-70px); } to { transform: translateX(340px); } }
+@keyframes book-win { 0%, 40% { opacity: 1; } 41%, 70% { opacity: 0.15; } 71% { opacity: 1; } }
+@keyframes book-bar { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
+@keyframes book-trace { 0% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes book-wave { from { opacity: 1; } to { opacity: 0; } }
+@keyframes book-rain { from { transform: translateY(-14px); } to { transform: translateY(18px); } }
+@keyframes book-bounce { 0%, 100% { transform: translateY(-70px); } 50% { transform: translateY(0) scaleY(0.88); } }
+@keyframes book-shadow { 0%, 100% { transform: scale(0.45); opacity: 0.35; } 50% { transform: scale(1); opacity: 0.8; } }
+
+/* With a reel under the headline, the small thumbnail would only repeat it. */
+.book-js .leaf .hero .story-thumb { display: none; }
+
 /* Maps, charts and diagrams are printed like plates, and a film of grain
    and light runs over them. */
 .book-js .leaf .scene:is(.scene--map, .scene--bar-chart, .scene--line-chart, .scene--scale,
@@ -821,6 +973,7 @@
 /* Reduced motion: the page changes at once, and nothing drifts, breathes
    or flickers. (base.css already stops every animation and transition.) */
 @media (prefers-reduced-motion: reduce) {
+  .book-js .book-reel-film > * { inset: 0; width: 100%; height: 100%; }
   .book-js .book-motes,
   .book-js .leaf .scene::after { display: none; }
 }

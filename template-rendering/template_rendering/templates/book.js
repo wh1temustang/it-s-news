@@ -92,6 +92,90 @@
     // Scene timing restarts on every page, so a page's pictures move as it lands.
     each(cols.querySelectorAll('.scene, .bottom-line'), function (el, k) { el.style.setProperty('--i', k); });
     each(card.querySelectorAll('.hook'), writeOut);
+    addReel(card);
+  }
+
+  // A reel: a short black-and-white moving picture under each headline,
+  // like a few seconds of old newsreel. It shows, in order of preference,
+  // the story's own photograph (slowly panned), the land from the story's
+  // own map (closing in on the main place), or a small drawn scene for the
+  // story's topic. Decoration only, so it is hidden from screen readers.
+  var SVG = '<svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  var SCENES = {
+    city: SVG +
+      '<g class="reel-drift"><ellipse class="reel-paper" cx="60" cy="26" rx="26" ry="8"/><ellipse class="reel-paper" cx="230" cy="18" rx="34" ry="9"/></g>' +
+      '<g class="reel-ink"><rect x="10" y="62" width="34" height="62"/><rect x="48" y="40" width="26" height="84"/><rect x="78" y="70" width="40" height="54"/>' +
+      '<rect x="122" y="30" width="22" height="94"/><rect x="148" y="56" width="44" height="68"/><rect x="196" y="44" width="30" height="80"/>' +
+      '<rect x="230" y="74" width="38" height="50"/><rect x="272" y="50" width="40" height="74"/></g>' +
+      '<g class="reel-paper"><rect class="reel-win" x="54" y="50" width="5" height="6"/><rect class="reel-win" x="63" y="66" width="5" height="6" style="animation-delay:-1.3s"/>' +
+      '<rect class="reel-win" x="128" y="44" width="5" height="6" style="animation-delay:-2.1s"/><rect class="reel-win" x="134" y="76" width="5" height="6" style="animation-delay:-0.6s"/>' +
+      '<rect class="reel-win" x="204" y="58" width="5" height="6" style="animation-delay:-1.8s"/><rect class="reel-win" x="282" y="64" width="5" height="6" style="animation-delay:-2.7s"/></g>' +
+      '<rect class="reel-ink" x="0" y="124" width="320" height="16"/>' +
+      '<g class="reel-pass"><rect class="reel-paper" x="0" y="110" width="58" height="16" rx="3"/><rect class="reel-ink" x="6" y="113" width="9" height="6"/><rect class="reel-ink" x="19" y="113" width="9" height="6"/><rect class="reel-ink" x="32" y="113" width="9" height="6"/><rect class="reel-ink" x="45" y="113" width="9" height="6"/></g></svg>',
+    globe: SVG +
+      '<circle class="reel-line" cx="160" cy="70" r="56"/>' +
+      '<ellipse class="reel-line" cx="160" cy="70" rx="20" ry="56"><animate attributeName="rx" values="56;1;56" dur="6s" repeatCount="indefinite"/></ellipse>' +
+      '<ellipse class="reel-line" cx="160" cy="70" rx="40" ry="56"><animate attributeName="rx" values="1;56;1" dur="6s" repeatCount="indefinite"/></ellipse>' +
+      '<path class="reel-line" d="M104 70h112M112 42h96M112 98h96"/>' +
+      '<path class="reel-line reel-dash" d="M40 110 Q160 -10 280 110"/>' +
+      '<path class="reel-ink" d="M-6-3 6 0-6 3-3 0z"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="M40 110 Q160 -10 280 110"/></path></svg>',
+    chart: SVG +
+      '<path class="reel-line" d="M20 124h280M20 20v104"/>' +
+      '<g class="reel-ink"><rect class="reel-bar" x="36" y="60" width="22" height="64"/><rect class="reel-bar" x="72" y="44" width="22" height="80" style="animation-delay:-0.8s"/>' +
+      '<rect class="reel-bar" x="108" y="76" width="22" height="48" style="animation-delay:-1.6s"/><rect class="reel-bar" x="144" y="36" width="22" height="88" style="animation-delay:-2.4s"/></g>' +
+      '<path class="reel-line reel-draw" pathLength="1" d="M186 110 L210 90 L232 98 L256 64 L278 72 L300 40"/></svg>',
+    signal: SVG +
+      '<path class="reel-line" d="M160 124 L146 70 L174 70 Z M160 70 V56"/><circle class="reel-ink" cx="160" cy="54" r="4"/>' +
+      '<g class="reel-line"><path class="reel-wave" d="M140 40 Q160 20 180 40"/><path class="reel-wave" d="M126 32 Q160 0 194 32" style="animation-delay:-0.7s"/><path class="reel-wave" d="M112 24 Q160 -20 208 24" style="animation-delay:-1.4s"/></g>' +
+      '<path class="reel-line reel-dash" d="M20 100 H120 M200 100 H300"/>' +
+      '<circle class="reel-ink" r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M20 100 H120"/></circle>' +
+      '<circle class="reel-ink" r="4"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M300 100 H200"/></circle></svg>',
+    weather: SVG +
+      '<g class="reel-drift"><path class="reel-ink" d="M70 50a18 18 0 0 1 34-8a14 14 0 0 1 20 14h-58a12 12 0 0 1 4-6z"/><path class="reel-ink" d="M190 40a20 20 0 0 1 38-8a15 15 0 0 1 22 16h-64a12 12 0 0 1 4-8z"/></g>' +
+      '<g class="reel-line reel-rain"><path d="M80 70v10M96 64v10M112 72v10M200 62v10M216 70v10M232 60v10M248 68v10M150 66v10M60 76v10M270 74v10"/></g>' +
+      '<path class="reel-line" d="M0 124 Q80 116 160 124 T320 124"/></svg>',
+    pulse: SVG +
+      '<path class="reel-line" d="M0 70H320" style="opacity:.25"/>' +
+      '<path class="reel-line reel-draw reel-thick" pathLength="1" d="M0 70 H90 L104 70 L114 30 L126 112 L138 52 L148 70 H200 L212 70 L222 40 L234 100 L244 70 H320"/></svg>',
+    ball: SVG +
+      '<path class="reel-line" d="M0 124H320"/>' +
+      '<ellipse class="reel-ink reel-shadow" cx="160" cy="126" rx="18" ry="3"/>' +
+      '<g class="reel-bounce"><circle class="reel-paper reel-stroke" cx="160" cy="104" r="16"/><path class="reel-line" d="M146 96 Q160 104 174 96 M146 112 Q160 104 174 112"/></g></svg>'
+  };
+  var TOPIC = { world: 'globe', politics: 'city', business: 'chart', science: 'signal', tech: 'signal',
+    climate: 'weather', health: 'pulse', local: 'city', culture: 'city', sports: 'ball' };
+
+  function addReel(card) {
+    var h = card.querySelector('.hero h3');
+    if (!h) return;
+    var fig = make('figure', 'book-reel');
+    fig.setAttribute('aria-hidden', 'true');
+    var film = make('div', 'book-reel-film');
+    var photo = card.querySelector('.story-thumb');
+    var land = card.querySelector('.scene--map .map-canvas svg');
+    if (photo) {
+      var img = make('img', 'book-reel-photo');
+      img.src = photo.getAttribute('src');
+      img.alt = '';
+      film.appendChild(img);
+    } else if (land) {
+      var mapFilm = make('div', 'book-reel-map');
+      mapFilm.appendChild(land.cloneNode(true));
+      var pin = card.querySelector('.scene--map .map-pin--main') || card.querySelector('.scene--map .map-pin');
+      if (pin) {
+        mapFilm.style.transformOrigin = pin.style.left + ' ' + pin.style.top;
+        var dot = make('span', 'book-reel-dot');
+        dot.style.left = pin.style.left;
+        dot.style.top = pin.style.top;
+        mapFilm.appendChild(dot);
+      }
+      film.appendChild(mapFilm);
+    } else {
+      film.innerHTML = SCENES[TOPIC[card.getAttribute('data-topic')] || 'city'];
+    }
+    fig.appendChild(film);
+    h.parentNode.insertBefore(fig, h.nextSibling);
+    if (reduce) each(fig.querySelectorAll('svg'), function (svg) { if (svg.pauseAnimations) svg.pauseAnimations(); });
   }
 
   // One page per story, under a running head: section, paper, page.
