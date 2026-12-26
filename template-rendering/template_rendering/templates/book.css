@@ -355,9 +355,12 @@
 }
 
 /* The story's map: land closing in on the main place, which pulses. */
-.book-js .book-reel-map { animation: book-weave 0.42s steps(3) infinite, book-close-in 12s ease-in-out infinite alternate; }
+.book-js .book-reel-map {
+  background: color-mix(in srgb, var(--paper-ink) 30%, var(--paper-hi));
+  animation: book-weave 0.42s steps(3) infinite, book-close-in 12s ease-in-out infinite alternate;
+}
 .book-js .book-reel-map svg { width: 100%; height: 100%; object-fit: cover; }
-.book-js .book-reel-map .map-land { fill: color-mix(in srgb, var(--paper-ink) 18%, var(--paper-hi)); stroke: var(--paper-ink); }
+.book-js .book-reel-map .map-land { fill: var(--paper-hi); stroke: var(--paper-ink); }
 .book-js .book-reel-map .map-borders { stroke: var(--paper-ink); }
 
 @keyframes book-close-in {
