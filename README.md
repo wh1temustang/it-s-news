@@ -1,15 +1,56 @@
 # it's news
 
-**Any news text in. A page people actually want to read out.**
+**it's news now turns your AI newsletter into a magic newspaper.**
 
-Give it an article, a press release or a pasted bulletin. An AI agent picks
-how to tell each story, code checks every number against the text, and you
-get one self-contained HTML page: a feed of hooks on a phone, with maps,
-timelines, charts and games behind each tap.
+Give it an article, a press release, a pasted bulletin or the daily brief
+your agent writes for you. An AI agent picks how to tell each story, code
+checks every number against the text, and you get one self-contained HTML
+page: a feed of hooks on a phone, or an old broadsheet you turn page by
+page, where the pictures move and the headlines print themselves in.
 
 <p align="center">
   <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story rendered as a card in a phone-sized news feed on the right, with its headline and a bold hook line.">
 </p>
+
+## A newspaper that moves
+
+<p align="center">
+  <img src="docs/images/book.jpg" width="900" alt="A fictional edition bound as an old broadsheet: the contents on the left-hand page, and on the right a story page with its headline, a flickering black-and-white reel of the route map, the hook and the first scenes.">
+</p>
+
+Add `"layout": "book"` to an edition's manifest (or `--layout book` on the
+`edition` command) and the same stories are bound as a newspaper:
+
+- **Turned, not scrolled.** A front page with the nameplate, the lead
+  story and the contents; one story a page on aged newsprint, set in
+  columns under a running head; a back page. Pages turn with a swipe, a
+  folded corner, the buttons under the paper or the arrow keys, and on a
+  wide screen the paper opens as a spread.
+- **A reel under every headline.** A few seconds of flickering
+  black-and-white film made from the story's own news photo: a wide shot,
+  then two cuts to closer shots, with the photo's credit underneath. With
+  no photo it closes in on the story's own map. It never invents a
+  picture.
+- **Pictures that move.** Maps open close in on the main place and pull
+  back, timelines draw their rail moment by moment, lists and headlines
+  float in line by line, and figures carry a fine grain and a shifting
+  light. Everything holds still for readers who ask for reduced motion.
+- **Still one file.** The book is built in the browser from the usual
+  page, so without JavaScript, in a search engine or on paper every story
+  is still there.
+
+```json
+{
+  "title": "Today",
+  "layout": "book",
+  "sections": [ ... ]
+}
+```
+
+Leave it out for the usual long page. Try the
+[sample book](template-rendering/examples/book-edition.html) (fictional
+stories); [the kit's AGENTS.md](template-rendering/AGENTS.md#the-book-layout)
+has the details, including the reel photo's `"photo"` and `"photo_credit"`.
 
 ## Start in one step: give your agent the link
 
@@ -52,7 +93,7 @@ writes the story:
   article and every quote must match it word for word, or the page doesn't
   render.
 
-All of it is covered by 275 tests that run on every change.
+All of it is covered by 301 tests that run on every change.
 
 ### 2. Any news text becomes a beautiful page
 
@@ -74,7 +115,7 @@ All of it is covered by 275 tests that run on every change.
 <p align="center">
   <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
 </p>
-<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/english-edition.html">Open a whole edition</a>.</sub></p>
+<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/english-edition.html">Open a whole edition</a>, or <a href="template-rendering/examples/book-edition.html">the same kind of edition as a book</a>.</sub></p>
 
 ### 3. Runnable by any agent
 
