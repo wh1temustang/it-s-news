@@ -521,6 +521,25 @@ class BookLayoutTests(unittest.TestCase):
                          "python -m template_rendering edition examples/book-edition.json "
                          "-o examples/book-edition.html")
 
+    def test_a_reel_photo_rides_along_unseen_with_its_credit(self):
+        # A <template> holds it: the long page never shows it; book.js
+        # films it under the headline and prints the credit.
+        a, sb = NIGHT_TRAIN
+        story = edition.Story(a, sb, photo="data:image/jpeg;base64,/9j/AAAA",
+                              photo_credit="AP Photo/Jane Doe")
+        html = edition.render(edition.Edition("T", [edition.Section("travel", "Travel", [story])],
+                                              layout="book"))
+        self.assertIn('<template class="story-reel" data-credit="Photo: AP Photo/Jane Doe">'
+                      '<img src="data:image/jpeg;base64,/9j/AAAA" alt=""></template>', html)
+        self.assertEqual(external_loads(html), [])
+        self.assertNotIn('<template class="story-reel"', edition.render(self._edition()))
+
+    def test_the_reel_never_draws_a_stand_in_picture(self):
+        # With no photo, thumbnail or map, a story gets no reel at all.
+        js = (self.TEMPLATES / "book.js").read_text(encoding="utf-8")
+        self.assertIn("if (!src && !land) return;", js)
+        self.assertNotIn("SCENES", js)
+
     def test_traditional_chinese_words_reach_the_book(self):
         from template_rendering.labels import load_labels
         html = edition.render(self._edition(),

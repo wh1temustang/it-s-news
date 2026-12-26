@@ -43,6 +43,8 @@ DEFAULTS: dict[str, str] = {
     "book.folio": "Page {n}",
     "book.stories": "{n} stories",
     "book.see": "See page {n}",
+    # Under a book's reel, when the manifest credits the photo.
+    "photo_credit": "Photo: {source}",
     "book.hint": "Swipe, tap a page corner or use the arrow keys to turn the page.",
     "book.end": "The end",
     "timeline.now": "Now",

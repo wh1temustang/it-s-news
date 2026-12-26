@@ -32,6 +32,7 @@
   "book.folio": "第 {n} 頁",
   "book.stories": "今日 {n} 則",
   "book.see": "見第 {n} 頁",
+  "photo_credit": "圖：{source}",
   "book.hint": "左右滑動、點頁角或者用方向鍵翻頁。",
   "book.end": "完",
   "timeline.now": "現在",

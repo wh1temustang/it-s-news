@@ -85,6 +85,16 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "Optional: a square thumbnail for the story — the source article's picture, downloaded and cropped by the agent, named as a file beside the manifest. It is embedded as a data URI, so the page stays self-contained."
+                },
+                "photo": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Optional: a wider photo for the book layout's reel, the short black-and-white film under the headline — the source article's own picture, about 720 pixels wide, named as a file beside the manifest and embedded as a data URI."
+                },
+                "photo_credit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Optional: who took or published the photo, shown under the reel, e.g. \"AP Photo/Jane Doe\" or \"TransLink\"."
                 }
               }
             }

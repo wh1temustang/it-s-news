@@ -193,6 +193,14 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   thumbnail, never a placeholder or a substitute picture. The file must
   sit beside the manifest; the edition command refuses one over 256 KiB
   or one that is not a JPEG, PNG, GIF or WebP.
+- For a book, a story may also carry a photo for its reel, the short
+  black-and-white film under the headline: the same article picture
+  kept wide, `python3 tools/fetch_thumbnail.py <article-url>
+  <stem>.photo.jpg --wide`, named as `"photo": "<stem>.photo.jpg"` with
+  `"photo_credit"` set to the credit the source prints (e.g.
+  `"AP Photo/Jane Doe"`, or the outlet's name when it prints none).
+  Use only a picture from the story's own source, about this story; if
+  there is none, leave both fields out and the reel uses the map.
 - Layout: `"layout": "book"` in the manifest (or `--layout book` on the
   edition command) binds the edition as a book to flip through — a
   cover with the contents, one story a page, a back page. Storyboards

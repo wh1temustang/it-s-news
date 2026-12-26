@@ -261,7 +261,7 @@
 }
 
 /* The reel: a few seconds of black-and-white film under each headline.
-   book.js fills it with the story's photograph, its map or a drawn scene;
+   book.js fills it with the story's own photograph or else its map;
    the film itself flickers, weaves in the gate, carries grain and the odd
    scratch, and darkens at the corners. */
 .book-js .book-reel {
@@ -343,15 +343,41 @@
   76%, 100% { background-position: 160% 0, 0 0; opacity: 0.6; }
 }
 
-/* A photograph: slowly panned and pushed in, as if filmed. */
+/* A photograph, filmed: a wide shot that drifts, a cut to a close shot,
+   a cut to another close shot, then back to the top. Each cut flashes
+   like a splice going through the gate. */
 .book-js .book-reel-photo {
   object-fit: cover;
-  animation: book-weave 0.42s steps(3) infinite, book-pan 16s ease-in-out infinite alternate;
+  animation: book-weave 0.42s steps(3) infinite, book-shots 15s linear infinite;
 }
 
-@keyframes book-pan {
-  from { transform: scale(1.05) translate(-2%, -1%); }
-  to   { transform: scale(1.22) translate(2%, 1.5%); }
+@keyframes book-shots {
+  0%     { transform: scale(1.06) translate(-2.5%, 0); }
+  34%    { transform: scale(1.16) translate(2%, -0.5%); }
+  34.01% { transform: scale(1.55) translate(7%, 3%); }
+  66%    { transform: scale(1.68) translate(3%, 4%); }
+  66.01% { transform: scale(1.4) translate(-8%, -3%); }
+  100%   { transform: scale(1.5) translate(-4%, -1%); }
+}
+
+.book-js .book-reel-cut {
+  z-index: 1;
+  background: var(--paper-hi);
+  opacity: 0;
+  animation: book-cut 15s linear infinite;
+}
+
+@keyframes book-cut {
+  0%, 0.8%, 33.6%, 35%, 65.6%, 67%, 99.4%, 100% { opacity: 0; }
+  0.2%, 34%, 66% { opacity: 0.85; }
+}
+
+.book-js .book-reel-credit {
+  margin: 4px 2px 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+  color: color-mix(in srgb, var(--paper-ink) 70%, transparent);
 }
 
 /* The story's map: land closing in on the main place, which pulses. */
@@ -383,34 +409,6 @@
   from { box-shadow: 0 0 0 0 rgb(0 0 0 / 0.6); }
   to   { box-shadow: 0 0 0 16px rgb(0 0 0 / 0); }
 }
-
-/* Drawn scenes, in ink on the film. */
-.book-js .book-reel .reel-ink { fill: currentColor; }
-.book-js .book-reel .reel-paper { fill: var(--paper-hi); }
-.book-js .book-reel .reel-stroke { stroke: currentColor; stroke-width: 2; }
-.book-js .book-reel .reel-line,
-.book-js .book-reel .reel-line path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.book-js .book-reel .reel-thick { stroke-width: 3; }
-.book-js .book-reel .reel-dash { stroke-dasharray: 4 6; animation: map-march 1.2s linear infinite; }
-.book-js .book-reel .reel-drift { animation: book-drift 9s ease-in-out infinite alternate; }
-.book-js .book-reel .reel-pass { animation: book-pass 6s linear infinite; }
-.book-js .book-reel .reel-win { animation: book-win 3.2s steps(1) infinite; }
-.book-js .book-reel .reel-bar { transform-box: fill-box; transform-origin: bottom; animation: book-bar 3.2s ease-in-out infinite alternate; }
-.book-js .book-reel .reel-draw { stroke-dasharray: 1; animation: book-trace 3s ease-in-out infinite; }
-.book-js .book-reel .reel-wave { animation: book-wave 2.1s ease-out infinite; }
-.book-js .book-reel .reel-rain { animation: book-rain 0.9s linear infinite; }
-.book-js .book-reel .reel-bounce { transform-box: fill-box; transform-origin: bottom; animation: book-bounce 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
-.book-js .book-reel .reel-shadow { transform-box: fill-box; transform-origin: center; animation: book-shadow 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
-
-@keyframes book-drift { from { transform: translateX(-12px); } to { transform: translateX(14px); } }
-@keyframes book-pass { from { transform: translateX(-70px); } to { transform: translateX(340px); } }
-@keyframes book-win { 0%, 40% { opacity: 1; } 41%, 70% { opacity: 0.15; } 71% { opacity: 1; } }
-@keyframes book-bar { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
-@keyframes book-trace { 0% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
-@keyframes book-wave { from { opacity: 1; } to { opacity: 0; } }
-@keyframes book-rain { from { transform: translateY(-14px); } to { transform: translateY(18px); } }
-@keyframes book-bounce { 0%, 100% { transform: translateY(-70px); } 50% { transform: translateY(0) scaleY(0.88); } }
-@keyframes book-shadow { 0%, 100% { transform: scale(0.45); opacity: 0.35; } 50% { transform: scale(1); opacity: 0.8; } }
 
 /* With a reel under the headline, the small thumbnail would only repeat it. */
 .book-js .leaf .hero .story-thumb { display: none; }

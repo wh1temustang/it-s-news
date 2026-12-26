@@ -105,12 +105,14 @@ class Kit:
 
     def story_view(self, env: Environment, templates: dict[str, Template], storyboard: dict,
                    article: Article, t: Labels, anchor: str = "", first_index: int = 0,
-                   image: str = "") -> dict:
+                   image: str = "", photo: str = "", photo_credit: str = "") -> dict:
         """What story.html.j2 draws for one story.
 
         `anchor` prefixes the scenes' element ids and `first_index` numbers them,
         so that several stories can share a page without their ids colliding.
-        `image` is the story's thumbnail as a data URI, or "" for none.
+        `image` is the story's thumbnail as a data URI, or "" for none;
+        `photo` is the wider picture for a book's reel and `photo_credit`
+        its credit, likewise "" for none.
         """
         scenes = []
         for i, scene in enumerate(storyboard["scenes"]):
@@ -140,6 +142,8 @@ class Kit:
             "credits_labelled": bool(article.sources),
             "published": article.meta.get("published"),
             "image": image,
+            "photo": photo,
+            "photo_credit": photo_credit,
         }
 
     def stylesheet(self, templates: dict[str, Template], storyboards: list[dict],
@@ -218,7 +222,8 @@ class Kit:
                 anchor = f"story-{n}"
                 view = self.story_view(env, templates, story.storyboard, story.article, t,
                                        anchor=f"{anchor}-", first_index=index,
-                                       image=story.image)
+                                       image=story.image, photo=story.photo,
+                                       photo_credit=story.photo_credit)
                 index += len(view["scenes"])
                 stories.append({**view, "anchor": anchor, "fictional": story.article.fictional,
                                 "extra": Markup(story.extra), "animated": story.animated,

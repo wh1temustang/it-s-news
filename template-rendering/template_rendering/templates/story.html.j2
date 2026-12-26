@@ -29,6 +29,10 @@
     {% if story.image %}
     </div>
     {% endif %}
+    {#- The book layout's reel films this photo; other pages never show it. -#}
+    {% if story.get("photo") %}
+    <template class="story-reel"{% if story.photo_credit %} data-credit="{{ t("photo_credit", source=story.photo_credit) }}"{% endif %}><img src="{{ story.photo }}" alt=""></template>
+    {% endif %}
   </header>
 {% endmacro %}
 

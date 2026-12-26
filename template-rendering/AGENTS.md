@@ -65,6 +65,14 @@ A book shows each story's folded scenes open — a page already holds one
 story, which is what the fold was for. `examples/book-edition.json` is
 a sample; its page is committed beside it, like the other examples.
 
+Under each headline a book shows a reel: a few seconds of flickering
+black-and-white film. It films the story's own photo — the manifest's
+`"photo"`, about 720 pixels wide, credited with `"photo_credit"` (shown
+as "Photo: …") — as a wide shot and two cuts to closer shots; with no
+photo it uses the thumbnail, and with no picture at all it closes in on
+the land from the story's own map. A story with neither gets no reel:
+never a stock or drawn stand-in, which would say nothing about the news.
+
 ### Which stories get an animation
 
 By default an edition is templates throughout. One story may also carry an
