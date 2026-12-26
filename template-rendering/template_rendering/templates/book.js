@@ -1,8 +1,9 @@
 /* it's news: an edition as an old broadsheet, turned one page a story.
    Inlined into editions with "layout": "book". It takes the edition the
    page already holds (masthead, sections, story cards, colophon) and
-   rebinds it as a newspaper: a front page with the lead and the index,
-   one story a page set in columns, and a back page. The reader turns
+   rebinds it as a newspaper: a front page that opens straight on the
+   lead story under the nameplate, then one story a page set in columns,
+   and a back page. The reader turns
    pages by swiping, by tapping a page's dog-eared corner, with the
    buttons under the paper or with the arrow keys.
    Until this runs, and for a reader without JavaScript, the edition reads
@@ -32,11 +33,9 @@
   book.setAttribute('role', 'region');
   book.setAttribute('aria-roledescription', label('name'));
   if (title) book.setAttribute('aria-label', title.textContent);
-  var verso = make('aside', 'book-verso');
   var stage = make('div', 'book-stage');
   var leaves = [];
   var pageOf = {};   // element id -> page index
-  var contents = []; // [{section: html, stories: [{title, page}]}]
 
   function addLeaf(kind) {
     var leaf = make('section', 'leaf leaf--' + kind);
@@ -49,14 +48,11 @@
     return face;
   }
 
-  // The front page: the nameplate and its dateline band. The lead and
-  // the index are added once the story pages exist.
-  var cover = addLeaf('cover');
-  if (masthead) cover.appendChild(masthead);
+  // The nameplate and its dateline band head the front page, which is
+  // the first story's page: the reader lands on the lead, no index first.
   var band = make('p', 'book-dateline');
   band.appendChild(make('span', '', dateline ? dateline.textContent : ''));
   band.appendChild(make('span', '', label('stories').replace('{n}', cards.length)));
-  cover.appendChild(band);
 
   // A hook writes itself out: each character (or, in a spaced language,
   // each word) becomes its own span with its place in line as --c.
@@ -143,80 +139,35 @@
   // One page per story, under a running head: section, paper, page.
   each(page.querySelectorAll('.edition-section'), function (section) {
     var heading = section.querySelector('.section-title');
-    var group = { section: heading ? heading.innerHTML : '', stories: [] };
     var first = true;
     each(section.querySelectorAll('.story-card'), function (card) {
-      var face = addLeaf('story');
-      var n = leaves.length - 1;
-      var running = make('p', 'leaf-running');
-      var where = make('span');
-      if (heading) where.innerHTML = heading.innerHTML;
-      running.appendChild(where);
-      running.appendChild(make('span', '', title ? title.textContent : ''));
-      running.appendChild(make('span', '', label('folio').replace('{n}', n)));
-      face.appendChild(running);
+      var n = leaves.length;
+      var face = addLeaf(n === 0 ? 'front' : 'story');
+      if (n === 0) {
+        // The front page: nameplate, dateline, then the lead story itself.
+        if (masthead) face.appendChild(masthead);
+        face.appendChild(band);
+      } else {
+        var running = make('p', 'leaf-running');
+        var where = make('span');
+        if (heading) where.innerHTML = heading.innerHTML;
+        running.appendChild(where);
+        running.appendChild(make('span', '', title ? title.textContent : ''));
+        running.appendChild(make('span', '', label('folio').replace('{n}', n + 1)));
+        face.appendChild(running);
+      }
       face.appendChild(card);
-      face.appendChild(make('p', 'leaf-folio', '\u2014 ' + n + ' \u2014'));
+      face.appendChild(make('p', 'leaf-folio', '\u2014 ' + (n + 1) + ' \u2014'));
       setInColumns(card);
       pageOf[card.id] = n;
       if (first) { pageOf[section.id] = n; first = false; }
-      var h = card.querySelector('.hero h3');
-      group.stories.push({ title: h ? h.textContent : card.id, page: n, card: card });
     });
-    contents.push(group);
   });
 
   // The back page: the colophon.
   var back = addLeaf('back');
   back.appendChild(make('p', 'book-end', label('end')));
   if (colophon) back.appendChild(colophon);
-
-  function contentsList(extra) {
-    var nav = make('nav', 'book-contents ' + extra);
-    nav.setAttribute('aria-label', label('contents'));
-    nav.appendChild(make('p', 'book-contents-title', label('contents')));
-    var ol = make('ol');
-    contents.forEach(function (group) {
-      var li = make('li');
-      var head = make('p', 'book-contents-section');
-      head.innerHTML = group.section;
-      li.appendChild(head);
-      var inner = make('ol');
-      group.stories.forEach(function (story) {
-        var item = make('li');
-        var a = make('a');
-        a.href = '#' + leaves[story.page].querySelector('.story-card').id;
-        a.setAttribute('data-page', story.page);
-        a.appendChild(make('span', 'book-title', story.title));
-        a.appendChild(make('span', 'book-leader')).setAttribute('aria-hidden', 'true');
-        a.appendChild(make('span', 'book-pn', String(story.page)));
-        item.appendChild(a);
-        inner.appendChild(item);
-      });
-      li.appendChild(inner);
-      ol.appendChild(li);
-    });
-    nav.appendChild(ol);
-    return nav;
-  }
-  // The lead: the first story, front-page size, pointing to its page.
-  var first = contents[0] && contents[0].stories[0];
-  if (first) {
-    var lead = make('div', 'book-lead');
-    var kicker = first.card.querySelector('.kicker');
-    if (kicker) lead.appendChild(make('p', 'book-lead-kicker', kicker.textContent));
-    lead.appendChild(make('p', 'book-lead-title', first.title));
-    var line = first.card.querySelector('.hook') || first.card.querySelector('.hero .dek');
-    if (line) lead.appendChild(make('p', 'book-lead-hook', line.textContent));
-    var see = make('a', 'book-see', label('see').replace('{n}', first.page));
-    see.href = '#' + first.card.id;
-    see.setAttribute('data-page', first.page);
-    lead.appendChild(see);
-    cover.appendChild(lead);
-  }
-  cover.appendChild(contentsList('book-contents--cover'));
-  cover.appendChild(make('p', 'book-hint', label('hint')));
-  verso.appendChild(contentsList('book-contents--verso'));
 
   // Folded corners on the page, buttons and the page count under it.
   function button(cls, text, key) {
@@ -238,7 +189,6 @@
   bar.appendChild(count);
   bar.appendChild(next);
 
-  book.appendChild(verso);
   book.appendChild(stage);
 
   // Drop what the book has rebound, keep the rest (scripts, host markup).
@@ -284,10 +234,6 @@
     count.textContent = label('page').replace('{n}', current + 1).replace('{total}', total);
     prev.disabled = cornerPrev.disabled = current === 0;
     next.disabled = cornerNext.disabled = current === total - 1;
-    each(book.querySelectorAll('.book-contents a'), function (a) {
-      if (Number(a.getAttribute('data-page')) === current) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
     var card = leaves[current].querySelector('.story-card');
     try {
       history.replaceState(null, '', card ? '#' + card.id : location.pathname + location.search);
