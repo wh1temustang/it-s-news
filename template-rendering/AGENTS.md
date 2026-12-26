@@ -46,11 +46,13 @@ without one, the dek takes its place.
 ### The book layout
 
 `"layout": "book"` in the manifest (or `--layout book` on the edition
-command, which overrides the manifest) binds the same edition as a book
-the reader flips through: a cover with the masthead and the contents,
-one story a page under its section's running head, and a back page
-with the colophon. On a wide screen the book opens as a spread, the
-contents on the left-hand page. Pages turn by swipe (touch or pen), by
+command, which overrides the manifest) binds the same edition as an old
+broadsheet the reader turns page by page: a front page with the
+nameplate, the first story as the lead and the index, one story a page
+under a running head with its scenes set two to a row, and a back page
+with the colophon. On a wide screen it opens as a spread, the index on
+the left-hand page. A scene further down a page holds its motion until
+the reader scrolls to it. Pages turn by swipe (touch or pen), by
 a page's folded corner, by the buttons under the book or by the arrow
 keys; a link to a story, section or scene opens its page. With reduced
 motion the page changes at once, without the turn.

@@ -34,10 +34,11 @@ the page.
   fact is worth guessing; at most one of either per page, and never for
   grave news. The example edition does this:
   the night train story is told both ways.
-- **A book:** set `"layout": "book"` and the same edition becomes a book
-  to flip through — a cover with the contents, one story a page, turned
-  by swipe, page corner, button or arrow key — on parchment, with
-  every scene still drawn by its template. See
+- **A book:** set `"layout": "book"` and the same edition becomes an old
+  broadsheet to turn page by page — a front page with the nameplate, the
+  lead and the index, one story a page set in columns, turned by swipe,
+  page corner, button or arrow key — on aged newsprint, with film grain
+  over the figures and every scene still drawn by its template. See
   [examples/book-edition.html](examples/book-edition.html).
 - **Any language:** the page's own words (labels, credits, the footer) come
   in English and can be replaced with a labels file.
