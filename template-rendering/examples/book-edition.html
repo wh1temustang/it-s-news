@@ -1838,7 +1838,7 @@ a {
   --news-serif: Georgia, "Times New Roman", "Songti TC", "Noto Serif CJK TC",
     "Source Han Serif TC", "PMingLiU", serif;
   /* Film grain: a tile of noise, drawn inline so nothing loads. */
-  --grain: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27180%27%20height=%27180%27%3E%3Cfilter%20id=%27g%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%20.12%200%200%200%200%20.09%200%200%200%200%20.05%200%200%200%20.6%200%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23g%29%27/%3E%3C/svg%3E);
+  --grain: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27180%27%20height=%27180%27%3E%3Cfilter%20id=%27g%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.85%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%20.12%200%200%200%200%20.09%200%200%200%200%20.05%200%200%200%20.32%200%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23g%29%27/%3E%3C/svg%3E);
 
   position: fixed;
   inset: 0;
@@ -2381,10 +2381,7 @@ a {
 }
 
 /* The story's opening paragraph starts on a drop capital. */
-.book-js .leaf .leaf-cols > .fold-dek:first-child {
-  margin: 0 0 16px;
-  column-span: all;
-}
+.book-js .leaf .leaf-cols > .fold-dek:first-child { margin: 0 0 16px; }
 
 .book-js .leaf .leaf-cols > .fold-dek:first-child::first-letter {
   float: left;
@@ -2394,18 +2391,21 @@ a {
   line-height: 0.8;
 }
 
-/* Columns: the story's scenes run in newspaper columns split by rules;
-   maps, games and anything wide run across the whole page. */
-.book-js .leaf .leaf-cols > * { break-inside: avoid; }
-
+/* Columns: on a page wide enough, the story's scenes sit two to a row
+   like newspaper columns, packed tight; maps, games and anything wide
+   run across the whole page. */
 @container (min-width: 600px) {
   .book-js .leaf .leaf-cols {
-    columns: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: start;
     column-gap: 28px;
-    column-rule: 1px solid var(--line);
   }
-  .book-js .leaf .leaf-cols > :is(.scene--map, .scene--game, .scene--reactive, .scene--flow,
-    .scene--line-chart, .scene--hero, .animated-embed) { column-span: all; }
+  .book-js .leaf .leaf-cols > :is(.fold-dek, .bottom-line, .scene--map, .scene--game,
+    .scene--reactive, .scene--flow, .scene--line-chart, .scene--hero, .animated-embed) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Scenes are articles in a column, not cards. */
@@ -2422,6 +2422,7 @@ a {
 }
 
 .book-js .leaf .scene:hover { transform: none; box-shadow: none; }
+.book-js .leaf .scene::after { content: none; }
 .book-js .leaf .scene::before,
 .book-js .leaf .bottom-line::before { display: none; }
 
