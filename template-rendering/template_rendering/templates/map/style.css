@@ -223,16 +223,11 @@
 .map-canvas.is-zoomed { touch-action: none; cursor: grab; }
 .map-canvas.is-zoomed:active { cursor: grabbing; }
 
-.map-pan {
-  position: relative;
-  transform-origin: 0 0;
-}
-
-.map-pan--smooth { transition: transform 0.35s var(--ease); }
-
-/* Pins and labels keep their size as the land grows under them. */
-.map-pan .map-pin,
-.map-pan .map-label { scale: calc(1 / var(--map-k, 1)); }
+/* The script redraws the land at each zoom (no stretched picture, so it
+   stays sharp) and moves pins and names, which keep their size. A layer
+   that animates its own transform, such as the book layout's map stage,
+   holds still while zoomed so nothing is drawn as a scaled bitmap. */
+.map-canvas.is-zoomed > .map-stage { animation: none; transform: none; }
 
 /* Town and city names: a dot on the place, the name beside it. The main
    towns show on the whole map; smaller places fade in as the reader zooms

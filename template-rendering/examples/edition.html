@@ -1427,16 +1427,11 @@ a {
 .map-canvas.is-zoomed { touch-action: none; cursor: grab; }
 .map-canvas.is-zoomed:active { cursor: grabbing; }
 
-.map-pan {
-  position: relative;
-  transform-origin: 0 0;
-}
-
-.map-pan--smooth { transition: transform 0.35s var(--ease); }
-
-/* Pins and labels keep their size as the land grows under them. */
-.map-pan .map-pin,
-.map-pan .map-label { scale: calc(1 / var(--map-k, 1)); }
+/* The script redraws the land at each zoom (no stretched picture, so it
+   stays sharp) and moves pins and names, which keep their size. A layer
+   that animates its own transform, such as the book layout's map stage,
+   holds still while zoomed so nothing is drawn as a scaled bitmap. */
+.map-canvas.is-zoomed > .map-stage { animation: none; transform: none; }
 
 /* Town and city names: a dot on the place, the name beside it. The main
    towns show on the whole map; smaller places fade in as the reader zooms
@@ -1929,7 +1924,8 @@ a {
    A plain wheel or one finger still scrolls the page: the map zooms with
    a trackpad pinch, Ctrl or Cmd with the wheel, two fingers, a double
    click or the buttons, and drags only once it is zoomed in. Pins and
-   labels keep their size, and smaller towns' names fade in as the reader
+   labels keep their size and the land is redrawn, not stretched, so it
+   stays sharp; smaller towns' names fade in as the reader
    zooms closer (each name carries the zoom tier it shows at). No network
    calls. */
 (function () {
@@ -1940,26 +1936,60 @@ a {
   var tools = fig.querySelector('.map-tools');
   var hint = fig.querySelector('.map-hint');
   if (!canvas || !tools) return;
-  var pan = document.createElement('div');
-  pan.className = 'map-pan';
-  while (canvas.firstChild) pan.appendChild(canvas.firstChild);
-  canvas.appendChild(pan);
   canvas.setAttribute('data-noflip', '');
   tools.hidden = false;
   if (hint) hint.hidden = false;
   var reset = tools.querySelector('[data-zoom="reset"]');
   var k = 1, x = 0, y = 0, MAX = 16;
+  // Zooming redraws the map rather than stretching a picture of it, so it
+  // stays sharp: each layer's viewBox narrows to the part in view, and the
+  // pins and names move to where their places now fall, at their own size.
+  var layers = Array.prototype.map.call(canvas.querySelectorAll('svg'), function (svg) {
+    var v = svg.viewBox.baseVal;
+    return { svg: svg, w: v.width, h: v.height };
+  });
+  var spots = Array.prototype.map.call(canvas.querySelectorAll('.map-pin, .map-label'), function (el) {
+    return { el: el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) };
+  });
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tween = 0, shownNow = { k: 1, x: 0, y: 0 };
 
+  function draw(k, x, y) {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    var fx = w ? -x / (w * k) : 0, fy = h ? -y / (h * k) : 0;
+    layers.forEach(function (layer) {
+      layer.svg.setAttribute('viewBox', [fx * layer.w, fy * layer.h, layer.w / k, layer.h / k].join(' '));
+    });
+    spots.forEach(function (s) {
+      var l = (s.l / 100 - fx) * k * 100, t = (s.t / 100 - fy) * k * 100;
+      s.el.style.left = l + '%';
+      s.el.style.top = t + '%';
+      s.el.style.visibility = l < -10 || l > 110 || t < -10 || t > 110 ? 'hidden' : '';
+    });
+  }
   function apply(smooth) {
     var w = canvas.clientWidth, h = canvas.clientHeight;
     x = Math.min(0, Math.max(w - w * k, x));
     y = Math.min(0, Math.max(h - h * k, y));
-    pan.classList.toggle('map-pan--smooth', !!smooth);
-    pan.style.transform = k === 1 ? '' : 'translate(' + x + 'px, ' + y + 'px) scale(' + k + ')';
     canvas.style.setProperty('--map-k', k);
     canvas.classList.toggle('is-zoomed', k > 1);
     canvas.setAttribute('data-zoom-tier', k >= 13 ? 4 : k >= 7 ? 3 : k >= 3.5 ? 2 : k >= 1.8 ? 1 : 0);
     if (reset) reset.hidden = k === 1;
+    cancelAnimationFrame(tween);
+    var shown = shownNow;
+    var to = { k: k, x: x, y: y };
+    if (!smooth || still) { shownNow = to; draw(k, x, y); return; }
+    var start = null;
+    tween = requestAnimationFrame(function step(now) {
+      if (start === null) start = now;
+      var p = Math.min(1, (now - start) / 320), e = 1 - Math.pow(1 - p, 3);
+      // Ease the zoom in log space so it feels even at every level.
+      var kk = Math.exp(Math.log(shown.k) + (Math.log(to.k) - Math.log(shown.k)) * e);
+      var mx = shown.x + (to.x - shown.x) * e, my = shown.y + (to.y - shown.y) * e;
+      shownNow = { k: kk, x: mx, y: my };
+      draw(kk, mx, my);
+      if (p < 1) tween = requestAnimationFrame(step);
+    });
   }
   function zoomAt(next, cx, cy, smooth) {
     next = Math.max(1, Math.min(MAX, next));
