@@ -330,6 +330,10 @@
 
   .story-fold > summary { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
 
+  .story-card .for-you { margin-top: 12px; padding: 12px 14px 14px; }
+  .story-card .for-you h4 { margin-bottom: 4px; }
+  .story-card .for-you p { font-size: 16px; }
+
   /* Scenes inside a card are sections of it, not cards of their own. */
   .story-card .scene,
   .story-card .bottom-line {

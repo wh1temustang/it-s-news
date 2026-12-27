@@ -68,10 +68,16 @@
         }
       }
     },
+    "for_you": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Expected on every story (see agent/prompt.md and agent/writing.md): what this story means for the reader, in one or two short, concrete sentences — what they need to do and by when, or how it touches their daily life, work, money or travel; said honestly when it barely affects them. Shown as its own section under the headline, above an edition's fold. Grounded against the article like every other field."
+    },
     "bottom_line": {
       "type": "string",
       "maxLength": 200,
-      "description": "Optional closing sentence on what this means for the reader. Leave it out when the scenes already say it."
+      "description": "Expected on every story (see agent/prompt.md): the one sharp follow-up question the story leaves the reader with. Question text only, no prefix; the page heading supplies the label. Grounded against the article like every other field."
     }
   }
 }

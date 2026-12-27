@@ -237,11 +237,27 @@ one showpiece per edition, and never for grave news: a cover treatment
 on deaths, disasters, war or suffering is the wrong register, whatever
 its length.
 
+## What it means for you
+
+Every story carries `for_you`: one or two short sentences on what the
+story means for the reader, shown under the headline as its own section
+and kept above an edition's fold. It is not a scene and needs no
+template: "What does it mean for me?" goes here, never into a `list`.
+Lead with anything the reader has to do and by when; otherwise say how
+the story touches their daily life, work, money or travel, concretely;
+and when it barely touches them, say so honestly. Write for the
+edition's reader when the user or host says who that is, never invent
+facts about them ("If you…" for a case), and ground every number and
+claim in the article — the checker validates `for_you` like any other
+field. It never repeats the hook, the dek or a scene. See
+[writing.md](writing.md) for wording.
+
 ## The closing line
 
 Every story ends with exactly one follow-up question, in `bottom_line` —
-what happens next and when, what it means for the reader, the mechanism
-behind a number, who gains or loses, what to watch for. It is a question
+what happens next and when, the mechanism behind a number, who gains or
+loses, what to watch for. It picks up where `for_you` stops, and never
+restates it as a question. It is a question
 for the reader to pursue, not a summary: never a takeaway the scenes
 already say, never generic ("what happens next?"), and never built on a
 premise the article does not state. Every number in it must appear in the

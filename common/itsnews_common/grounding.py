@@ -134,6 +134,9 @@ def check(storyboard: dict, article: Article, templates: dict) -> list[str]:
         # story's card, so its numbers are grounded like the dek's.
         for key in ("title", "dek", "hook"):
             text(headline.get(key), f"$.headline.{key}")
+    # `for_you` is optional: a kit whose schema allows it shows what the
+    # story means for the reader, grounded like the closing question.
+    text(storyboard.get("for_you"), "$.for_you")
     text(storyboard.get("bottom_line"), "$.bottom_line")
 
     scenes = storyboard.get("scenes")

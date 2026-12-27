@@ -27,9 +27,16 @@ before or after it. Its shape:
   "scenes": [
     {"template": "…", "question": "…", "why": "…", "data": {"…": "…"}}
   ],
+  "for_you": "…",
   "bottom_line": "…"
 }
 ```
+
+Every story closes the loop with the reader twice, and both are part of
+the job, not extras: **`for_you`** says what the story means for the
+reader (step 10), and **`bottom_line`** leaves them with the one sharp
+question to follow it up (step 11). A story without them tells the
+reader what happened but not why they should care or what to watch.
 
 ## How to work
 
@@ -61,7 +68,8 @@ before or after it. Its shape:
    background the reader needs.
 3. **List the reader's questions.** For example: What happened? Where? How
    did we get here, and what's next? How big is it? Compared with what? Why
-   is it happening? What does it mean for me? Who said what?
+   is it happening? What does it mean for me? Who said what? "What does
+   it mean for me?" is answered in `for_you` (step 10), never as a scene.
 4. **Keep only the questions the article can answer.** A question qualifies
    when the article holds enough material to fill a template's minimum (the
    catalog's "Needs" column). Drop the others. Don't stretch thin material
@@ -202,10 +210,41 @@ before or after it. Its shape:
    the game), never in the headline, and the dek doesn't restate them
    either. With the list carrying the facts, the headline can stay
    simple: it just says what the story is about.
-10. **End every story with one follow-up question in `bottom_line`.**
-    Research it: it must be sharp and specific — what happens next and
-    when, what it means for the reader, the mechanism behind a number, who
-    gains or loses, what to watch for. Never generic ("what happens
+10. **Say what the story means for the reader in `for_you`.** One or two
+    short, concrete sentences, under the headline and above an edition's
+    fold, so even a reader who never taps knows how the story touches
+    them. [writing.md](writing.md) says how to word it; in short:
+    - **Write for the edition's reader.** If the user or the host tells
+      you who reads the edition — where they live, what they do for a
+      living, where they travel — write for that person. Otherwise
+      write for an ordinary reader where the story happens.
+    - **Lead with any action.** If the reader needs to do something — a
+      form or a declaration due, a patch to apply, a price that changes,
+      a road or a service that closes — say what and by when, as the
+      article states it.
+    - **Otherwise, how it touches them:** daily life, work, money,
+      travel, safety. Be concrete: name the bill, the line, the app.
+    - **Be honest when it barely does.** Say so in a few words, and say
+      what larger change it is part of if the article says. Never stretch
+      a story to make it feel personal.
+    - **Never invent facts about the reader.** You don't know whether
+      they own a home or use the app; write "If you…" for a case.
+    - **Grounded like everything else.** Every number and claim comes
+      from the article (the checker validates `for_you` against it), at
+      most one number, and nothing that a scene, the hook or the dek
+      already says. No opinion and no advice the article doesn't give:
+      say what changes for the reader, not what they should think.
+    - Grave news gets a calm, practical line: who is affected, and what
+      help or information the article points to.
+    - Write it in the article's language, text only: the page heading
+      supplies the label.
+11. **End every story with one follow-up question in `bottom_line`.**
+    It is the last thing the reader takes away, so give it real work:
+    research it, and make it sharp and specific — what happens next and
+    when, the mechanism behind a number, who gains or loses, what to
+    watch for. It picks up where `for_you` stops: the question the reader
+    is left with once they know how the story touches them, never
+    `for_you` restated as a question. Never generic ("what happens
     next?"). Never invent a premise: every number or factual claim inside
     the question must be grounded in the article — the checker validates
     `bottom_line` against the article, so an ungrounded number fails the
@@ -217,7 +256,7 @@ before or after it. Its shape:
     names). Write it in the article's language. `bottom_line` holds the
     question text only — no "Follow-up:" prefix; the page heading supplies
     it. Never add a question the article cannot support.
-11. **Run the self-check below, then answer.**
+12. **Run the self-check below, then answer.**
 
 ## Rules
 
@@ -309,6 +348,11 @@ so do not ask it to.
 - Every list row is one plain `text` sentence; no row has a label or a value.
 - Every number shown appears in the article, written the same way.
 - Every quote matches the article word for word.
+- Every story has a `for_you`: one or two concrete sentences on what it
+  means for the reader — an action and its date first, if there is one;
+  honest when the story barely touches them; no invented facts about the
+  reader, no number or claim the article does not support, and nothing a
+  scene, the hook or the dek already says.
 - Every story ends with exactly one researched follow-up question in
   `bottom_line`, in the article's language, with no number or premise the
   article does not support.

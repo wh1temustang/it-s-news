@@ -137,6 +137,7 @@ class Kit:
             "headline": headline,
             "topic_label": t.topic(headline["topic"]),
             "scenes": scenes,
+            "for_you": storyboard.get("for_you"),
             "bottom_line": storyboard.get("bottom_line"),
             "credits": credits,
             "credits_labelled": bool(article.sources),

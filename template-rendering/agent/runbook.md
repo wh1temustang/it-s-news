@@ -39,10 +39,19 @@ a shortcut, not a replacement.
    never a question or clickbait, never a game answer. Word the hook, the
    dek and the list rows by [writing.md](writing.md) — 2–3 key points,
    one fact each.
-7. **`bottom_line`:** exactly one researched follow-up question, in the
+7. **`for_you` and `bottom_line`** close every story, and both matter.
+   `for_you` is one or two short sentences on what the story means for
+   the reader, shown under the headline above the fold: what they need to
+   do and by when if anything, otherwise how it touches their daily life,
+   work, money or travel, or an honest "little changes for you" when it
+   barely does. Write for the edition's reader when the user or host says
+   who that is; never invent facts about them ("If you…" for a case);
+   ground every number and claim in the article; never repeat the hook,
+   dek or a scene (prompt.md step 10, writing.md).
+   `bottom_line` is exactly one researched follow-up question, in the
    article's language, question text only (no prefix). Sharp and specific:
-   what happens next and when, what it means for the reader, the mechanism
-   behind a number, who gains or loses, what to watch for. Never generic,
+   what happens next and when, the mechanism behind a number, who gains
+   or loses, what to watch for — picking up where `for_you` stops. Never generic,
    never an invented premise; every number in it must appear in the article
    (the checker validates it). If the article supports no sharp question,
    fall back to the next verifiable milestone it names.
@@ -229,6 +238,7 @@ storyboard's `bottom_line`).
   "scenes": [
     {"template": "…", "question": "…", "why": "…", "data": {"…": "…"}}
   ],
+  "for_you": "…",
   "bottom_line": "…"
 }
 ```
@@ -284,6 +294,9 @@ page.
   matches the article word for word.
 - Every comparison cell answers with that side's own content.
 - Every list row is one plain `text` sentence; no row has a label or a value.
+- Every story has a `for_you` on what it means for the reader: concrete,
+  action first if there is one, honest when it barely touches them, no
+  invented facts about the reader, grounded, no repeats.
 - Every story ends with exactly one researched follow-up question in
   `bottom_line`, in the article's language, with no number or premise the
   article does not support.

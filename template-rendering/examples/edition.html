@@ -564,6 +564,44 @@ a {
   .hook { font-size: 19px; padding-left: 12px; }
 }
 
+/* --- what it means for you: the story turned toward the reader --- */
+
+/* A tinted panel under the headline, before the scenes: plain words on
+   what the reader needs to do, or how the story touches their day. It
+   stays still, so it reads at once. */
+.for-you {
+  margin-top: 22px;
+  padding: 18px 22px 20px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--ink);
+}
+
+.for-you :is(h2, h4) {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.for-you p {
+  margin: 0;
+  font-size: clamp(17px, 2.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (max-width: 520px) {
+  .for-you { padding: 14px 16px 16px; }
+}
+
+@media print {
+  .for-you { break-inside: avoid; }
+}
+
 /* it's news: an edition, several stories on one page.
    Inlined after base.css, and only into editions. Tokens only, no raw
    colours, so dark mode keeps working. */
@@ -894,6 +932,10 @@ a {
   .story-card .story-thumb { flex-basis: 72px; width: 72px; height: 72px; }
 
   .story-fold > summary { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
+
+  .story-card .for-you { margin-top: 12px; padding: 12px 14px 14px; }
+  .story-card .for-you h4 { margin-bottom: 4px; }
+  .story-card .for-you p { font-size: 16px; }
 
   /* Scenes inside a card are sections of it, not cards of their own. */
   .story-card .scene,
@@ -1807,6 +1849,11 @@ a {
     <p class="byline">it&#39;s news sample desk · <span>2026-03-14</span></p>
   </header>
 
+  <section class="for-you">
+    <h4>What it means for you</h4>
+    <p>If you travel between Vienna and Barcelona, you can sleep the trip instead of flying. Tickets go on sale on March 20.</p>
+  </section>
+
 <details class="story-fold" data-fold>
   <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
   <p class="dek fold-dek">From April 9, a sleeper runs three nights a week: the first direct overnight link between the two cities since 2009.</p>
@@ -2231,6 +2278,10 @@ a {
 
   </section>
 
+  <section class="bottom-line" style="--i: 4">
+    <h4>Follow-up question</h4>
+    <p>Will the sleeper fill its cabins outside the summer, so it can run every night from December?</p>
+  </section>
 
 <figure class="animated-embed">
   <figcaption>Animated explainer</figcaption>
@@ -3932,6 +3983,11 @@ go(m ? Number(m[1]) - 1 : 0);
     <p class="byline">it&#39;s news sample desk · <span>2026-05-07</span></p>
   </header>
 
+  <section class="for-you">
+    <h4>What it means for you</h4>
+    <p>If you ride downtown, the protected lanes on Harbour Street and Main Avenue stay for good. If you drive or shop there, expect work on the curbs from March 2027.</p>
+  </section>
+
 <details class="story-fold" data-fold>
   <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
   <p class="dek fold-dek">After an 18-month pilot, council voted 7-4 to make the lanes permanent, despite mixed results for local businesses.</p>
@@ -4028,6 +4084,10 @@ go(m ? Number(m[1]) - 1 : 0);
 
   </section>
 
+  <section class="bottom-line" style="--i: 5">
+    <h4>Follow-up question</h4>
+    <p>Councillor Ray Abbot asked for a report on delivery loading zones by September: will shops on Main Avenue get room back for deliveries?</p>
+  </section>
 
 </details>
 </article>

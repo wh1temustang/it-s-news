@@ -564,6 +564,44 @@ a {
   .hook { font-size: 19px; padding-left: 12px; }
 }
 
+/* --- what it means for you: the story turned toward the reader --- */
+
+/* A tinted panel under the headline, before the scenes: plain words on
+   what the reader needs to do, or how the story touches their day. It
+   stays still, so it reads at once. */
+.for-you {
+  margin-top: 22px;
+  padding: 18px 22px 20px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--ink);
+}
+
+.for-you :is(h2, h4) {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.for-you p {
+  margin: 0;
+  font-size: clamp(17px, 2.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (max-width: 520px) {
+  .for-you { padding: 14px 16px 16px; }
+}
+
+@media print {
+  .for-you { break-inside: avoid; }
+}
+
 /* --- comparison --- */
 
 .cmp-head,
@@ -1181,6 +1219,11 @@ a {
     <p class="byline">it&#39;s news sample desk · <span>2026-03-14</span></p>
   </header>
 
+  <section class="for-you">
+    <h2>What it means for you</h2>
+    <p>If you travel between Vienna and Barcelona, you can sleep the trip instead of flying. Tickets go on sale on March 20.</p>
+  </section>
+
   <section class="scene scene--list" style="--i: 0" aria-labelledby="q1">
     <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
     <h2 id="q1">What&#39;s the trip like?</h2>
@@ -1602,6 +1645,10 @@ a {
 
   </section>
 
+  <section class="bottom-line" style="--i: 4">
+    <h2>Follow-up question</h2>
+    <p>Will the sleeper fill its cabins outside the summer, so it can run every night from December?</p>
+  </section>
 
   <footer class="colophon">
     <p>Presented by <b>it's news</b>. Every figure and quote in this story was checked against the article.</p>

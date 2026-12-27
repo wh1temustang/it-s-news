@@ -84,7 +84,8 @@ writes the story:
 - **How to write for a phone.** The
   [writing guide](template-rendering/agent/writing.md) covers hooks (one
   concrete idea, about 12 words or 20 Chinese characters, never
-  clickbait), headlines and 2–3 key points, in English or 繁體中文.
+  clickbait), headlines, 2–3 key points, what each story means for you
+  and the follow-up question it leaves you with, in English or 繁體中文.
 - **Taste rules, enforced.** Character limits are the word budget, so a
   long storyboard fails the check. At most one game or reactive scene per
   page, and never on grave news. Only one showpiece story opens with a big
@@ -102,8 +103,9 @@ All of it is covered by 314 tests that run on every change.
 </p>
 
 - **Made for phones.** An edition reads like a feed: each story is one card
-  with its headline and a **hook**, the one line that says why it matters.
-  The details open with a tap. Wide screens open everything.
+  with its headline, a **hook**, the one line that says why it matters,
+  and **what it means for you**. The details open with a tap, and every
+  story ends on a follow-up question. Wide screens open everything.
 - **More than a dozen templates**, from maps and timelines to games you play and
   numbers you scratch to reveal (table below).
 - **Maps you can zoom.** Pinch, or Ctrl or Cmd and scroll, and the map

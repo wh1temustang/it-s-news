@@ -27,6 +27,8 @@ DEFAULTS: dict[str, str] = {
     # In this approach bottom_line is the story's follow-up question,
     # not a takeaway (meme-rendering keeps its own "TL;DR").
     "bottom_line": "Follow-up question",
+    # The section under the headline on what the story means for the reader.
+    "for_you": "What it means for you",
     # An edition story's fold: the button that shows or hides its scenes.
     "details.open": "Show details",
     "details.close": "Hide details",

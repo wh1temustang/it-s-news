@@ -411,6 +411,83 @@ class HookAndFoldTests(unittest.TestCase):
         self.assertTrue(any("hook" in e for e in errors), errors)
 
 
+class ForYouTests(unittest.TestCase):
+    """What it means for you: its own section under the headline, kept in view."""
+
+    FOR_YOU = ("If you travel between Vienna and Barcelona, you can sleep the trip "
+               "instead of flying. Tickets go on sale on March 20.")
+
+    def test_the_examples_say_what_each_story_means_for_you(self):
+        # Every story should carry both closing parts; the examples set the pattern.
+        for path in sorted(EXAMPLES.glob("*.storyboard.json")):
+            sb = storyboard.load(path)
+            self.assertTrue(sb.get("for_you"), f"{path.name} has no for_you")
+            self.assertTrue(sb.get("bottom_line"), f"{path.name} has no bottom_line")
+
+    def test_a_single_story_page_shows_it_between_the_headline_and_the_scenes(self):
+        a, sb = NIGHT_TRAIN
+        html = render_page(sb, a)
+        section = html.index('<section class="for-you">')
+        self.assertLess(html.index('<p class="dek">From April 9'), section)
+        self.assertLess(section, html.index('id="q1"'))
+        self.assertIn("<h2>What it means for you</h2>", html)
+        self.assertIn(f"<p>{self.FOR_YOU}</p>", html)
+
+    def test_an_edition_keeps_it_above_the_fold(self):
+        html = edition.render(one_story_edition())
+        section = html.index('<section class="for-you">')
+        self.assertLess(html.index('<p class="hook">'), section)
+        self.assertLess(section, html.index('<details class="story-fold" data-fold>'))
+        self.assertIn("<h4>What it means for you</h4>", html)
+
+    def test_the_showpiece_shows_it_after_its_cover_number(self):
+        sp = ShowpieceTests()
+        a = Article(body=sp.ARTICLE.body + " Mortgage rates follow the bank's decision.")
+        sb = {**sp._storyboard(), "for_you": "If you have a mortgage, watch the bank's decision on December 9."}
+        html = edition.render(edition.Edition("T", [edition.Section(
+            "business", "Business", [edition.Story(a, sb, showpiece=True)])]))
+        section = html.index('<section class="for-you">')
+        self.assertLess(html.index('id="story-1-q1"'), section)
+        self.assertLess(section, html.index('<details class="story-fold" data-fold>'))
+
+    def test_a_story_without_it_has_no_empty_section(self):
+        a, sb = NIGHT_TRAIN
+        sb = {k: v for k, v in sb.items() if k != "for_you"}
+        self.assertNotIn('class="for-you"', render_page(sb, a))
+        self.assertNotIn('class="for-you"', edition.render(edition.Edition(
+            "T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])])))
+
+    def test_the_book_sets_it_in_the_columns_after_the_dek(self):
+        js = (PACKAGE_DIR / "templates" / "book.js").read_text(encoding="utf-8")
+        self.assertIn(":scope > .for-you", js)
+        self.assertIn("cols.insertBefore(forYou, dek.nextSibling)", js)
+
+    def test_labels_rename_it(self):
+        html = render_page(NIGHT_TRAIN[1], NIGHT_TRAIN[0],
+                           labels=Labels({"for_you": "Ce que ça change pour vous"}))
+        self.assertIn("<h2>Ce que ça change pour vous</h2>", html)
+
+    def test_it_is_grounded_like_the_rest(self):
+        a, sb = NIGHT_TRAIN
+        bad = {**sb, "for_you": "If you go, tickets cost 39 euros."}
+        errors = KIT.check(bad, a)
+        self.assertTrue(any(e.startswith("$.for_you") and "39" in e for e in errors), errors)
+
+    def test_it_must_not_state_a_game_answer(self):
+        a = article.load(EXAMPLES / "fallowfield-snow.md")
+        sb = storyboard.load(EXAMPLES / "fallowfield-snow.storyboard.json")
+        bad = {**sb, "for_you": "If you walk the path, expect 42 cm of snow."}
+        errors = KIT.check(bad, a)
+        self.assertTrue(any(e.startswith("$.for_you") and "game's answer" in e for e in errors),
+                        errors)
+
+    def test_it_has_a_limit_and_cannot_be_empty(self):
+        a, sb = NIGHT_TRAIN
+        for value in ("x" * 201, ""):
+            errors = KIT.check({**sb, "for_you": value}, a)
+            self.assertTrue(any("for_you" in e for e in errors), (value[:5], errors))
+
+
 class TraditionalChineseLabelsTests(unittest.TestCase):
     PATH = PACKAGE_DIR.parent / "labels" / "zh-Hant.json"
 

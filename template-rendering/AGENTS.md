@@ -36,12 +36,15 @@ language, pass `--labels <file.json>` (see `template_rendering/labels.py`);
 `labels/zh-Hant.json` is a ready Traditional Chinese file.
 
 On a phone, an edition is a feed of story cards: each shows its topic,
-title and hook, and folds the dek and scenes behind a button. The manifest's
+title, hook and what it means for you, and folds the dek and scenes
+behind a button. The manifest's
 `fold` sets this: `"phone"` (the default) folds on narrow screens only,
 `"always"` everywhere, `"never"` not at all. The showpiece keeps its
 cover number (its hero scene) above the fold.
 Give every story a `hook` (see [agent/writing.md](agent/writing.md));
-without one, the dek takes its place.
+without one, the dek takes its place. Give every story a `for_you` too,
+what the story means for the reader, and a `bottom_line`, its follow-up
+question (see [agent/prompt.md](agent/prompt.md), steps 10 and 11).
 
 ### The book layout
 
