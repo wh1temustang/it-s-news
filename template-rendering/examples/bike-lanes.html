@@ -564,6 +564,44 @@ a {
   .hook { font-size: 19px; padding-left: 12px; }
 }
 
+/* --- what it means for you: the story turned toward the reader --- */
+
+/* A tinted panel under the headline, before the scenes: plain words on
+   what the reader needs to do, or how the story touches their day. It
+   stays still, so it reads at once. */
+.for-you {
+  margin-top: 22px;
+  padding: 18px 22px 20px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--ink);
+}
+
+.for-you :is(h2, h4) {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.for-you p {
+  margin: 0;
+  font-size: clamp(17px, 2.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (max-width: 520px) {
+  .for-you { padding: 14px 16px 16px; }
+}
+
+@media print {
+  .for-you { break-inside: avoid; }
+}
+
 /* --- bar chart --- */
 
 .bc {
@@ -876,6 +914,11 @@ a {
     <p class="byline">it&#39;s news sample desk · <span>2026-05-07</span></p>
   </header>
 
+  <section class="for-you">
+    <h2>What it means for you</h2>
+    <p>If you ride downtown, the protected lanes on Harbour Street and Main Avenue stay for good. If you drive or shop there, expect work on the curbs from March 2027.</p>
+  </section>
+
   <section class="scene scene--list" style="--i: 0" aria-labelledby="q1">
     <p class="scene-kind"><span aria-hidden="true">📝</span> List</p>
     <h2 id="q1">What did council decide?</h2>
@@ -969,6 +1012,10 @@ a {
 
   </section>
 
+  <section class="bottom-line" style="--i: 5">
+    <h2>Follow-up question</h2>
+    <p>Councillor Ray Abbot asked for a report on delivery loading zones by September: will shops on Main Avenue get room back for deliveries?</p>
+  </section>
 
   <footer class="colophon">
     <p>Presented by <b>it's news</b>. Every figure and quote in this story was checked against the article.</p>

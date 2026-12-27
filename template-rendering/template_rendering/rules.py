@@ -13,7 +13,7 @@ text renders:
   of it) — far enough apart that the reader must know the ballpark,
   but still a plausible guess, never stated by the article.
 - Spoilers. A game is where the answer is first revealed, so the
-  headline, the dek, the hook, the game's question and its label must
+  headline, the dek, the hook, `for_you`, the game's question and its label must
   not state any of the game's answers.
 - One game per page. A second game on the same page is a second test
   the reader didn't ask for.
@@ -195,6 +195,8 @@ def _spoiler_errors(storyboard: dict, games: list[tuple[int, dict]]) -> list[str
         head_spots.append(("$.headline.title", headline.get("title")))
         head_spots.append(("$.headline.dek", headline.get("dek")))
         head_spots.append(("$.headline.hook", headline.get("hook")))
+    # What it means for you sits above an edition's fold, beside the hook.
+    head_spots.append(("$.for_you", storyboard.get("for_you")))
     for i, scene in games:
         data = scene["data"]
         answers: set[float] = set()
@@ -215,8 +217,8 @@ def _spoiler_errors(storyboard: dict, games: list[tuple[int, dict]]) -> list[str
                 errors.append(
                     f"{where}: it states the game's answer ({shown}) before "
                     "the reader gets to play. A game is where the answer is "
-                    "first revealed — write the headline, dek, hook, question "
-                    "and label so the answer stays hidden until the reveal, and "
+                    "first revealed — write the headline, dek, hook, for_you, "
+                    "question and label so the answer stays hidden until the reveal, and "
                     "let the scale or list after the game be the payoff."
                 )
     return errors

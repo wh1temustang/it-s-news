@@ -70,7 +70,7 @@
   }
 
   // A story page: the hero across the top, then everything that was folded
-  // (the dek and the scenes) in newspaper columns.
+  // (the dek and the scenes), with what it means for you, in newspaper columns.
   function setInColumns(card) {
     each(card.querySelectorAll('details[data-fold]'), function (d) {
       while (d.firstChild) {
@@ -81,8 +81,13 @@
       d.parentNode.removeChild(d);
     });
     var cols = make('div', 'leaf-cols');
-    each(card.querySelectorAll(':scope > .fold-dek, :scope > .scene, :scope > .bottom-line, :scope > .animated-embed'),
+    each(card.querySelectorAll(':scope > .for-you, :scope > .fold-dek, :scope > .scene, :scope > .bottom-line, :scope > .animated-embed'),
       function (el) { cols.appendChild(el); });
+    // The dek keeps its drop cap at the head of the columns; what it means
+    // for you follows it.
+    var forYou = cols.querySelector(':scope > .for-you');
+    var dek = cols.querySelector(':scope > .fold-dek');
+    if (forYou && dek) cols.insertBefore(forYou, dek.nextSibling);
     var hero = card.querySelector(':scope > .hero');
     card.insertBefore(cols, hero ? hero.nextSibling : card.firstChild);
     // Scene timing restarts on every page, so a page's pictures move as it lands.

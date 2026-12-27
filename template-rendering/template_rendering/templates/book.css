@@ -570,10 +570,34 @@
     align-items: start;
     column-gap: 28px;
   }
-  .book-js .leaf .leaf-cols > :is(.fold-dek, .bottom-line, .scene--map, .scene--game,
+  .book-js .leaf .leaf-cols > :is(.fold-dek, .for-you, .bottom-line, .scene--map, .scene--game,
     .scene--reactive, .scene--flow, .scene--line-chart, .scene--hero, .animated-embed) {
     grid-column: 1 / -1;
   }
+}
+
+/* What it means for you: a boxed notice under the dek, ruled like the
+   paper's own small print. */
+.book-js .leaf .for-you {
+  margin: 0 0 18px;
+  padding: 10px 14px 12px;
+  border: none;
+  border-top: 2px solid var(--paper-ink);
+  border-bottom: 1px solid var(--paper-ink);
+  border-radius: 0;
+  background: none;
+}
+
+.book-js .leaf .for-you h4 {
+  margin: 0 0 4px;
+  color: var(--news-red);
+  font-size: 11px;
+}
+
+.book-js .leaf .for-you p {
+  font-family: var(--news-serif);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 /* Scenes are articles in a column, not cards. */

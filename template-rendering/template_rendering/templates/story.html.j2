@@ -1,4 +1,4 @@
-{# One story's headline, scenes and bottom line. Shared by the single-story
+{# One story's headline, what it means for you, scenes and bottom line. Shared by the single-story
    page, whose headings start at h1, and the edition, whose start at h3. #}
 {#- `dek` false leaves the dek out, for an edition card that shows the hook
     up top and keeps the dek in the folded details. -#}
@@ -34,6 +34,17 @@
     <template class="story-reel"{% if story.photo_credit %} data-credit="{{ t("photo_credit", source=story.photo_credit) }}"{% endif %}><img src="{{ story.photo }}" alt=""></template>
     {% endif %}
   </header>
+{% endmacro %}
+
+{#- What the story means for the reader: under the headline, before the
+    scenes, so it stays in view above an edition's fold. -#}
+{% macro for_you(story, level) %}
+  {% if story.for_you %}
+  <section class="for-you">
+    <h{{ level }}>{{ t("for_you") }}</h{{ level }}>
+    <p>{{ story.for_you }}</p>
+  </section>
+  {% endif %}
 {% endmacro %}
 
 {#- `first` and `last` draw a slice of the scenes, for an edition that keeps

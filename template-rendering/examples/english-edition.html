@@ -564,6 +564,44 @@ a {
   .hook { font-size: 19px; padding-left: 12px; }
 }
 
+/* --- what it means for you: the story turned toward the reader --- */
+
+/* A tinted panel under the headline, before the scenes: plain words on
+   what the reader needs to do, or how the story touches their day. It
+   stays still, so it reads at once. */
+.for-you {
+  margin-top: 22px;
+  padding: 18px 22px 20px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--ink);
+}
+
+.for-you :is(h2, h4) {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.for-you p {
+  margin: 0;
+  font-size: clamp(17px, 2.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (max-width: 520px) {
+  .for-you { padding: 14px 16px 16px; }
+}
+
+@media print {
+  .for-you { break-inside: avoid; }
+}
+
 /* it's news: an edition, several stories on one page.
    Inlined after base.css, and only into editions. Tokens only, no raw
    colours, so dark mode keeps working. */
@@ -894,6 +932,10 @@ a {
   .story-card .story-thumb { flex-basis: 72px; width: 72px; height: 72px; }
 
   .story-fold > summary { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
+
+  .story-card .for-you { margin-top: 12px; padding: 12px 14px 14px; }
+  .story-card .for-you h4 { margin-bottom: 4px; }
+  .story-card .for-you p { font-size: 16px; }
 
   /* Scenes inside a card are sections of it, not cards of their own. */
   .story-card .scene,
@@ -1613,6 +1655,11 @@ a {
     <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
   </header>
 
+  <section class="for-you">
+    <h4>What it means for you</h4>
+    <p>If you walk the Willow Brook path, expect deep snow. The main road is cleared, and no schools closed.</p>
+  </section>
+
 <details class="story-fold" data-fold>
   <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
   <p class="dek fold-dek">The most snow in a single day since records began in 1988.</p>
@@ -1714,6 +1761,11 @@ a {
     <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
   </header>
 
+  <section class="for-you">
+    <h4>What it means for you</h4>
+    <p>If you swim at Riverside, your winter swims go ahead: the pool opens for the winter season on November 1.</p>
+  </section>
+
 <details class="story-fold" data-fold>
   <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>
   <p class="dek fold-dek">Council votes 7-2 to keep the Riverside Pool open through the winter.</p>
@@ -1795,6 +1847,11 @@ a {
     <p class="hook">Entries keep climbing, and the winning loaf weighed 4.6 kg.</p>
     <p class="byline">Fallowfield Gazette (fictional) · <span>November 13, 2026</span></p>
   </header>
+
+  <section class="for-you">
+    <h4>What it means for you</h4>
+    <p>Little changes for you day to day, but if you use the town library, this bake-off helps pay for it.</p>
+  </section>
 
 <details class="story-fold" data-fold>
   <summary><span class="fold-more">Show details</span><span class="fold-less">Hide details</span></summary>

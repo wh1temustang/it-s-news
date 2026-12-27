@@ -59,12 +59,14 @@
 {% set folded = fold != "never" %}
 {# A folded story shows its hook (or its dek) and keeps the rest one tap
    away, like a post in a feed. With a hook, the dek moves into the fold.
-   The showpiece keeps its cover number, its first scene, above the fold. #}
+   The showpiece keeps its cover number, its first scene, above the fold,
+   and every story keeps what it means for you there too. #}
 {% set above = 1 if folded and story.showpiece else 0 %}
 {{ parts.hero(story, 3, dek=not (folded and story.headline.get("hook"))) }}
 {% if above %}
 {{ parts.scenes(story, 4, last=above) }}
 {% endif %}
+{{ parts.for_you(story, 4) }}
 {% if folded %}
 <details class="story-fold" data-fold>
   <summary><span class="fold-more">{{ t("details.open") }}</span><span class="fold-less">{{ t("details.close") }}</span></summary>

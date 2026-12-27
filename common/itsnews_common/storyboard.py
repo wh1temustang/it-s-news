@@ -6,6 +6,7 @@ storyboard schema and templates, but they share this shape:
 
     {"headline": {"title": "…", "dek": "…", "topic": "…"},
      "scenes": [{"template": "…", "question": "…", "data": {…}}],
+     "for_you": "… (optional, where the kit has it)",
      "bottom_line": "… (optional)"}
 """
 from __future__ import annotations

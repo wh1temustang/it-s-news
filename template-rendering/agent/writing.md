@@ -9,15 +9,20 @@ prompt says *what* each field holds, this guide says *how* to word it.
 
 Most readers open an edition on a phone, between other things, and scroll
 the way they scroll a social feed. On a phone each story is a card: the
-topic, the **headline**, the **hook**, and a button that opens the rest
-(the dek, the scenes and the follow-up question). So:
+topic, the **headline**, the **hook**, **what it means for you**, and a
+button that opens the rest (the dek, the scenes and the follow-up
+question). So:
 
 1. The headline says what the story is about. The eye lands on it.
 2. The hook says why it matters. It decides whether the reader taps.
-3. The scenes give the details, one question each, for readers who tap.
+3. What it means for you (`for_you`) turns the story toward the reader:
+   what they need to do, or how it touches their day.
+4. The scenes give the details, one question each, for readers who tap.
+5. The follow-up question closes the story with what to watch next.
 
-If a reader only ever sees headlines and hooks, they should still come
-away knowing the day's news. Write for that reader first.
+If a reader only ever sees headlines, hooks and what it means for them,
+they should still come away knowing the day's news and why it matters to
+them. Write for that reader first.
 
 ## The hook
 
@@ -94,11 +99,52 @@ points. Each row is what a reader sees after tapping, so:
 - **Rows add up to the story.** Read the hook, then the rows: together they
   should answer what happened, why it matters, and what happens next.
 
+## What it means for you
+
+`for_you` answers the question every reader brings to every story: *what
+does this have to do with me?* It sits under the headline, above the
+fold, so it is often the last thing a phone reader sees before scrolling
+on. A reader who reads only the hook and this line should know whether
+to act, to care, or to move on.
+
+- **One or two short sentences.** About 30 words in English, about 50
+  characters in Chinese, never more than the schema's 200 characters.
+- **Action first.** If the reader has something to do — file, pay,
+  update, book, avoid a road — say what and by when, as the article
+  dates it: "Owners must file the declaration by March 31."
+- **Otherwise, concrete impact.** Name the thing that changes for them:
+  the bill, the commute, the app, the flight. "The 25 bus will stop at
+  the new hospital from Monday" beats "Transit is changing".
+- **Write for the edition's reader.** When the user or host says who
+  reads the edition (a city, a job, a hobby, where they travel), use it:
+  a Vancouver reader gets the Vancouver angle, a streaming engineer the
+  angle on their industry. Without that, write for an ordinary reader
+  where the story happens.
+- **Honest when it barely matters.** "Little changes for you day to day,
+  but it is part of a wider shift to…" is a good line when the article
+  supports the shift. Don't stretch a far-off story into a personal one.
+- **No invented facts about the reader.** You don't know if they drive,
+  rent or own; write "If you…" for a case.
+- **No repeats, no advice, few numbers.** It adds the reader's angle,
+  never restates the hook, the dek or a scene; it says what changes, not
+  what to think or buy; at most one number, as the article writes it.
+- **Grave news:** calm and practical — who is affected and where the
+  article says to get help or information.
+
+| Story | Weak | Better |
+|---|---|---|
+| Pool vote | This decision affects residents | If you swim at Riverside, your winter swims go ahead: the pool opens for the winter season on November 1. |
+| Night train | Travel options are expanding | If you travel between Vienna and Barcelona, you can sleep the trip instead of flying. Tickets go on sale on March 20. |
+| River gauge | The flood may affect people | If you use the riverside path, it stays closed until the gauge falls back below 4.0 m. |
+| 大雪 | 對市民有影響 | 如果你行 Willow Brook 小路，預咗雪好深；大路已經剷好，學校冇停課。 |
+
 ## The follow-up question
 
 `bottom_line` closes the story with one sharp question (see the prompt).
 On a phone it's the last thing in the fold, so make it the one a reader
-would actually ask next: when, how much, who decides.
+would actually ask next: when, how much, who decides. It picks up where
+`for_you` stops — what to watch once the reader knows how the story
+touches them — and never restates it.
 
 ## Writing in Traditional Chinese (繁體中文)
 
@@ -135,6 +181,9 @@ edition, top to bottom, as a phone reader would:
 
 - Does each hook say one concrete thing, different from its headline?
 - Would you know the day's news from these lines alone?
+- Does every story have a `for_you` that says, concretely and honestly,
+  what it means for the reader — and a `bottom_line` question that
+  doesn't repeat it?
 - Is any hook clickbait, a question, exaggerated, or playful on grave news?
 - Is every hook within about two phone lines?
 - In Chinese: one register, Traditional characters only, full-width

@@ -86,6 +86,11 @@ Try it first on a committed example:
 - **Never a game or a reactive scene on grave news** — deaths,
   disasters, war, suffering. At most one game and at most one reactive
   scene per page; a dull scene is worse than none.
+- **Say what every story means for the reader** in `for_you`: one or two
+  concrete sentences, under the headline — what to do and by when, or how
+  it touches their day, or an honest "little changes for you". Write for
+  the edition's reader when you know who that is; never invent facts
+  about them; grounded in the article.
 - **End every story with one researched follow-up question** in
   `bottom_line`, in the article's language, grounded in the article.
 - **The checker verifies mechanical things only** (grounding, schema,

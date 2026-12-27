@@ -85,6 +85,13 @@ class NumberTests(unittest.TestCase):
         paths = [e.split(":")[0] for e in check(sb)]
         self.assertEqual(paths, ["$.headline.dek", "$.scenes[0].question"])
 
+    def test_for_you_and_the_bottom_line_are_checked_too(self):
+        sb = board("7-4")
+        sb["for_you"] = "If you cycle, 99 lanes are yours."
+        sb["bottom_line"] = "Will 3,400 trips become 5,000?"
+        paths = [e.split(":")[0] for e in check(sb)]
+        self.assertEqual(paths, ["$.for_you", "$.bottom_line"])
+
     def test_chart_values_must_be_in_the_article(self):
         sb = board("x")
         sb["scenes"][0] = {"template": "bar-chart", "question": "Q", "data": {"bars": [
