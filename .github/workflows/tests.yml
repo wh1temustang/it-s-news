@@ -27,15 +27,20 @@ jobs:
           - package: meme-rendering
             module: meme_rendering
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Actions are pinned to full commit SHAs: a tag can be moved to other
+      # code, a commit can't. To upgrade, take the new release's commit from
+      # the action's repository and keep its version in the comment.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements.txt
       - run: pip install --require-hashes -r ../requirements.txt
       # Every kit installs common beside it; for common itself both are the same folder.
-      - run: pip install --no-deps -e ../common && pip install --no-deps -e .
+      # --no-build-isolation builds with the setuptools just installed from
+      # requirements.txt (hash-checked), not one pip fetches unchecked.
+      - run: pip install --no-deps --no-build-isolation -e ../common && pip install --no-deps --no-build-isolation -e .
       - run: python -m unittest discover -s tests -v
       - if: matrix.module
         run: for page in examples/*.html; do python -m ${{ matrix.module }} scan "$page"; done
