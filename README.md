@@ -18,8 +18,8 @@ page, where the pictures move and the headlines print themselves in.
   <img src="docs/images/book.jpg" width="900" alt="A fictional edition bound as an old broadsheet: the contents on the left-hand page, and on the right a story page with its headline, a flickering black-and-white reel of the route map, the hook and the first scenes.">
 </p>
 
-Add `"layout": "book"` to an edition's manifest (or `--layout book` on the
-`edition` command) and the same stories are bound as a newspaper:
+Every edition is bound as a newspaper out of the box, with nothing to
+switch on:
 
 - **Turned, not scrolled.** It opens straight on the lead story, under
   the nameplate, with no index page first; then one story a page on aged
@@ -39,15 +39,18 @@ Add `"layout": "book"` to an edition's manifest (or `--layout book` on the
   page, so without JavaScript, in a search engine or on paper every story
   is still there.
 
+For one long page instead (the phone feed), add `"layout": "scroll"` to
+the edition's manifest, or pass `--layout scroll` to the `edition` command:
+
 ```json
 {
   "title": "Today",
-  "layout": "book",
+  "layout": "scroll",
   "sections": [ ... ]
 }
 ```
 
-Leave it out for the usual long page. Try the
+Try the
 [sample book](template-rendering/examples/book-edition.html) (fictional
 stories); [the kit's AGENTS.md](template-rendering/AGENTS.md#the-book-layout)
 has the details, including the reel photo's `"photo"` and `"photo_credit"`.

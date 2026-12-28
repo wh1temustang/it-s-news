@@ -24,7 +24,7 @@ When asked to present, storyboard or render a news article (`.md`):
 ## Presenting several articles as one edition
 
 Write a storyboard for each article as above, then list them in a manifest
-(see `template_rendering/edition.py` and `examples/edition.json`) and run
+(see `template_rendering/edition.py` and `examples/book-edition.json`) and run
 `python -m template_rendering edition <manifest.json>`. One article is one
 news event. Never merge distinct news items into a single article to hit a
 story count, and never let one visual element render facts from two
@@ -48,9 +48,10 @@ question (see [agent/prompt.md](agent/prompt.md), steps 10 and 11).
 
 ### The book layout
 
-`"layout": "book"` in the manifest (or `--layout book` on the edition
-command, which overrides the manifest) binds the same edition as an old
-broadsheet the reader turns page by page. It opens straight on the
+An edition is a book unless its manifest says `"layout": "scroll"` (one
+long page); `--layout scroll` or `--layout book` on the edition command
+overrides the manifest. The book binds the edition as an old broadsheet
+the reader turns page by page. It opens straight on the
 lead: the front page is the nameplate over the first story, with no
 index page in front of it. Then comes one story a page under a running
 head, its scenes set two to a row, and a back page with the colophon.

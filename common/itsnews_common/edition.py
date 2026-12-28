@@ -21,9 +21,9 @@ From the command line, an edition is a JSON manifest (edition.schema.json):
 reader taps, like a post in a feed: "phone" (the default) on narrow screens,
 "always", or "never".
 
-`layout` says how the reader moves through the stories: "scroll" (the
-default) is one long page, "book" turns the page into a book the reader
-flips through, one story a page. Kits whose edition template has no book
+`layout` says how the reader moves through the stories: "book" (the
+default) turns the page into a book the reader flips through, one story a
+page; "scroll" is one long page. Kits whose edition template has no book
 ignore it and scroll.
 
 A story may also name an `animated` page: a self-contained animated
@@ -115,10 +115,10 @@ class Edition:
     # "never" shows every scene. Kits whose edition template has no fold
     # ignore it.
     fold: str = "phone"
-    # How the reader moves through the stories: "scroll" (the default), one
-    # long page, or "book", a book flipped one story a page. Kits whose
+    # How the reader moves through the stories: "book" (the default), a
+    # book flipped one story a page, or "scroll", one long page. Kits whose
     # edition template has no book ignore it.
-    layout: str = "scroll"
+    layout: str = "book"
 
     @property
     def stories(self) -> list[Story]:
@@ -225,7 +225,7 @@ def load(path: str | Path) -> Edition:
         raise EditionError(errors)
     return Edition(data["title"], sections, data.get("dek", ""), data.get("date", ""),
                    data.get("footer", ""), data.get("fold", "phone"),
-                   data.get("layout", "scroll"))
+                   data.get("layout", "book"))
 
 
 def check(edition: Edition,

@@ -58,7 +58,7 @@ drawing code live in `template-rendering/`.
 
 For an edition of several articles: write one storyboard per article,
 list them in a manifest (see `template_rendering/edition.py` and
-`template-rendering/examples/edition.json`), then run
+`template-rendering/examples/book-edition.json`), then run
 `python -m template_rendering edition <manifest.json>`.
 
 Try it first on a committed example:

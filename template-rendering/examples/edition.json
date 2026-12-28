@@ -3,6 +3,7 @@
   "dek": "Two fictional stories, one page: how an edition groups stories into sections — and how a deep story also carries its animated explainer.",
   "date": "March 14, 2026",
   "footer": "That's the whole edition. Both stories are fictional samples.",
+  "layout": "scroll",
   "sections": [
     {
       "id": "travel",
