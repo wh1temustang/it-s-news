@@ -197,7 +197,8 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   `python3 tools/fetch_thumbnail.py <article-url> <stem>.thumb.jpg`
   (it reads the page's og:image, then twitter:image, image_src or
   JSON-LD, centre-crops square to 224px and saves a JPEG; install
-  Pillow, `pip install pillow`, so it can crop and shrink — without it,
+  Pillow with `pip install --require-hashes -r tools/requirements.txt`
+  so it can crop and shrink — without it,
   a picture small enough is kept as it is). Name the
   file in the story's manifest entry as
   `"image": "<stem>.thumb.jpg"`; the renderer embeds it as a base64

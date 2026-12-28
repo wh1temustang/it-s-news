@@ -30,7 +30,8 @@ and a refusal by the shell's own network (a sandbox that allows only
 some hosts) also prints "blocked host: <host>", so the agent can tell
 the user which hosts to allow.
 
-Pillow (pip install pillow) crops and shrinks the picture. Without it the
+Pillow (pip install --require-hashes -r tools/requirements.txt) crops
+and shrinks the picture. Without it the
 tool still saves the picture as it is when it is a JPEG, PNG, GIF or
 WebP small enough for an edition (256 KiB); the page crops it to shape.
 """
@@ -171,18 +172,20 @@ def as_is(data: bytes) -> bytes:
     is_image = data.startswith(_IMAGE_MAGIC) or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
     if not is_image:
         raise RuntimeError("the picture is not a JPEG, PNG, GIF or WebP, and Pillow is "
-                           "not installed to convert it: pip install pillow")
+                           "not installed to convert it: "
+                           "pip install --require-hashes -r tools/requirements.txt")
     if len(data) > MAX_EMBED:
         raise RuntimeError(f"the picture is {len(data):,} bytes, over the {MAX_EMBED:,} an "
                            "edition embeds, and Pillow is not installed to shrink it: "
-                           "pip install pillow")
+                           "pip install --require-hashes -r tools/requirements.txt")
     return data
 
 
 def square_jpeg(data: bytes, size: int = SIZE) -> bytes:
     """Centre-crop to a square, resize, encode as JPEG."""
     if Image is None:
-        raise RuntimeError("Pillow is not installed: pip install pillow")
+        raise RuntimeError("Pillow is not installed: "
+                           "pip install --require-hashes -r tools/requirements.txt")
     if len(data) > MAX_BYTES:
         raise ValueError(f"image is {len(data)} bytes, over the {MAX_BYTES} cap")
     image = Image.open(io.BytesIO(data)).convert("RGB")
@@ -204,7 +207,8 @@ def wide_jpeg(data: bytes, width: int = WIDE) -> bytes:
     wide strip and would only show the middle anyway.
     """
     if Image is None:
-        raise RuntimeError("Pillow is not installed: pip install pillow")
+        raise RuntimeError("Pillow is not installed: "
+                           "pip install --require-hashes -r tools/requirements.txt")
     if len(data) > MAX_BYTES:
         raise ValueError(f"image is {len(data)} bytes, over the {MAX_BYTES} cap")
     image = Image.open(io.BytesIO(data)).convert("RGB")
