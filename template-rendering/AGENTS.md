@@ -123,6 +123,11 @@ storyboards.
 ## Working on the code
 
 - Setup: `python3 -m venv .venv && .venv/bin/pip install -e ../common -e .`.
+  For story pictures, also
+  `.venv/bin/pip install --require-hashes -r tools/requirements.txt`
+  (Pillow, pinned with hashes): the picture
+  tool (`tools/fetch_thumbnail.py`) crops and shrinks with it; rendering
+  never needs it.
   The checker, the renderer and the command line are shared with the other
   approaches and live in [../common/](../common/AGENTS.md); this package holds
   the templates, their words (`labels.py`) and their drawing code
