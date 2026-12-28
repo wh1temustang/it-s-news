@@ -190,11 +190,15 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   (the cover number, counted up from 0; the end value is the article's
   number). Its scenes reveal as the reader scrolls. No other story in
   the edition opens with a hero.
-- A story may carry a thumbnail — the source article's featured image,
-  square beside its headline. Fetch it with
+- Give every story a thumbnail when its source has one — the source
+  article's featured image, square beside its headline. Try it for each
+  story by default, on the first edition too: readers notice a page
+  without pictures. Fetch it with
   `python3 tools/fetch_thumbnail.py <article-url> <stem>.thumb.jpg`
-  (needs Pillow: it reads the page's og:image, twitter:image as
-  fallback, centre-crops square to 224px and saves a JPEG). Name the
+  (it reads the page's og:image, then twitter:image, image_src or
+  JSON-LD, centre-crops square to 224px and saves a JPEG; install
+  Pillow, `pip install pillow`, so it can crop and shrink — without it,
+  a picture small enough is kept as it is). Name the
   file in the story's manifest entry as
   `"image": "<stem>.thumb.jpg"`; the renderer embeds it as a base64
   data URI, so the page stays self-contained. If the fetch fails or the
@@ -202,6 +206,17 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   thumbnail, never a placeholder or a substitute picture. The file must
   sit beside the manifest; the edition command refuses one over 256 KiB
   or one that is not a JPEG, PNG, GIF or WebP.
+- When a picture fetch fails, read the tool's `hint:` line and do what
+  it says, once. A site that refuses scripts (HTTP 403) often still
+  serves its pictures: if your own web tool can read the article, take
+  its og:image address and run again with `--image-url <address>`.
+  A `blocked host:` line means this environment's own network refused
+  the host before the site was asked — common in AI sandboxes that
+  allow only some hosts. Don't retry it or look for a way around it:
+  finish the edition without those pictures, then tell the user in one
+  line that the pictures were left out because the network here blocks
+  news and image sites, naming the blocked hosts, and that allowing them
+  in their sandbox's network settings brings pictures on the next run.
 - For a book, a story may also carry a photo for its reel, the short
   black-and-white film under the headline: the same article picture
   kept wide, `python3 tools/fetch_thumbnail.py <article-url>
@@ -209,7 +224,9 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   `"photo_credit"` set to the credit the source prints (e.g.
   `"AP Photo/Jane Doe"`, or the outlet's name when it prints none).
   Use only a picture from the story's own source, about this story; if
-  there is none, leave both fields out and the reel uses the map.
+  there is none, leave both fields out and the reel uses the
+  thumbnail, then the map, or no reel at all — the book still reads
+  well with no pictures.
 - Layout: `"layout": "book"` in the manifest (or `--layout book` on the
   edition command) binds the edition as a book to flip through — a
   cover with the contents, one story a page, a back page. Storyboards

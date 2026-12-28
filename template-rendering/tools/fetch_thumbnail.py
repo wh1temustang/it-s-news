@@ -16,10 +16,23 @@ short black-and-white reel under the headline.
 Usage:
     python3 tools/fetch_thumbnail.py <article-url> <out.jpg> [--size 224]
     python3 tools/fetch_thumbnail.py <article-url> <photo.jpg> --wide [720]
+    python3 tools/fetch_thumbnail.py <article-url> <out.jpg> --image-url <image-url>
+
+--image-url skips reading the article page: pass the picture's own
+address when the shell can't open the article but your own web tool can
+read its og:image (news sites often refuse scripts but not their image
+servers).
 
 Exit code is non-zero with a plain message on stderr when the image
 cannot be fetched — the story then renders with no thumbnail, never a
-placeholder. Needs Pillow (pip install pillow).
+placeholder. The message ends with a "hint:" line saying what to do,
+and a refusal by the shell's own network (a sandbox that allows only
+some hosts) also prints "blocked host: <host>", so the agent can tell
+the user which hosts to allow.
+
+Pillow (pip install pillow) crops and shrinks the picture. Without it the
+tool still saves the picture as it is when it is a JPEG, PNG, GIF or
+WebP small enough for an edition (256 KiB); the page crops it to shape.
 """
 from __future__ import annotations
 
@@ -41,44 +54,127 @@ SIZE = 224              # square side, px (112px shown at 2x for retina)
 QUALITY = 78            # JPEG quality: keeps a 224px photo under ~25KB
 WIDE = 720              # --wide: width of a reel photo, px
 WIDE_QUALITY = 70       # keeps a 720px photo around 50KB
+MAX_EMBED = 256 * 1024  # what an edition accepts (edition.MAX_IMAGE_BYTES)
 TIMEOUT = 20            # seconds per request
 MAX_BYTES = 8 * 1024 * 1024  # refuse absurd downloads
 USER_AGENT = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
               "AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/120.0 Safari/537.36")
 
+# Where a page names its featured picture, in the order tried: Open Graph
+# (and its secure_url / url forms), Twitter, the old image_src link, then
+# a JSON-LD "image" (a plain string, or an object's "url").
+_TAGS = r'(?:og:image(?::secure_url|:url)?|twitter:image(?::src)?)'
 _META = re.compile(
-    r'<meta[^>]+(?:property|name)\s*=\s*["\'](?:og:image|twitter:image)["\']'
+    r'<meta[^>]+(?:property|name)\s*=\s*["\']' + _TAGS + r'["\']'
     r'[^>]+content\s*=\s*["\']([^"\']+)["\']',
     re.IGNORECASE)
 _META_REVERSED = re.compile(
     r'<meta[^>]+content\s*=\s*["\']([^"\']+)["\']'
-    r'[^>]+(?:property|name)\s*=\s*["\'](?:og:image|twitter:image)["\']',
+    r'[^>]+(?:property|name)\s*=\s*["\']' + _TAGS + r'["\']',
+    re.IGNORECASE)
+_LINK = re.compile(
+    r'<link[^>]+rel\s*=\s*["\']image_src["\'][^>]+href\s*=\s*["\']([^"\']+)["\']',
+    re.IGNORECASE)
+_JSON_LD = re.compile(
+    r'"image"\s*:\s*(?:\[\s*)?(?:\{[^{}]*?"url"\s*:\s*)?"(https?://[^"\s]+)"',
     re.IGNORECASE)
 
 
 def find_image_url(html: str, page_url: str) -> str | None:
-    """The page's og:image (twitter:image fallback), resolved absolute."""
-    for pattern in (_META, _META_REVERSED):
+    """The page's featured picture, resolved absolute: og:image first."""
+    for pattern in (_META, _META_REVERSED, _LINK, _JSON_LD):
         match = pattern.search(html)
         if match:
-            url = match.group(1).strip()
+            url = match.group(1).strip().replace("&amp;", "&")
             if url:
                 return urllib.parse.urljoin(page_url, url)
     return None
 
 
-def fetch(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+class FetchError(ValueError):
+    """A fetch that failed, with what to do about it."""
+
+    def __init__(self, message: str, hint: str = "", blocked_host: str = ""):
+        super().__init__(message)
+        self.hint = hint
+        self.blocked_host = blocked_host
+
+
+def _host(url: str) -> str:
+    return urllib.parse.urlsplit(url).hostname or url
+
+
+def explain(url: str, exc: BaseException) -> FetchError:
+    """Turn a failed request into a FetchError that says whose refusal it was.
+
+    A sandbox that lets the shell reach only some hosts refuses the rest at
+    its proxy: urllib then fails to open the tunnel ("Tunnel connection
+    failed: 403"), before the site is ever asked. That is for the user to
+    fix, by allowing the host; a refusal by the site itself is not.
+    """
+    host = _host(url)
+    if isinstance(exc, urllib.error.HTTPError):
+        if exc.code in (401, 403, 429, 451):
+            return FetchError(
+                f"HTTP {exc.code} from {host}",
+                hint="the site refused a script. If your own web tool can read the "
+                     "article, take its og:image address and run again with "
+                     "--image-url; otherwise leave the picture out.")
+        return FetchError(f"HTTP {exc.code} from {host}",
+                          hint="the site had an error; try once more later, or leave "
+                               "the picture out.")
+    reason = getattr(exc, "reason", exc)
+    text = str(reason)
+    if "tunnel connection failed" in text.lower() or "proxy" in text.lower():
+        return FetchError(
+            f"the shell's network refused {host} ({text})",
+            hint=f"this environment's network does not allow {host}. Tell the user: "
+                 "allowing that host in the sandbox's network settings brings the "
+                 "pictures back. Leave the picture out for now.",
+            blocked_host=host)
+    if "timed out" in text.lower():
+        return FetchError(f"{host} timed out",
+                          hint="try once more, or leave the picture out.")
+    if "name or service not known" in text.lower() or "nodename" in text.lower() \
+            or "temporary failure in name resolution" in text.lower():
+        return FetchError(
+            f"{host} could not be looked up ({text})",
+            hint=f"the shell may have no internet, or {host} is not allowed here. "
+                 "Tell the user the pictures need network access to news and image "
+                 "hosts. Leave the picture out for now.",
+            blocked_host=host)
+    return FetchError(f"{host}: {text}", hint="leave the picture out.")
+
+
+def fetch(url: str, accept: str = "text/html,application/xhtml+xml,*/*;q=0.8") -> bytes:
+    request = urllib.request.Request(url, headers={
+        "User-Agent": USER_AGENT, "Accept": accept,
+        "Accept-Language": "en;q=0.9,*;q=0.5"})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             if response.status != 200:
-                raise ValueError(f"HTTP {response.status}")
+                raise FetchError(f"HTTP {response.status} from {_host(url)}",
+                                 hint="leave the picture out.")
             return response.read(MAX_BYTES + 1)
-    except urllib.error.HTTPError as exc:
-        raise ValueError(f"HTTP {exc.code}") from exc
-    except urllib.error.URLError as exc:
-        raise ValueError(str(exc.reason)) from exc
+    except (urllib.error.URLError, OSError) as exc:
+        raise explain(url, exc) from exc
+
+
+_IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n", b"GIF87a", b"GIF89a")
+
+
+def as_is(data: bytes) -> bytes:
+    """Without Pillow: the picture unchanged, if an edition can embed it."""
+    is_image = data.startswith(_IMAGE_MAGIC) or (data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+    if not is_image:
+        raise RuntimeError("the picture is not a JPEG, PNG, GIF or WebP, and Pillow is "
+                           "not installed to convert it: pip install pillow")
+    if len(data) > MAX_EMBED:
+        raise RuntimeError(f"the picture is {len(data):,} bytes, over the {MAX_EMBED:,} an "
+                           "edition embeds, and Pillow is not installed to shrink it: "
+                           "pip install pillow")
+    return data
 
 
 def square_jpeg(data: bytes, size: int = SIZE) -> bytes:
@@ -132,16 +228,31 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--wide", type=int, nargs="?", const=WIDE, default=None,
                         metavar="WIDTH",
                         help=f"keep the shape, this wide (default {WIDE}): a reel photo")
+    parser.add_argument("--image-url", metavar="URL",
+                        help="the picture's own address (the article's og:image), "
+                             "when the article page can't be read from here")
     args = parser.parse_args(argv)
     try:
-        html = fetch(args.url).decode("utf-8", "replace")
-        image_url = find_image_url(html, args.url)
-        if image_url is None:
-            raise ValueError("no og:image or twitter:image on the page")
-        data = fetch(image_url)
-        thumb = wide_jpeg(data, args.wide) if args.wide else square_jpeg(data, args.size)
-    except (ValueError, RuntimeError) as exc:
+        if args.image_url:
+            image_url = args.image_url
+        else:
+            html = fetch(args.url).decode("utf-8", "replace")
+            image_url = find_image_url(html, args.url)
+            if image_url is None:
+                raise FetchError("no og:image, twitter:image or JSON-LD image on the page",
+                                 hint="the article names no picture: leave it out.")
+        data = fetch(image_url, accept="image/avif,image/webp,image/*,*/*;q=0.8")
+        if Image is None:
+            thumb = as_is(data)
+        else:
+            thumb = wide_jpeg(data, args.wide) if args.wide else square_jpeg(data, args.size)
+    except (ValueError, RuntimeError, OSError) as exc:
         print(f"fetch_thumbnail: {args.url}: {exc}", file=sys.stderr)
+        if isinstance(exc, FetchError):
+            if exc.blocked_host:
+                print(f"blocked host: {exc.blocked_host}", file=sys.stderr)
+            if exc.hint:
+                print(f"hint: {exc.hint}", file=sys.stderr)
         return 1
     args.out.write_bytes(thumb)
     print(f"wrote {args.out} ({len(thumb)} bytes) from {image_url}")
