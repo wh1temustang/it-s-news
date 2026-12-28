@@ -7,7 +7,7 @@ your articles, or the daily brief your AI agent writes for you, into one
 self-contained HTML page.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="900" alt="A fictional article about a night train, as plain text on the left, and the same story on two phones on the right, bound as an old broadsheet: the front page with a black-and-white reel under the headline, and further down a route map and a train-or-plane comparison.">
+  <img src="docs/images/hero.png" width="900" alt="A fictional article about a night train, as plain text on the left, and the same story on two phones on the right, bound as an old broadsheet: the front page with a black-and-white reel of a train photo under the headline, and further down a route map and a train-or-plane comparison.">
 </p>
 
 ## Start in one step: give your agent the link
