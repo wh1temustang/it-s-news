@@ -189,12 +189,18 @@
 
 /* --- ink: each page's words and pictures print themselves in --- */
 
+/* The book reads at a calm pace: its words arrive more slowly and more
+   softly than on the long page, easing to rest with no bounce, so a page
+   feels like ink settling rather than things popping in. Every timing
+   below, and the scene overrides after the hook, is set for that pace. */
+.edition-page.book-js { --book-calm: cubic-bezier(0.3, 0.55, 0.25, 1); }
+
 .book-js .leaf .scene,
 .book-js .leaf .bottom-line,
 .book-js .leaf .masthead,
 .book-js .leaf .colophon {
-  animation: book-ink 1.1s var(--ease) both;
-  animation-delay: calc(var(--i, -1) * 0.09s + 0.35s);
+  animation: book-ink 1.8s var(--book-calm) both;
+  animation-delay: calc(var(--i, -1) * 0.14s + 0.5s);
   animation-timeline: auto;
 }
 
@@ -207,13 +213,82 @@
 /* The hook writes itself out, one character at a time (book.js splits it). */
 .book-js .leaf .hook .book-char {
   display: inline-block;
-  animation: book-char 0.5s ease both;
-  animation-delay: calc(var(--c) * 28ms + 0.5s);
+  animation: book-char 0.9s var(--book-calm) both;
+  animation-delay: calc(var(--c) * 45ms + 0.8s);
 }
 
 @keyframes book-char {
   from { opacity: 0; filter: blur(3px); transform: translateY(-4px); }
   to   { opacity: 1; filter: none; transform: none; }
+}
+
+/* The headline surfaces slowly, out of a soft blur. */
+.book-js .leaf .hero { animation-duration: 1.6s; animation-timing-function: var(--book-calm); }
+
+/* A scene's own words keep their order and rhythm from the long page, only
+   slower and gentler: lists float in line by line with their words
+   drifting into place, a quote rises and settles without overshooting,
+   and a timeline's moments arrive one after another with room to read. */
+
+.book-js .leaf .lst-row {
+  animation: lst-float 1.2s var(--book-calm) both;
+  animation-delay: calc(var(--i, 0) * 140ms + var(--j, 0) * 700ms + 400ms);
+}
+.book-js .leaf .lst-text::before {
+  animation: lst-dot 0.8s var(--book-calm) both;
+  animation-delay: calc(var(--i, 0) * 140ms + var(--j, 0) * 700ms + 350ms);
+}
+.book-js .leaf .lst-w {
+  animation: book-drift 1.1s var(--book-calm) both;
+  animation-delay: calc(var(--i, 0) * 140ms + var(--j, 0) * 700ms + var(--w, 0) * 80ms + 450ms);
+}
+
+@keyframes book-drift {
+  from { opacity: 0; filter: blur(3px); transform: translate(14px, -8px) rotate(4deg) scale(1.15); }
+  60%  { opacity: 1; filter: blur(0.5px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+.book-js .leaf .qt-text {
+  animation: book-surface 2.6s var(--book-calm) both;
+  animation-delay: calc(var(--i, 0) * 140ms + 450ms);
+}
+.book-js .leaf .qt-by {
+  animation: book-surface 2s var(--book-calm) both;
+  animation-delay: calc(var(--i, 0) * 140ms + 2000ms);
+}
+.book-js .leaf .qt::before {
+  animation: qt-mark 2.4s var(--book-calm) both;
+  animation-delay: calc(var(--i, 0) * 140ms + 250ms);
+}
+
+@keyframes book-surface {
+  from { opacity: 0; filter: blur(8px); transform: translateY(26px) scale(0.97); }
+  60%  { opacity: 1; filter: blur(1px); }
+  to   { opacity: 1; filter: none; transform: none; }
+}
+
+.book-js .leaf .tl-item { --tl-at: calc(var(--i, 0) * 140ms + var(--j, 0) * 1600ms + 450ms); }
+.book-js .leaf :is(.tl-when, .tl-what) {
+  animation: tl-in 1.8s var(--book-calm) both;
+  animation-delay: calc(var(--tl-at) + 250ms);
+}
+.book-js .leaf .tl-what { animation-delay: calc(var(--tl-at) + 600ms); }
+.book-js .leaf .tl-item::before {
+  animation: tl-rail 1.1s ease-in-out both;
+  animation-delay: calc(var(--tl-at) + 950ms);
+}
+.book-js .leaf .tl-dot { animation: tl-pop 1.2s var(--book-calm) var(--tl-at) both; }
+.book-js .leaf .tl-now .tl-dot {
+  animation:
+    tl-pop 1.2s var(--book-calm) var(--tl-at) both,
+    tl-pulse 3s ease-out calc(var(--tl-at) + 1200ms) infinite;
+}
+
+/* Steps, rows and figures in the other scenes rise more slowly too. */
+.book-js .leaf :is(.ce-step, .bd-total, .bd-row, .cmp-row, .fl-step, .scl-value, .scl-axis) {
+  animation-duration: 0.95s;
+  animation-timing-function: var(--book-calm);
 }
 
 /* --- living pictures: every figure on the page moves a little --- */

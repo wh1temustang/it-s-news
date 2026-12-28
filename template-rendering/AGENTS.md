@@ -59,7 +59,9 @@ Maps, charts and timelines sit under a still film of grain: nothing
 behind them flashes. A scene further down a page holds its motion until
 the reader scrolls to it. Pages turn by swipe (touch or pen), by
 a page's folded corner, by the buttons under the book or by the arrow
-keys; a link to a story, section or scene opens its page. With reduced
+keys; a link to a story, section or scene opens its page. Its words
+arrive at a calm pace, slower and softer than on the long page and with
+no bounce (`--book-calm` and the timings in `book.css`). With reduced
 motion the page changes at once, without the turn.
 
 Nothing about the stories changes. The page renders as the usual

@@ -647,6 +647,17 @@ class BookLayoutTests(unittest.TestCase):
         self.assertNotIn("book-contents", js)
         self.assertNotIn("book-verso", js)
 
+    def test_the_book_words_settle_without_bouncing(self):
+        # The book reads at a calm pace: its own word animations ease to
+        # rest, with no easing curve that overshoots (a y value above 1).
+        css = (self.TEMPLATES / "book.css").read_text(encoding="utf-8")
+        self.assertIn("--book-calm:", css)
+        for sel in (".lst-w", ".lst-row", ".qt-text", ".qt-by", ".tl-dot", ".hook .book-char"):
+            self.assertIn(f".book-js .leaf {sel}", css, sel)
+        for curve in re.findall(r"cubic-bezier\(([^)]*)\)", css):
+            y1, y2 = (float(v) for v in curve.split(",")[1::2])
+            self.assertLessEqual(max(y1, y2), 1, curve)
+
     def test_the_film_over_figures_holds_still(self):
         # A moving film over timelines and charts flashed; it must not move.
         css = (self.TEMPLATES / "book.css").read_text(encoding="utf-8")
