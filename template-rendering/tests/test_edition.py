@@ -1,6 +1,7 @@
 """Editions, labels in other languages, and multi-outlet credits."""
 from __future__ import annotations
 
+import dataclasses
 import io
 import json
 import re
@@ -219,7 +220,8 @@ class HostMarkupTests(unittest.TestCase):
         self.assertIn("&lt;b&gt;Night&lt;/b&gt; train", html)
 
     def test_a_fragment_leaves_the_document_to_the_host(self):
-        html = edition.render(one_story_edition(), foot="<script>boot()</script>", document=False)
+        ed = dataclasses.replace(one_story_edition(), layout="scroll")
+        html = edition.render(ed, foot="<script>boot()</script>", document=False)
         self.assertIsNone(re.search(r"</?(!doctype|html|head|body)\b", html, re.I))
         self.assertTrue(html.startswith('<meta name="generator" content="it\'s news">\n<title>Today</title>'))
         self.assertIn('<div class="edition-page" lang="en">', html)
@@ -317,7 +319,8 @@ class HookAndFoldTests(unittest.TestCase):
             headline.pop("hook", None)
         return edition.Edition("T", [edition.Section(
             "travel", "Travel", [edition.Story(a, {**sb, "headline": headline}, **story)])],
-            fold=fold)
+            # The fold belongs to the long page; a book shows every scene open.
+            fold=fold, layout="scroll")
 
     def test_the_hook_sits_under_the_title_and_the_dek_moves_into_the_fold(self):
         html = edition.render(self._edition())
@@ -575,6 +578,9 @@ class BookLayoutTests(unittest.TestCase):
                                      "storyboard": "night-train.storyboard.json"}]}]}
             path = Path(tmp) / "e.json"
             path.write_text(json.dumps(manifest), encoding="utf-8")
+            # A manifest that says nothing gets the book.
+            self.assertEqual(edition.load(path).layout, "book")
+            path.write_text(json.dumps({**manifest, "layout": "scroll"}), encoding="utf-8")
             self.assertEqual(edition.load(path).layout, "scroll")
             path.write_text(json.dumps({**manifest, "layout": "book"}), encoding="utf-8")
             self.assertEqual(edition.load(path).layout, "book")
@@ -590,6 +596,22 @@ class BookLayoutTests(unittest.TestCase):
                 code = cli.main(["edition", str(MANIFEST), "-o", str(target), "--layout", "book"])
             self.assertEqual(code, 0, err.getvalue())
             self.assertIn("data-book", target.read_text(encoding="utf-8"))
+
+    def test_an_edition_is_a_book_unless_it_asks_to_scroll(self):
+        a, sb = NIGHT_TRAIN
+        ed = edition.Edition("T", [edition.Section("travel", "Travel", [edition.Story(a, sb)])])
+        self.assertEqual(ed.layout, "book")
+        self.assertIn("data-book", edition.render(ed))
+
+    def test_the_command_line_can_write_any_edition_as_one_long_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "scroll.html"
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = cli.main(["edition", str(self.BOOK), "-o", str(target),
+                                 "--layout", "scroll"])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertNotIn("data-book", target.read_text(encoding="utf-8"))
 
     def test_the_committed_example_book_matches_a_fresh_render(self):
         committed = (EXAMPLES / "book-edition.html").read_text(encoding="utf-8")

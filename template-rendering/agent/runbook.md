@@ -210,12 +210,12 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   `"AP Photo/Jane Doe"`, or the outlet's name when it prints none).
   Use only a picture from the story's own source, about this story; if
   there is none, leave both fields out and the reel uses the map.
-- Layout: `"layout": "book"` in the manifest (or `--layout book` on the
-  edition command) binds the edition as a book to flip through — a
-  cover with the contents, one story a page, a back page. Storyboards
+- Layout: an edition is a book to flip through by default — it opens
+  on the lead story, one story a page, then a back page. Storyboards
   don't change; the book is built in the browser from the same markup,
-  so without JavaScript the reader still gets the long page. Leave it
-  out (`"scroll"`) for the usual long page.
+  so without JavaScript the reader still gets the long page. Set
+  `"layout": "scroll"` in the manifest (or `--layout scroll` on the
+  edition command) only when the user asks for one long page.
 - Ordering: lead with the scene answering the main question; then where
   (`map`) and when (`timeline`); then reaction (`voices`, `quote`,
   `cause-effect`). Ties: `game`, `scale`, `flow`, `breakdown`, `list`,
@@ -277,7 +277,7 @@ page.
 ```sh
 .venv/bin/python -m template_rendering check <article.md> <storyboard.json>
 .venv/bin/python -m template_rendering render <article.md> <storyboard.json> -o <out.html>
-.venv/bin/python -m template_rendering edition <manifest.json> -o <out.html> --labels <file.json> [--layout book]
+.venv/bin/python -m template_rendering edition <manifest.json> -o <out.html> --labels <file.json> [--layout scroll]
 .venv/bin/python -m template_rendering scan <out.html>
 ```
 

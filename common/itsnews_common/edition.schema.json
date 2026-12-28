@@ -35,7 +35,7 @@
     "layout": {
       "type": "string",
       "enum": ["scroll", "book"],
-      "description": "Optional: how the reader moves through the stories. \"scroll\" (the default) is one long page; \"book\" is a book the reader flips through, with a cover, one story a page and a back page. Flipping works by swipe, by tapping a page corner, by the page buttons or by the arrow keys; without JavaScript, when printing or with reduced motion the book still reads in full."
+      "description": "Optional: how the reader moves through the stories. \"book\" (the default) is a book the reader flips through, opening on the lead story, one story a page, then a back page; \"scroll\" is one long page. Flipping works by swipe, by tapping a page corner, by the page buttons or by the arrow keys; without JavaScript, when printing or with reduced motion the book still reads in full."
     },
     "sections": {
       "type": "array",
