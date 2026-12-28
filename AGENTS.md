@@ -20,6 +20,11 @@ Before working in a folder, read its AGENTS.md.
   as a post, and code checks the facts and keeps jokes off serious stories.
   Use it when asked for news as memes or in a Reddit style.
 
+## Before each edition
+
+Sync your clone to main first, so every page renders with the latest
+templates and rules. Skip the sync if the user customised the kit.
+
 ## Shared code
 
 - [common/](common/AGENTS.md) holds what the approaches share: reading

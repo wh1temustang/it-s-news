@@ -2,58 +2,13 @@
 
 **it's news now turns your AI newsletter into a magic newspaper.**
 
-Give it an article, a press release, a pasted bulletin or the daily brief
-your agent writes for you. An AI agent picks how to tell each story, code
-checks every number against the text, and you get one self-contained HTML
-page: a feed of hooks on a phone, or an old broadsheet you turn page by
-page, where the pictures move and the headlines print themselves in.
+`it's news` is a set of ready-made prompts and Python scripts that turn
+your articles, or the daily brief your AI agent writes for you, into one
+self-contained HTML page.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story rendered as a card in a phone-sized news feed on the right, with its headline and a bold hook line.">
+  <img src="docs/images/hero.png" width="900" alt="A fictional article about a night train, as plain text on the left, and the same story on two phones on the right, bound as an old broadsheet: the front page with a black-and-white reel of a train photo under the headline, and further down a route map and a train-or-plane comparison.">
 </p>
-
-## A newspaper that moves
-
-<p align="center">
-  <img src="docs/images/book.jpg" width="900" alt="A fictional edition bound as an old broadsheet: the contents on the left-hand page, and on the right a story page with its headline, a flickering black-and-white reel of the route map, the hook and the first scenes.">
-</p>
-
-Every edition is bound as a newspaper out of the box, with nothing to
-switch on:
-
-- **Turned, not scrolled.** It opens straight on the lead story, under
-  the nameplate, with no index page first; then one story a page on aged
-  newsprint, set in columns under a running head; a back page. Pages turn
-  with a swipe, a folded corner, the buttons under the paper or the arrow
-  keys.
-- **A reel under every headline.** A few seconds of flickering
-  black-and-white film made from the story's own news photo: a wide shot,
-  then two cuts to closer shots, with the photo's credit underneath. With
-  no photo it closes in on the story's own map. It never invents a
-  picture.
-- **Pictures that move.** Maps open close in on the main place and pull
-  back, timelines draw their rail moment by moment, lists and headlines
-  float in line by line, and figures carry a fine grain and a shifting
-  light. Everything holds still for readers who ask for reduced motion.
-- **Still one file.** The book is built in the browser from the usual
-  page, so without JavaScript, in a search engine or on paper every story
-  is still there.
-
-For one long page instead (the phone feed), add `"layout": "scroll"` to
-the edition's manifest, or pass `--layout scroll` to the `edition` command:
-
-```json
-{
-  "title": "Today",
-  "layout": "scroll",
-  "sections": [ ... ]
-}
-```
-
-Try the
-[sample book](template-rendering/examples/book-edition.html) (fictional
-stories); [the kit's AGENTS.md](template-rendering/AGENTS.md#the-book-layout)
-has the details, including the reel photo's `"photo"` and `"photo_credit"`.
 
 ## Start in one step: give your agent the link
 
@@ -68,64 +23,44 @@ Use this to turn today's top stories into a news page.
 Or just say it: *"Find the it's news repo by wh1temustang on GitHub and
 use it to present this article."* The agent reads the repo, follows its
 rules and hands back the page. Any agent that can open a link or search
-GitHub can do this, Claude and Muse included. For today's news, the
-agent finds the stories; it's news turns them into the page.
+GitHub can do this, Claude and Muse included.
 
 ## What makes it different
 
 ### 1. Well-tested preferences, built in
 
-Most "make it pretty" prompts start from zero every time. it's news ships
-the editorial taste that made its pages work, written down where an agent
-reads it and enforced by code, so every page gets it, whichever model
-writes the story:
+The editorial taste is written down for the agent and enforced by code,
+so every page gets it, whichever model writes the story:
 
-- **Which picture answers which question.** The
-  [catalog](template-rendering/agent/catalog.md) maps reader questions to
-  templates ("Where does it run?" → map, "Can I guess it first?" → game),
-  with when to skip each one.
-- **How to write for a phone.** The
-  [writing guide](template-rendering/agent/writing.md) covers hooks (one
-  concrete idea, about 12 words or 20 Chinese characters, never
-  clickbait), headlines, 2–3 key points, what each story means for you
-  and the follow-up question it leaves you with, in English or 繁體中文.
-- **Taste rules, enforced.** Character limits are the word budget, so a
-  long storyboard fails the check. At most one game or reactive scene per
-  page, and never on grave news. Only one showpiece story opens with a big
-  number.
-- **Facts are checked, not trusted.** Every figure must appear in the
-  article and every quote must match it word for word, or the page doesn't
-  render.
+- **The right picture for each question:** a map for "where", a game for
+  "can I guess it first", and so on.
+- **Written for a phone:** short hooks, 2–3 key points, what the story
+  means for you and a follow-up question, in English or 繁體中文.
+- **Facts are checked, not trusted:** every number and quote must match
+  the article, or the page doesn't render.
 
-All of it is covered by 314 tests that run on every change.
+All of it is covered by tests that run on every change.
 
 ### 2. Any news text becomes a beautiful page
 
 <p align="center">
-  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional edition: a feed of story cards with hook lines, one story opened to show a guessing game and a scale, and the same feed in dark theme.">
+  <img src="docs/images/book.webp" width="360" alt="A fictional book edition on a phone, moving: the reel under the headline flickers, the route map and the comparison draw in as the page scrolls, the timeline fills in, the page turns, and the next story's charts appear.">
 </p>
-
-- **Made for phones.** An edition reads like a feed: each story is one card
-  with its headline, a **hook**, the one line that says why it matters,
-  and **what it means for you**. The details open with a tap, and every
-  story ends on a follow-up question. Wide screens open everything.
-- **More than a dozen templates**, from maps and timelines to games you play and
-  numbers you scratch to reveal (table below).
-- **Maps you can zoom.** Pinch, or Ctrl or Cmd and scroll, and the map
-  fades to closer layers made for that zoom: a finer coastline, then
-  province and state lines in large countries. Town names fill in as you
-  go, so a map of the province names its main towns and a close look at
-  one city names its suburbs.
-- **One file, no network.** Each page is a single HTML file with light and
-  dark themes. Send it, host it, or open it offline.
-- **Any language.** The page's own words (headings, buttons, credits) live
-  in a labels file. A complete Traditional Chinese file is ready in
-  [template-rendering/labels/](template-rendering/labels/zh-Hant.json).
 
 <p align="center">
-  <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
+  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional book edition: a timeline of how the night train came about, a line chart and a bar chart about bike lanes, and a guess-the-number game with a scale about a snow record.">
 </p>
-<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/english-edition.html">Open a whole edition</a>, or <a href="template-rendering/examples/book-edition.html">the same kind of edition as a book</a>.</sub></p>
+
+- **More than a dozen templates**, from maps and timelines to games you
+  play (table below). Maps zoom in, with more detail and town names as you go.
+- **One file, no network.** Send it, host it, or open it offline.
+- **Any language.** A Traditional Chinese
+  [labels file](template-rendering/labels/zh-Hant.json) is ready.
+
+<p align="center">
+  <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples as they look in the book: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
+</p>
+<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/book-edition.html">Open the sample book</a>, or <a href="template-rendering/examples/english-edition.html">an edition as one long page</a>.</sub></p>
 
 ### 3. Runnable by any agent
 
@@ -140,21 +75,13 @@ time.
 ```
 
 - **Any chat model:** `python -m template_rendering prompt article.md`
-  prints everything the model needs in one block of text. Save its JSON
-  reply, run `check`, and hand back any messages: each one names the
-  field, what's wrong and how to fix it.
-- **Coding agents** follow [AGENTS.md](AGENTS.md): ask one working in this
-  repo to "present this article".
-- **As a skill:** install it once and the agent knows the whole workflow
-  (see [below](#install-as-an-agent-skill)).
-- **No setup at all:** give an agent the repo's link, or ask it to find
-  the repo on GitHub ([above](#start-in-one-step-give-your-agent-the-link)).
-  For a daily brief, the agent gathers the news and it's news renders it;
-  the kit itself doesn't search for news.
+  prints the whole prompt. Run `check` on its JSON reply and pass back
+  any messages.
+- **Coding agents** follow [AGENTS.md](AGENTS.md).
+- **As a skill:** see [below](#install-as-an-agent-skill).
 
-Before each edition, an agent may sync its clone to main, so every page
-renders with the latest templates and rules. Skip the sync if you
-customised the kit.
+The kit doesn't search for news: your agent gathers it, and it's news
+renders it.
 
 ## Templates
 
@@ -187,8 +114,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ../common -e .
 .venv/bin/python -m template_rendering gallery   # every template on one page
 ```
 
-See each approach's README for details, or ask a coding agent working in
-this repo to "present this article".
+See each approach's README for details.
 
 ## Install as an agent skill
 
@@ -204,9 +130,6 @@ npx skills add wh1temustang/it-s-news
 
 # By hand: copy skills/its-news into your agent's skills folder
 ```
-
-The skill is the front door: it points at the full prompt and catalog in
-`template-rendering/agent/`. See `skills/its-news/SKILL.md`.
 
 Everything here is public — never commit credentials or personal data. Got
 another way to make news quick to take in? Add an approach, following

@@ -9,7 +9,8 @@
       "title": "Travel",
       "icon": "🚆",
       "stories": [
-        {"article": "night-train.md", "storyboard": "night-train.storyboard.json"}
+        {"article": "night-train.md", "storyboard": "night-train.storyboard.json",
+         "photo": "night-train.photo.jpg", "photo_credit": "Oleg Moroz / Unsplash"}
       ]
     },
     {
