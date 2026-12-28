@@ -7,19 +7,8 @@ your articles, or the daily brief your AI agent writes for you, into one
 self-contained HTML page.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story on a phone on the right, bound as an old broadsheet: the nameplate over the lead story, its hook and what it means for you.">
+  <img src="docs/images/hero.png" width="900" alt="A fictional article about a night train, as plain text on the left, and the same story on two phones on the right, bound as an old broadsheet: the front page with a black-and-white reel under the headline, and further down a route map and a train-or-plane comparison.">
 </p>
-
-## A newspaper that moves
-
-<p align="center">
-  <img src="docs/images/book.png" width="900" alt="A fictional edition bound as an old broadsheet: the nameplate over the lead story, its headline, a black-and-white reel of the route map, and the first lines of the story.">
-</p>
-
-Every edition opens as an old broadsheet you turn page by page, with
-moving pictures under the headlines. See the
-[sample book](template-rendering/examples/book-edition.html) (fictional
-stories).
 
 ## Start in one step: give your agent the link
 
@@ -55,20 +44,23 @@ All of it is covered by tests that run on every change.
 ### 2. Any news text becomes a beautiful page
 
 <p align="center">
-  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional book edition: the front page with the nameplate over the lead story, the next story on its own page, and a guessing game and a scale further down the lead story.">
+  <img src="docs/images/book.webp" width="360" alt="A fictional book edition on a phone, moving: the reel under the headline flickers, the route map and the comparison draw in as the page scrolls, the timeline fills in, the page turns, and the next story's charts appear.">
+</p>
+
+<p align="center">
+  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional book edition: a timeline of how the night train came about, a line chart and a bar chart about bike lanes, and a guess-the-number game with a scale about a snow record.">
 </p>
 
 - **More than a dozen templates**, from maps and timelines to games you
   play (table below). Maps zoom in, with more detail and town names as you go.
-- **One file, no network.** Light and dark themes. Send it, host it, or
-  open it offline.
+- **One file, no network.** Send it, host it, or open it offline.
 - **Any language.** A Traditional Chinese
   [labels file](template-rendering/labels/zh-Hant.json) is ready.
 
 <p align="center">
   <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples as they look in the book: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
 </p>
-<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/english-edition.html">Open a whole edition</a>, or <a href="template-rendering/examples/book-edition.html">the same kind of edition as a book</a>.</sub></p>
+<p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/book-edition.html">Open the sample book</a>, or <a href="template-rendering/examples/english-edition.html">an edition as one long page</a>.</sub></p>
 
 ### 3. Runnable by any agent
 
