@@ -61,7 +61,8 @@ the reader scrolls to it. Pages turn by swipe (touch or pen), by
 a page's folded corner, by the buttons under the book or by the arrow
 keys; a link to a story, section or scene opens its page. Its words
 arrive at a calm pace, slower and softer than on the long page and with
-no bounce (`--book-calm` and the timings in `book.css`). With reduced
+no bounce (`--book-calm` and the timings in `book.css`); a quote's
+words float up out of water one by one, over spreading rings. With reduced
 motion the page changes at once, without the turn.
 
 Nothing about the stories changes. The page renders as the usual

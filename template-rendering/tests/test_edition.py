@@ -652,8 +652,17 @@ class BookLayoutTests(unittest.TestCase):
         # rest, with no easing curve that overshoots (a y value above 1).
         css = (self.TEMPLATES / "book.css").read_text(encoding="utf-8")
         self.assertIn("--book-calm:", css)
-        for sel in (".lst-w", ".lst-row", ".qt-text", ".qt-by", ".tl-dot", ".hook .book-char"):
+        for sel in (".lst-w", ".lst-row", ".qt-text .book-char", ".qt-by", ".tl-dot",
+                    ".hook .book-char"):
             self.assertIn(f".book-js .leaf {sel}", css, sel)
+        # Once a word has landed nothing stays applied to it, or Safari can
+        # keep it softly blurred: the words' animations fill backwards.
+        for name in ("book-ink", "book-char", "book-drift", "book-float", "book-surface",
+                     "book-rise"):
+            self.assertRegex(css, rf"animation: {name} [^;]*backwards;", name)
+        # A quote's words float up one by one, so book.js sets them apart.
+        js = (self.TEMPLATES / "book.js").read_text(encoding="utf-8")
+        self.assertIn("querySelectorAll('.qt-text'), writeOut", js)
         for curve in re.findall(r"cubic-bezier\(([^)]*)\)", css):
             y1, y2 = (float(v) for v in curve.split(",")[1::2])
             self.assertLessEqual(max(y1, y2), 1, curve)

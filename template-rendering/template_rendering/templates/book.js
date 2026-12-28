@@ -93,6 +93,8 @@
     // Scene timing restarts on every page, so a page's pictures move as it lands.
     each(cols.querySelectorAll('.scene, .bottom-line'), function (el, k) { el.style.setProperty('--i', k); });
     each(card.querySelectorAll('.hook'), writeOut);
+    // A quote's words float up one by one, as if out of water.
+    each(card.querySelectorAll('.qt-text'), writeOut);
     addReel(card);
   }
 
