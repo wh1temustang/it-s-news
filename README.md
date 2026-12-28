@@ -7,13 +7,13 @@ your articles, or the daily brief your AI agent writes for you, into one
 self-contained HTML page.
 
 <p align="center">
-  <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story rendered as a card in a phone-sized news feed on the right, with its headline and a bold hook line.">
+  <img src="docs/images/hero.png" width="900" alt="A fictional article about a snow record, as plain text on the left, and the same story on a phone on the right, bound as an old broadsheet: the nameplate over the lead story, its hook and what it means for you.">
 </p>
 
 ## A newspaper that moves
 
 <p align="center">
-  <img src="docs/images/book.jpg" width="900" alt="A fictional edition bound as an old broadsheet: the contents on the left-hand page, and on the right a story page with its headline, a flickering black-and-white reel of the route map, the hook and the first scenes.">
+  <img src="docs/images/book.png" width="900" alt="A fictional edition bound as an old broadsheet: the nameplate over the lead story, its headline, a black-and-white reel of the route map, and the first lines of the story.">
 </p>
 
 Every edition opens as an old broadsheet you turn page by page, with
@@ -55,7 +55,7 @@ All of it is covered by tests that run on every change.
 ### 2. Any news text becomes a beautiful page
 
 <p align="center">
-  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional edition: a feed of story cards with hook lines, one story opened to show a guessing game and a scale, and the same feed in dark theme.">
+  <img src="docs/images/phones.png" width="900" alt="Three phones showing a fictional book edition: the front page with the nameplate over the lead story, the next story on its own page, and a guessing game and a scale further down the lead story.">
 </p>
 
 - **More than a dozen templates**, from maps and timelines to games you
@@ -66,7 +66,7 @@ All of it is covered by tests that run on every change.
   [labels file](template-rendering/labels/zh-Hant.json) is ready.
 
 <p align="center">
-  <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
+  <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples as they look in the book: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
 </p>
 <p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/english-edition.html">Open a whole edition</a>, or <a href="template-rendering/examples/book-edition.html">the same kind of edition as a book</a>.</sub></p>
 
