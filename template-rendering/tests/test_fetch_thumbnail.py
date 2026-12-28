@@ -86,7 +86,8 @@ class ExplainTests(unittest.TestCase):
         exc = urllib.error.URLError(OSError("Tunnel connection failed: 403 Forbidden"))
         err = tool.explain(self.URL, exc)
         self.assertEqual(err.blocked_host, "news.example.com")
-        self.assertIn("network settings", err.hint)
+        self.assertIn("allowed websites", err.hint)
+        self.assertIn("without error codes", err.hint)
 
     def test_the_site_refusing_a_script_points_to_image_url(self):
         exc = urllib.error.HTTPError(self.URL, 403, "Forbidden", {}, None)
