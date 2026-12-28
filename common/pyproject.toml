@@ -1,5 +1,6 @@
 [build-system]
-requires = ["setuptools>=77"]
+# Exact version, the same one requirements.txt pins with hashes.
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
