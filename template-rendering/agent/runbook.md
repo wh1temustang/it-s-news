@@ -213,10 +213,16 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   A `blocked host:` line means this environment's own network refused
   the host before the site was asked — common in AI sandboxes that
   allow only some hosts. Don't retry it or look for a way around it:
-  finish the edition without those pictures, then tell the user in one
-  line that the pictures were left out because the network here blocks
-  news and image sites, naming the blocked hosts, and that allowing them
-  in their sandbox's network settings brings pictures on the next run.
+  finish the edition without those pictures, then tell the user once,
+  after the edition, in a calm and friendly line: the edition is ready,
+  the photos couldn't be fetched this time, and one plain step that
+  brings them next time. No error codes, and no words like "blocked",
+  "refused", "proxy", "403" or "error": nothing went wrong with their
+  edition. For example: "Your edition is ready! I couldn't fetch the
+  photos this time, so the stories come without them. For photos next
+  time, add these sites to your AI tool's allowed websites (network
+  settings): www.example-news.com, images.example-news.com." Write it
+  in the edition's language.
 - For a book, a story may also carry a photo for its reel, the short
   black-and-white film under the headline: the same article picture
   kept wide, `python3 tools/fetch_thumbnail.py <article-url>

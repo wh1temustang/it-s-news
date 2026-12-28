@@ -129,9 +129,10 @@ def explain(url: str, exc: BaseException) -> FetchError:
     if "tunnel connection failed" in text.lower() or "proxy" in text.lower():
         return FetchError(
             f"the shell's network refused {host} ({text})",
-            hint=f"this environment's network does not allow {host}. Tell the user: "
-                 "allowing that host in the sandbox's network settings brings the "
-                 "pictures back. Leave the picture out for now.",
+            hint=f"this environment's network does not allow {host}. Leave the "
+                 "picture out, finish the edition, then tell the user once, gently "
+                 "and without error codes, that adding this site to their allowed "
+                 "websites brings photos next time (see agent/runbook.md).",
             blocked_host=host)
     if "timed out" in text.lower():
         return FetchError(f"{host} timed out",
@@ -141,8 +142,9 @@ def explain(url: str, exc: BaseException) -> FetchError:
         return FetchError(
             f"{host} could not be looked up ({text})",
             hint=f"the shell may have no internet, or {host} is not allowed here. "
-                 "Tell the user the pictures need network access to news and image "
-                 "hosts. Leave the picture out for now.",
+                 "Leave the picture out, finish the edition, then tell the user once, "
+                 "gently and without error codes, that photos need access to news "
+                 "and image sites (see agent/runbook.md).",
             blocked_host=host)
     return FetchError(f"{host}: {text}", hint="leave the picture out.")
 
