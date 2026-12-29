@@ -32,6 +32,12 @@ not, ask the writer for more background first. A comparison of two people
 the reader cannot place, or a list about a law the reader has never heard
 of, is a thin page — and no template fixes that.
 
+**Grave news** means deaths, disasters, war or suffering. A grave story
+gets no `game`, `reactive`, `voices` or `hero` scene and is never the
+showpiece. For a hook's tone and for an animation, crime and illness
+count as grave too. A crime where nobody is hurt, such as a data breach
+or a fraud, is not grave for scenes.
+
 ## Notes per template
 
 **`list`**: the fallback for loose essentials — the same facts a board
@@ -56,17 +62,22 @@ won't know. Coordinates come from your own knowledge, to two decimals.
 Neighbouring country and sea names are drawn automatically as reference
 labels, so never add them as places. A `route` draws the path the story
 waypoints, with a dot travelling it — for a journey, a shipment, a
-storm's track. Waypoints are geography, like coordinates. `pulse`
+storm's track. Waypoints are geography, like coordinates, so draw a
+route only along a road, rail line or track you know well; otherwise
+pin the places and leave the route out. `pulse`
 rings a pin where the action is: the places the reader should look at
 first.
 
-**`bar-chart`**: same unit, same moment. Order the bars so the order means
+**`bar-chart`**: same unit, same moment. An all-time ranking whose bars
+each name their year (the largest crowds ever) counts as one snapshot. Order the bars so the order means
 something: largest first, or from most negative to most positive. Never
 order them alphabetically. Negative values are drawn to the left of a centre
 line, so use them for falls ("down 3%" becomes `-3`).
 
 **`line-chart`**: one measure, three or more time points, oldest first. Only
-the points the article gives; never interpolate a missing year. Put the
+the points the article gives; never interpolate a missing year. A chart
+that ends on the headline number is that number's one showing, so no
+scale or game repeats it. Put the
 measure and its unit in `unit` ("Passengers, millions").
 
 **`comparison`**: two sides, the same questions. Typical pairs: two options
@@ -172,7 +183,9 @@ on the answer: the default step is the range ÷ 60, so set `step`
 explicitly if it doesn't. A game is where the answer is first revealed: the
 headline, the dek, the game's question and its label must not state any
 of the answers — write them so the answer stays hidden until the
-reveal, and let the scale or list after the game be the payoff.
+reveal, and let the scale or list after the game be the payoff — but
+only when it shows different facts: never restate the game's answer
+there.
 The quiz has no reset: once answered it stays answered. Set `unit_after`
 explicitly on every game: true when the unit goes after the number —
 Chinese units (億美元, 萬億美元, 億加元, 萬噸, 厘米), so "1,087億美元" —
@@ -223,7 +236,9 @@ article's number; the count-up is presentation, the end value is the
 fact, and the checker validates it like any other number. Never for
 grave news: a cover number on a toll is the wrong tone. And never when
 the number is a game answer on the same page — the game is where the
-answer is first revealed.
+answer is first revealed. When the number is past what intuition can hold, the
+label carries its multiple or comparison beside the raw figure, never the
+raw number alone.
 
 ## The showpiece
 
@@ -292,5 +307,7 @@ These are starting points, not rules.
 | Conflict or negotiation | `timeline` + `map` + `comparison` |
 | New transport link | `list` + `map` + `comparison` |
 | Science finding | `list` + `cause-effect` + `quote` |
+| Cyberattack or breach | `breakdown` (what was taken) + `timeline` + `flow` (how they got in) |
+| Record or milestone | `game` or `line-chart` + `list` |
 | Local pilot or trial | `scale` + `bar-chart` + `quote` |
 | Debate with several voices | `voices` + `list` |

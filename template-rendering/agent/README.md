@@ -20,8 +20,15 @@ same every time.
 
 | File | What it is |
 |---|---|
+| [runbook.md](runbook.md) | The agent guide, read first: pipeline, rules, template table and file formats in one file. A coding agent needs only this, writing.md and the schemas of the templates it picks |
+| [writing.md](writing.md) | How to word hooks, headlines, key points, what it means for you and the follow-up question |
 | [prompt.md](prompt.md) | The agent's instructions: how to read an article, pick scenes, and fill them without inventing anything |
 | [catalog.md](catalog.md) | Which template answers which reader question, what each needs, and when to skip it |
+
+prompt.md and catalog.md are the long form, printed together by
+`python -m template_rendering prompt` for an LLM with no repo access.
+runbook.md is the same rules, shorter, for agents working in the repo.
+A rule change goes in both.
 
 The template schemas live with the templates, in `template_rendering/templates/<id>/schema.json`.
 

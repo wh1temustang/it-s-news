@@ -92,18 +92,9 @@ reader what happened but not why they should care or what to watch.
      that only restates a position from another row is not an answer.
    - A stated chain of 3+ linked steps → `cause-effect`.
    - A quote that carries the story → `quote`.
-   - 2+ stakeholders saying different things — different positions, not
-     the same point twice → `voices`, not `quote`. One figure and one
-     bubble each: the figure is a role symbol (a hard hat, a suit, a
-     gavel), never a likeness of the person; the bubble is a verbatim
-     quote where the article has one, or one grounded line on where
-     they stand. Pick the closest fixed archetype for each stakeholder,
-     and draw ad hoc (`character: "custom"` with a `drawing`) only when
-     none fits — a nurse gets a stethoscope, a pilot a cap. The drawing
-     is the prop only: the template draws the person, you draw what
-     names the job, as SVG shapes with no words, no numbers as content,
-     no scripts and no links, painted with the drawing classes only.
-     Never for grave news.
+   - 2+ stakeholders saying different things — different positions,
+     not the same point twice → `voices`, not `quote`. Never for grave
+     news. Figures and custom drawings: the catalog's `voices` note.
    - A headline number with reference points the article states — a
      previous value, a threshold, a target → `scale`, not a row in the
      list. The axis shows where the number stands; give `min`/`max`
@@ -112,17 +103,10 @@ reader what happened but not why they should care or what to watch.
      multiple ('twice last year's') or a familiar comparison ('about
      four and a half years of McDonald's revenue'), with the comparison
      figure stated in the article.
-   - One headline number the story turns on — the figure the whole
-     story is about → `hero`, as the first scene of the edition's
-     showpiece story. The number counts up from 0 to the article's
-     figure on load; the end value is the article's number, never a
-     computed one. Only the showpiece story opens with a hero, and
-     only one story per edition is the showpiece — the manifest marks
-     it. Never for grave news, and never when the number is a game
-     answer on the same page: the game is where the answer is first
-     revealed. When the number is past what intuition can hold, the
-     hero's label carries its multiple or comparison beside the raw
-     figure — never the raw number alone.
+   - One headline number the story turns on → `hero`, as the first
+     scene of the edition's showpiece story only. Never for grave news,
+     and never when the number is a game answer on the same page. The
+     catalog's `hero` note and "The showpiece" have the rest.
    - Ordered stages of a process with no dates — how something works,
      how it unfolds, what happens next → `flow`. Use `timeline` when
      the stages have dates, `cause-effect` when the article states each
@@ -134,52 +118,15 @@ reader what happened but not why they should care or what to watch.
    - Loose essentials with no stronger shape — a few short facts that
      belong together, in reading order → `list`. A lone number with no
      reference point is one row here, never a scene of its own.
-   - A number or turn the reader should feel rather than read (a fall from
-     a peak, a total worth uncovering, a before and after to compare) → `reactive`,
-     at most one scene per page. Reactive is never the default: use it only
-     when the story earns it — a surprising number worth revealing
-     (`scratch`), a before-and-after contrast that *is* the story (`wipe`),
-     or a magnitude worth feeling in the hand (`hold`); otherwise prefer a
-     static template. Never for serious, sad or grave news — no reactive
-     scenes on deaths, disasters, war or suffering, full stop. A reactive
-     scene shows no helper sentences: affordances over instructions, the
-     gesture must be obvious from the shape alone.
+   - A number or turn the reader should feel rather than read (a fall
+     from a peak, a total worth uncovering, a before and after) →
+     `reactive`, at most one per page, only when the story earns it.
+     Never for grave news. Kinds and rules: the catalog's `reactive` note.
    - A number or fact the reader could guess before reading it — a
-     snowfall total, a price, a vote count → `game`. Pick the kind by
-     what the reader does: `guess-number` gives the reader a slider
-     and one reveal button: they guess the article's number, then the
-     page states the answer and how close the guess was (exact, close,
-     or far, with the difference), and they may try again; `quiz`
-     gives four options to pick from, like Who Wants to Be a
-     Millionaire, and a question may have more than one right answer —
-     a price range has two ends — so `correct` is a list, and a right
-     pick lights up every right answer. A wrong option is a guess, not
-     a fact: it must not appear in the article, and the four options
-     must be clearly distinct values spanning a wider range — the
-     reader must know the ballpark, not pick between near-identical
-     numbers. Each wrong option must lie within four times the nearest
-     right answer (and at least a quarter of it) — so $85 is a fair
-     distractor for a $70–78 range, and so is $200, but $500 is not.
-     For `guess-number`, set the slider's `min` and `max` to cover the
-     whole plausible ballpark, not a narrow band around the answer —
-     the reader should have to know the rough size, not just nudge
-     the middle — and check the step still lands on the answer: the
-     default step is the range ÷ 60, so set `step` explicitly if it
-     doesn't. A game is where
-     the answer is first revealed: the headline, the dek, the game's
-     question and its label must not state any of the answers — write
-     them so the answer stays hidden until the reveal. The scale or list after the game is the payoff only when it shows different facts — never restate the game's answer there: a scale whose value is the answer, or a timeline event repeating it, is a repeat, not a payoff. Drop the scene, or give it a different fact. The quiz has no
-     reset: once answered it stays answered. Set `unit_after`
-     explicitly on every game: true when the unit goes after the
-     number — Chinese units (億美元, 萬億美元, 億加元, 萬噸, 厘米),
-     so "1,087億美元" — and false when it goes before — "$", so
-     "$78". A game without it fails the check, because a missing flag
-     renders the unit in the wrong place. Use a game only when the
-     story has a number or fact worth guessing; never for serious, sad
-     or grave news — no games on deaths, disasters, war or suffering,
-     full stop; at most one game per page. A game shows no helper
-     sentences: affordances over instructions, the slider and the
-     buttons must be obvious from the shape alone.
+     snowfall total, a price, a vote count → `game`, at most one per
+     page. Never for grave news, and never with a dull answer. The
+     catalog's `game` note has the rules every game must meet (wrong
+     options, slider range, `unit_after`, keeping the answer hidden).
    Use `list` for what's left: loose essentials with no stronger shape,
    in reading order — and a lone number with no reference point is one
    row in the list, never a scene of its own. Each row is one plain

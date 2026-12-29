@@ -47,6 +47,41 @@ the page.
 More detail in [agent/README.md](agent/README.md). The checking and rendering
 code is shared with the other approaches, in [../common/](../common/).
 
+## The book
+
+An edition is a book unless its manifest says `"layout": "scroll"` (one
+long page); `--layout scroll` or `--layout book` on the edition command
+overrides the manifest. The book binds the edition as an old broadsheet
+the reader turns page by page. It opens straight on the
+lead: the front page is the nameplate over the first story, with no
+index page in front of it. Then comes one story a page under a running
+head, its scenes set two to a row, and a back page with the colophon.
+Maps, charts and timelines sit under a still film of grain: nothing
+behind them flashes. A scene further down a page holds its motion until
+the reader scrolls to it. Pages turn by swipe (touch or pen), by
+a page's folded corner, by the buttons under the book or by the arrow
+keys; a link to a story, section or scene opens its page. Its words
+arrive at a calm pace, slower and softer than on the long page and with
+no bounce (`--book-calm` and the timings in `book.css`); a quote's
+words float up out of water one by one, over spreading rings. With reduced
+motion the page changes at once, without the turn.
+
+Nothing about the stories changes. The page renders as the usual
+edition, then `templates/book.js` rebinds it in the browser (styles in
+`templates/book.css`, words through the `book.*` labels), so a reader
+without JavaScript, a search engine and a printer all get every story.
+A book shows each story's folded scenes open — a page already holds one
+story, which is what the fold was for. `examples/book-edition.json` is
+a sample; its page is committed beside it, like the other examples.
+
+Under each headline a book shows a reel: a few seconds of flickering
+black-and-white film. It films the story's own photo — the manifest's
+`"photo"`, about 720 pixels wide, credited with `"photo_credit"` (shown
+as "Photo: …") — as a wide shot and two cuts to closer shots; with no
+photo it uses the thumbnail, and with no picture at all it closes in on
+the land from the story's own map. A story with neither gets no reel:
+never a stock or drawn stand-in, which would say nothing about the news.
+
 ## Quick start
 
 Requires Python 3.10 or newer. Run these from this folder.
