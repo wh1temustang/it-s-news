@@ -182,6 +182,20 @@ class SquareJpegTests(unittest.TestCase):
         with self.assertRaises(Exception):
             tool.square_jpeg(b"not an image at all")
 
+    def test_a_tiff_is_refused(self):
+        """Only news photo formats reach Pillow's decoders (GHSA-rr9w-vmjp-9cg9)."""
+        buf = io.BytesIO()
+        Image.new("I", (8, 8)).save(buf, "TIFF")
+        for convert in (tool.square_jpeg, tool.wide_jpeg):
+            with self.assertRaises(OSError):
+                convert(buf.getvalue())
+
+    def test_webp_and_gif_still_work(self):
+        for fmt in ("WEBP", "GIF"):
+            buf = io.BytesIO()
+            Image.new("RGB", (300, 200), (10, 120, 40)).save(buf, fmt)
+            self.assertEqual(Image.open(io.BytesIO(tool.wide_jpeg(buf.getvalue()))).format, "JPEG")
+
 
 if __name__ == "__main__":
     unittest.main()
