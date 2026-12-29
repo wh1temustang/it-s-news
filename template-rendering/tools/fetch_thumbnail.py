@@ -164,6 +164,11 @@ def fetch(url: str, accept: str = "text/html,application/xhtml+xml,*/*;q=0.8") -
         raise explain(url, exc) from exc
 
 
+# The only formats Pillow may open. News photos are these; refusing the
+# rest (TIFF and friends) keeps rarer decoders, and pictures such as the
+# crafted mode-I TIFF in GHSA-rr9w-vmjp-9cg9, away from Pillow.
+PHOTO_FORMATS = ("JPEG", "PNG", "GIF", "WEBP")
+
 _IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n", b"GIF87a", b"GIF89a")
 
 
@@ -188,7 +193,7 @@ def square_jpeg(data: bytes, size: int = SIZE) -> bytes:
                            "pip install --require-hashes -r tools/requirements.txt")
     if len(data) > MAX_BYTES:
         raise ValueError(f"image is {len(data)} bytes, over the {MAX_BYTES} cap")
-    image = Image.open(io.BytesIO(data)).convert("RGB")
+    image = Image.open(io.BytesIO(data), formats=PHOTO_FORMATS).convert("RGB")
     width, height = image.size
     side = min(width, height)
     left, top = (width - side) // 2, (height - side) // 2
@@ -211,7 +216,7 @@ def wide_jpeg(data: bytes, width: int = WIDE) -> bytes:
                            "pip install --require-hashes -r tools/requirements.txt")
     if len(data) > MAX_BYTES:
         raise ValueError(f"image is {len(data)} bytes, over the {MAX_BYTES} cap")
-    image = Image.open(io.BytesIO(data)).convert("RGB")
+    image = Image.open(io.BytesIO(data), formats=PHOTO_FORMATS).convert("RGB")
     w, h = image.size
     if h * 4 > w * 3:
         keep = w * 3 // 4
