@@ -2,8 +2,9 @@
 
 The words on an it's news page are written by an AI agent, so the page can
 only be as gripping as the agent's writing. This guide is how to write them.
-Read it with [prompt.md](prompt.md) before you write a storyboard; the
-prompt says *what* each field holds, this guide says *how* to word it.
+Read it with the agent guide, [runbook.md](runbook.md) (or
+[prompt.md](prompt.md), its long form), before you write a storyboard; the
+guide says *what* each field holds, this guide says *how* to word it.
 
 ## How people read the page
 

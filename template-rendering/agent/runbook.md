@@ -26,10 +26,11 @@ Open other files only when you need them:
 
 ## Pipeline
 
-0. **Sync is optional.** `git fetch origin`, then `git reset --hard
-   origin/main` only when you are happy to discard local changes. Never a
-   forced sync over a customised kit. If you sync, confirm the clone is at
-   main. If a sync fails, stop and say so plainly instead of rendering.
+0. **Sync to main first** (`git fetch origin`, then `git reset --hard
+   origin/main`), so the page uses the latest templates and rules. Skip
+   it when the user customised the kit or told you to use the clone as
+   it is: a forced reset wipes local changes. If a sync fails, stop and
+   say so plainly instead of rendering.
 1. **Read the whole article.** Sum it up in one sentence, privately: who did
    what, and why it matters. One scene, one story: never mix facts from two
    different news items in one scene.
@@ -138,7 +139,7 @@ Traditional Chinese).
 
 | Reader question | Template | Needs from the article | Skip when |
 |---|---|---|---|
-| How did we get here? What's next? | `timeline` | 2+ dated events; the news is `now`, scheduled is `next`; the article's own date words | one date only, or unclear order |
+| How did we get here? What's next? | `timeline` | 2+ dated events; the news is `now` (when the news itself has no date, the latest dated event is `now`), scheduled is `next`; the article's own date words | one date only, or unclear order |
 | Where does it happen? | `map` | a specific place that matters; main place first, big pin; `scope` city/region/country; coordinates to 2 decimals, your knowledge; a `route` only along a road, rail line or track you know well, otherwise pins only; `pulse` the pin where the action is | the place is only a dateline or HQ |
 | How do these compare in size? | `bar-chart` | 2+ values, same unit, same time (an all-time ranking whose bars each name their year counts as one snapshot); order means something (largest first, or most negative → most positive); negatives draw left of centre | different units or times |
 | How has it changed over time? | `line-chart` | 3+ values of one measure at different times, oldest first; never interpolate; measure + unit in `unit`; a chart that ends on the headline number is that number's one showing, so no scale or game repeats it | only a start and an end (use `list`) |
@@ -236,7 +237,11 @@ use a `quote` or a `list`, and don't force charts or maps.
   two.
 - No archetype fits? Set `character` to `custom` and give `drawing`: the
   prop only (a stethoscope for a nurse, a cap for a pilot), as SVG shapes
-  with no words, no numbers as content, no scripts and no links. Paint
+  with no words, no numbers as content, no scripts and no links. The
+  figure sits in a 96 × 96 box: head centred at (48, 32), shoulders and
+  body from y 56 to 88, centre line x 48; a prop held in front goes about
+  y 60–86. Copy the shape of `examples/fallowfield-bus.storyboard.json`'s
+  custom figure if unsure. Paint
   with the drawing classes only: `vc-prop`, `vc-prop-line`, `vc-tube`,
   `vc-liquid`, `vc-detail`. A custom figure MUST carry a drawing; a fixed
   archetype MUST NOT.
@@ -363,7 +368,7 @@ the article.
 
 ```json
 {
-  "headline": {"title": "…", "dek": "…", "topic": "…"},
+  "headline": {"title": "…", "dek": "…", "hook": "…", "topic": "…"},
   "scenes": [
     {"template": "…", "question": "…", "why": "…", "data": {"…": "…"}}
   ],
@@ -371,6 +376,20 @@ the article.
   "bottom_line": "…"
 }
 ```
+
+Length limits, in characters (the check fails past them; each
+template's own fields have theirs in its `schema.json`):
+
+| Field | Limit |
+|---|---|
+| `title`, `hook` | 80 |
+| `dek` | 160 |
+| scene `question` | 60 |
+| scene `why` | 240 |
+| `for_you`, `bottom_line` | 200 |
+| scenes | 1 to 5 |
+
+The full shape is `template_rendering/storyboard.schema.json`.
 
 Every scene carries `template`, `question` (phrased the way a reader
 would ask it — it becomes the scene's heading), `why` (one sentence on
@@ -405,7 +424,7 @@ page.
 
 ```sh
 .venv/bin/python -m template_rendering check <article.md> <storyboard.json>
-.venv/bin/python -m template_rendering render <article.md> <storyboard.json> -o <out.html>
+.venv/bin/python -m template_rendering render <article.md> <storyboard.json> -o <out.html> [--labels <file.json>]
 .venv/bin/python -m template_rendering edition <manifest.json> -o <out.html> --labels <file.json> [--layout scroll]
 .venv/bin/python -m template_rendering scan <out.html>
 ```
@@ -433,4 +452,3 @@ page.
   bubbles, no grave news; custom figures carry a drawing, fixed ones
   don't.
 - Every required field is present, within its limit, no undefined fields.
-- The answer is the JSON object and nothing else.
