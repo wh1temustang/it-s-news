@@ -25,7 +25,7 @@ keeps its template scenes for skimming, and the animation is embedded in
 the same page after them for readers who want the deep version. Which
 stories earn one is an editorial rule, not a per-story request — see
 "Which stories get an animation" in
-[../template-rendering/AGENTS.md](../template-rendering/AGENTS.md). The
+[../template-rendering/agent/runbook.md](../template-rendering/agent/runbook.md). The
 sample edition in template rendering's examples embeds this page that way,
 and the edition check verifies its script against the article first.
 

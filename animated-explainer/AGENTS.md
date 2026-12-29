@@ -9,7 +9,7 @@ one hand-built page, [examples/night-train.html](examples/night-train.html),
 with its article and the tool that cut its map. Use this approach when the
 user asks for an animated explainer, or when an edition routes a deep story
 to it (see "Which stories get an animation" in
-[../template-rendering/AGENTS.md](../template-rendering/AGENTS.md)). Template
+[../template-rendering/agent/runbook.md](../template-rendering/agent/runbook.md)). Template
 rendering stays the default for presenting an article.
 
 ## The example page

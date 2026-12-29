@@ -1,9 +1,28 @@
-# Morning runbook (template rendering)
+# Agent guide (template rendering)
 
-Short version of `agent/prompt.md` + `agent/catalog.md` for routine rendering —
-a daily edition from already-written articles. If a story needs a rule or a
-template not covered here, read the full prompt and catalog: this runbook is
-a shortcut, not a replacement.
+**Start here.** This one file is enough to turn articles into a page: which
+command to run, the pipeline, the rules, the template table and the file
+formats. Read it in full, then [writing.md](writing.md) for wording, then
+the `schema.json` of each template you pick
+(`template_rendering/templates/<id>/schema.json`). Nothing else is needed
+for an ordinary page or edition.
+
+Open other files only when you need them:
+
+- [catalog.md](catalog.md): a template's long note, if a row below leaves
+  you unsure how to fill it.
+- [prompt.md](prompt.md) with [catalog.md](catalog.md): the same rules at
+  full length, as one prompt for an LLM with no repo access
+  (`python -m template_rendering prompt <article.md>` prints them). A coding
+  agent doesn't need them.
+- [../../animated-explainer/AGENTS.md](../../animated-explainer/AGENTS.md):
+  only when a story gets an animation (see Editions).
+
+## Which command
+
+- **One article**, and nobody asked for an edition: `render` makes one page.
+- **Several articles, or a daily edition:** one storyboard per article, then
+  `edition` binds them into one page, a book by default (see Editions).
 
 ## Pipeline
 
@@ -86,20 +105,44 @@ a shortcut, not a replacement.
 - Time claims ("overdue", "due today") only when the article gives both
   the date and the reference point it is counted from.
 - Keep vague things vague ("hundreds", "later this year").
+- A big number with no reference point in the article or its sources is
+  one `list` row. Never invent a comparison to dress it up.
+- Write in the article's language. Show, don't judge: no opinion colours
+  a fact, both sides of a comparison get the same treatment, and claims
+  are attributed the way the article does ("police say").
 - The checker verifies mechanical things only: grounding, schema,
   structure. Writing quality — complete sentences, enough background,
   whether a scene adds anything new — is your job, verified by the
   self-check below, not by code.
+
+## Grave news
+
+Grave news means deaths, disasters, war or suffering. A grave story gets
+no `game`, `reactive`, `voices` or `hero` scene and is never the
+showpiece. For the hook's tone (writing.md) and for an animation, crime
+and illness count as grave too. A crime where nobody is hurt, such as a data
+breach or a fraud, is not grave for scenes: it may have a `voices` scene
+or a game when the facts suit one, but no animation.
+
+## A page in another language
+
+When the page's language differs from the article's (an English article,
+a Chinese page), translate the article first and save the translation as
+the article file, so the checker grounds the storyboard against it.
+Keep each number as the source writes it, or add the original in brackets
+beside a translated unit (`340億美元（原文：$34 billion）`). Then pass the
+language's labels file to the command (`--labels labels/zh-Hant.json` for
+Traditional Chinese).
 
 ## Routing (question → template)
 
 | Reader question | Template | Needs from the article | Skip when |
 |---|---|---|---|
 | How did we get here? What's next? | `timeline` | 2+ dated events; the news is `now`, scheduled is `next`; the article's own date words | one date only, or unclear order |
-| Where does it happen? | `map` | a specific place that matters; main place first, big pin; `scope` city/region/country; coordinates to 2 decimals, your knowledge | the place is only a dateline or HQ |
-| How do these compare in size? | `bar-chart` | 2+ values, same unit, same time; order means something (largest first, or most negative → most positive); negatives draw left of centre | different units or times |
-| How has it changed over time? | `line-chart` | 3+ values of one measure at different times, oldest first; never interpolate; measure + unit in `unit` | only a start and an end (use `list`) |
-| How do two sides differ? | `comparison` | two sides answering the same 2+ points, each named with role; each cell answers the point with that side's own content; "Not stated" when missing | the sides don't answer the same questions |
+| Where does it happen? | `map` | a specific place that matters; main place first, big pin; `scope` city/region/country; coordinates to 2 decimals, your knowledge; a `route` only along a road, rail line or track you know well, otherwise pins only; `pulse` the pin where the action is | the place is only a dateline or HQ |
+| How do these compare in size? | `bar-chart` | 2+ values, same unit, same time (an all-time ranking whose bars each name their year counts as one snapshot); order means something (largest first, or most negative → most positive); negatives draw left of centre | different units or times |
+| How has it changed over time? | `line-chart` | 3+ values of one measure at different times, oldest first; never interpolate; measure + unit in `unit`; a chart that ends on the headline number is that number's one showing, so no scale or game repeats it | only a start and an end (use `list`) |
+| How do two sides differ? | `comparison` | two sides answering the same 2+ points, each named with role; lead with the row that differs most; each cell answers the point with that side's own content; "Not stated" when missing | the sides don't answer the same questions |
 | Why is it happening? What leads to? | `cause-effect` | 3+ linked steps, each stated in the article | the links are your own inference |
 | What did someone say that matters? | `quote` | a direct quote from a named speaker (+ role when it explains why it matters) | the quote is filler |
 | Who is saying what — and who are they? | `voices` | 2–4 stakeholders, different positions (see below) | one voice (use `quote`), or grave news |
@@ -114,6 +157,35 @@ a shortcut, not a replacement.
 When several distinct causes or drivers explain a key fact, list each on
 its own line instead of compressing them into one clause — with the
 mechanism, one short line each (see step 2). Write the rows topic-first, like point form: each row is one plain sentence naming the cause and its number, with what happened to it.
+
+## Order and pairings
+
+Lead with the scene answering the main question; then where (`map`) and
+when (`timeline`); then reaction (`voices`, `quote`, `cause-effect`).
+Ties: `game`, `scale`, `flow`, `breakdown`, `list`,
+`bar-chart`/`line-chart`, `comparison`, `timeline`, `map`,
+`cause-effect`, `quote`, `voices`.
+
+Starting points, not rules:
+
+| Story | Scenes |
+|---|---|
+| Disaster or accident | `list` (the toll) + `map` + `timeline` |
+| Policy decision | `breakdown` + `cause-effect` + `quote` |
+| Economic data release | `scale` + `line-chart` |
+| Process or mechanism | `flow` + `quote` |
+| Election result | `bar-chart` + `map` |
+| Company deal or results | `scale` + `list` + `quote` |
+| Conflict or negotiation | `timeline` + `map` + `comparison` |
+| New transport link | `list` + `map` + `comparison` |
+| Science finding | `list` + `cause-effect` + `quote` |
+| Local pilot or trial | `scale` + `bar-chart` + `quote` |
+| Cyberattack or breach | `breakdown` (what was taken) + `timeline` + `flow` (how they got in) |
+| Record or milestone | `game` or `line-chart` + `list` |
+| Debate with several voices | `voices` + `list` |
+
+Opinion pieces, interviews and short briefs often have little structure:
+use a `quote` or a `list`, and don't force charts or maps.
 
 ## Games
 
@@ -177,14 +249,6 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
 - Manifest lists each story (shape in Formats below); the edition command
   checks every storyboard again. `--labels <file.json>` for another
   language.
-- At most one animated story per edition, never grave news. Add one when
-  a story is long (roughly 500+ words) AND unfolds — a process, a
-  journey, a dated sequence, a build-up — with material for 3–5 animated
-  scenes. Otherwise templates only. If it qualifies but the animated
-  page can't be built or checked, ship templates-only and say so. Build
-  it per `animated-explainer/AGENTS.md`, save it as
-  `<article-stem>.animated.html` beside the article, and name it in the
-  story's manifest entry as `"animated": "<article-stem>.animated.html"`.
 - At most one showpiece story per edition, never grave news: mark it in
   the manifest with `"showpiece": true` and open it with a `hero` scene
   (the cover number, counted up from 0; the end value is the article's
@@ -240,19 +304,60 @@ mechanism, one short line each (see step 2). Write the rows topic-first, like po
   so without JavaScript the reader still gets the long page. Set
   `"layout": "scroll"` in the manifest (or `--layout scroll` on the
   edition command) only when the user asks for one long page.
-- Ordering: lead with the scene answering the main question; then where
-  (`map`) and when (`timeline`); then reaction (`voices`, `quote`,
-  `cause-effect`). Ties: `game`, `scale`, `flow`, `breakdown`, `list`,
-  `bar-chart`/`line-chart`, `comparison`, `timeline`, `map`,
-  `cause-effect`, `quote`, `voices`.
+
+### Which stories get an animation
+
+By default an edition is templates throughout. One story may also carry an
+**animated explainer**, embedded in the same page after its template scenes:
+the templates stay the skimmable version, the animation is the deep version.
+The reader never has to choose in advance, and neither do you per story —
+route by these rules unless the user says otherwise:
+
+- **Templates only** for a simple story: one number, one quote, one result,
+  or anything a reader takes in at a glance. Most stories are this.
+- **Add an animation** when a story is long (roughly 500+ words) *and*
+  unfolds: a process or mechanism in steps, a journey, a dated sequence, a
+  build-up with a "but wait" in it — material a reader grasps better one
+  idea at a time than all at once — and it supports 3–5 animated scenes
+  whose every beat the article grounds.
+- **At most one animated story per edition** — the deepest one. An edition
+  is still a digest; five click-throughs would bury it.
+- **Never animate grave news** (deaths, disasters, war, crime, illness):
+  a click-through pace is the wrong register, whatever its length.
+- If a story qualifies but the animated page can't be built or checked,
+  ship the edition templates-only and say so. Never hold the edition for
+  the animation.
+
+To build one: follow [../../animated-explainer/AGENTS.md](../../animated-explainer/AGENTS.md)
+to make the story's animated page from the example's engine (content goes
+in the script, facts follow the same rules as a storyboard), save it beside
+the article as `<article-stem>.animated.html`, and name it in the story's
+manifest entry as `"animated": "<article-stem>.animated.html"`. The edition
+check then verifies the script's numbers and quotes against the article and
+refuses a page that loads anything from the network, exactly as it checks
+storyboards.
 
 ## Formats
 
-**Article file** — Markdown. First line is `# <title>`. Then the body:
-paragraphs and lists in the article's language. Last line is the
-follow-up question, written as `🤔 跟住可以問：<question>` in the
-article's language (the same text, without the marker, goes in the
-storyboard's `bottom_line`).
+**Article file** — Markdown, optional front matter of plain `key: value`
+lines, then `# <title>` and the body in the article's language:
+
+```markdown
+---
+source: The Example Times
+url: https://example.com/story
+published: 2026-12-24
+---
+# <title>
+
+Body paragraphs…
+```
+
+Every key is optional: `source` is credited, `url` linked and
+`published` shown; several outlets go in `sources`, one line of
+Markdown links. Front matter counts as article text for grounding. The
+follow-up question lives only in the storyboard's `bottom_line`, not in
+the article.
 
 **Storyboard file** — one JSON object:
 

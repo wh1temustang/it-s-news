@@ -37,17 +37,18 @@ drawing code live in `template-rendering/`.
 
 ## Workflow
 
-1. Read `template-rendering/agent/prompt.md`,
-   `template-rendering/agent/catalog.md` and
+1. Read `template-rendering/agent/runbook.md` (the agent guide:
+   pipeline, rules, template table and formats in one file) and
    `template-rendering/agent/writing.md` (how to word hooks, headlines
-   and key points) in full. Do not work from
-   memory — the prompt is the contract, the catalog is the template
-   table. Read the schema of each template you consider
+   and key points) in full. Do not work from memory. Then read the
+   schema of each template you pick
    (`template_rendering/templates/<id>/schema.json`).
+   `agent/prompt.md` and `agent/catalog.md` are the long form of the
+   same rules; you don't need them.
 2. Read the whole article. Sum it up in one sentence for yourself:
    who did what, and why it matters. Every scene serves it.
 3. Write the storyboard as `<article>.storyboard.json` next to the
-   article, following the prompt.
+   article, following the guide.
 4. Run `python -m template_rendering check <article.md>
    <storyboard.json>` and fix every problem it reports. Repeat until
    it passes. Never change the article to make the check pass.
@@ -99,10 +100,10 @@ Try it first on a committed example:
 
 ## References
 
-- Full storyboard rules: `template-rendering/agent/prompt.md`
-- Template catalog: `template-rendering/agent/catalog.md`
-- Condensed runbook (same rules, shorter):
-  `template-rendering/agent/runbook.md`
+- Agent guide (start here): `template-rendering/agent/runbook.md`
+- Long form of the same rules, as one prompt for an LLM with no repo
+  access: `template-rendering/agent/prompt.md` and
+  `template-rendering/agent/catalog.md`
 - How to work in this folder: `template-rendering/AGENTS.md`
 - Fictional examples with storyboards and rendered pages:
   `template-rendering/examples/`
