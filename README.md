@@ -60,6 +60,17 @@ All of it is covered by tests that run on every change.
 <p align="center">
   <img src="docs/images/scenes.png" width="900" alt="Eight scenes from the fictional examples as they look in the book: a route map, a guess-the-number game, a river-level scale, a bar chart, a step-by-step flow, a train-or-plane comparison, a budget breakdown and a line chart.">
 </p>
+
+#### Or one long page
+
+<p align="center">
+  <img src="docs/images/scroll.png" width="900" alt="Three phones showing a fictional edition in the scroll layout: a feed of story cards with a photo, headline, hook and what it means for you; a story opened to its route map and train-or-plane comparison; and charts about bike lanes in dark theme.">
+</p>
+
+The book is the default. For a phone feed you scroll instead, add
+`"layout": "scroll"` to the edition's manifest, or pass `--layout scroll`
+to the `edition` command.
+
 <p align="center"><sub>Every sample on this page is fictional. <a href="template-rendering/examples/book-edition.html">Open the sample book</a>, or <a href="template-rendering/examples/english-edition.html">an edition as one long page</a>.</sub></p>
 
 ### 3. Runnable by any agent
